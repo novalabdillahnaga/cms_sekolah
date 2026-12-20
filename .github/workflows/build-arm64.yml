@@ -1,0 +1,30 @@
+name: Build ARM64 Rust Binary (STB HG680P)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        run: rustup update stable
+
+      - name: Setup ARM64 musl cross-toolchain
+        uses: taiki-e/setup-cross-toolchain-action@v1
+        with:
+          target: aarch64-unknown-linux-musl
+
+      - name: Build release binary (ARM64 static musl)
+        run: cargo build --release --target aarch64-unknown-linux-musl
+
+      - name: Upload ARM64 binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdn2baderan-portal-arm64
+          path: target/aarch64-unknown-linux-musl/release/sdn2baderan-portal
+          if-no-files-found: error
