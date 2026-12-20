@@ -25,7 +25,7 @@
           <select name="category_id" class="form-select">
             <option value="">Pilih Kategori</option>
             {% for c in categories %}
-              <option value="{{ c.id }}" {% if let Some(n) = item %}{% if n.has_category(&c.id) %}selected{% endif %}{% endif %}>{{ c.name }}</option>
+              <option value="{{ c.id }}" {% if let Some(n) = item %}{% if n.has_category(c.id) %}selected{% endif %}{% endif %}>{{ c.name }}</option>
             {% endfor %}
           </select>
         </div>

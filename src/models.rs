@@ -213,8 +213,8 @@ impl NewsItem {
     pub fn is_vector_cover(&self) -> bool {
         self.cover().ends_with(".svg")
     }
-    pub fn has_category(&self, id: &Uuid) -> bool {
-        self.category_id.as_ref() == Some(id)
+    pub fn has_category(&self, id: impl std::borrow::Borrow<Uuid>) -> bool {
+        self.category_id.as_ref() == Some(id.borrow())
     }
 }
 

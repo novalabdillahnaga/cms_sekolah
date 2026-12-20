@@ -573,7 +573,7 @@ pub async fn download_document(
     let mut headers = HeaderMap::new();
     headers.insert(
         header::CONTENT_DISPOSITION,
-        HeaderValue::from_str(&format!("attachment; filename="{safe_name}""))
+        HeaderValue::from_str(&format!(r#"attachment; filename="{safe_name}""#))
             .unwrap_or_else(|_| HeaderValue::from_static("attachment")),
     );
     headers.insert(
