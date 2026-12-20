@@ -152,7 +152,7 @@ pub fn excel_download_response(
     let col_count = headers.len().max(1);
     let mut xml = String::with_capacity(4096 + rows.len() * 256);
     xml.push_str(
-        r#"<?xml version="1.0" encoding="UTF-8"?>
+        r##"<?xml version="1.0" encoding="UTF-8"?>
 <?mso-application progid="Excel.Sheet"?>
 <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
@@ -184,7 +184,7 @@ pub fn excel_download_response(
  </Styles>
  <Worksheet ss:Name="Data">
   <Table>
-"#,
+"##,
     );
 
     for _ in 0..col_count {
