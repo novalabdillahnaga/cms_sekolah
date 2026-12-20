@@ -7,11 +7,12 @@
       <h1>{{ gallery.title }}</h1>
       <p>{{ gallery.description }}</p>
     </div>
+    <img class="lp-page-art" src="/static/img/illustrations/gallery-camera.webp" alt="Album Galeri" />
   </div>
 </section>
 
 <div class="lp-container">
-  <div class="mb-3"><a href="/galeri" class="btn btn-label-primary btn-sm">&larr; Kembali ke Daftar Album</a></div>
+  <div class="mb-3"><a href="/galeri" class="btn btn-label-primary btn-sm">Kembali ke Daftar Album</a></div>
 
   {% if !gallery.video_embed_url.is_empty() %}
   <div class="vx-card">

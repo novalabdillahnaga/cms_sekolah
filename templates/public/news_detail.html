@@ -24,6 +24,7 @@
         <span>&middot; Penulis: <b>{{ item.author_name }}</b></span>
       </div>
     </div>
+    <img class="lp-page-art" src="/static/img/illustrations/simba-collab-bright.webp" alt="Berita Sekolah" />
   </div>
 </section>
 
@@ -37,19 +38,34 @@
         <div style="padding:22px 24px;">
           <div class="ks-prose">{{ item.content_html|safe }}</div>
 
-          <!-- Tombol Bagikan ke Media Sosial -->
+          <!-- Tombol Bagikan ke Media Sosial dengan Ikon Brand -->
           <div class="ks-share-bar">
             <span class="fw-600 text-heading" style="font-size:12.5px;">Bagikan berita ini:</span>
             <div class="ks-share-btns">
-              <a class="ks-share-btn sh-wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ item.title }}%20-%20{{ site.base_url }}/berita/{{ item.slug }}">WhatsApp</a>
-              <a class="ks-share-btn sh-fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ site.base_url }}/berita/{{ item.slug }}">Facebook</a>
-              <a class="ks-share-btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={{ item.title }}&url={{ site.base_url }}/berita/{{ item.slug }}">X / Twitter</a>
-              <a class="ks-share-btn sh-tg" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ site.base_url }}/berita/{{ item.slug }}&text={{ item.title }}">Telegram</a>
-              <button type="button" class="ks-share-btn" onclick="salinTautanBerita()">Salin Tautan</button>
+              <a class="ks-share-btn sh-wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ item.title }}%20-%20{{ site.base_url }}/berita/{{ item.slug }}" aria-label="Bagikan ke WhatsApp">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.97.57 3.81 1.56 5.36L2 22l4.8-1.52A9.96 9.96 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2Zm5.84 14.12c-.25.7-1.45 1.33-2 1.41-.51.08-1.17.11-1.89-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38h.58c.19 0 .44-.07.69.52.25.6.86 2.1.94 2.25.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.79 1.3 1.7 2.11 1.17 1.04 2.15 1.36 2.45 1.51.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.77.83 2.07.98.3.15.5.22.58.35.08.13.08.73-.17 1.43Z"/></svg>
+                <span>WhatsApp</span>
+              </a>
+              <a class="ks-share-btn sh-fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ site.base_url }}/berita/{{ item.slug }}" aria-label="Bagikan ke Facebook">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.76l.41-3.2H13.5V8.55c0-.93.26-1.56 1.59-1.56h1.7V4.13A22.8 22.8 0 0 0 14.31 4c-2.46 0-4.14 1.5-4.14 4.25v2.35H7.4v3.2h2.77V22h3.33Z"/></svg>
+                <span>Facebook</span>
+              </a>
+              <a class="ks-share-btn sh-x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={{ item.title }}&url={{ site.base_url }}/berita/{{ item.slug }}" aria-label="Bagikan ke X">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/></svg>
+                <span>X</span>
+              </a>
+              <a class="ks-share-btn sh-tg" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ site.base_url }}/berita/{{ item.slug }}&text={{ item.title }}" aria-label="Bagikan ke Telegram">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.93 4.65c.2-.84-.3-1.17-1.08-.87L2.64 10.8c-.8.32-.79.77-.14.97l4.66 1.45 10.81-6.82c.51-.31.98-.14.59.2l-8.76 7.91-.33 4.86c.48 0 .7-.22.97-.48l2.33-2.26 4.84 3.57c.89.49 1.53.24 1.75-.82l2.57-14.73Z"/></svg>
+                <span>Telegram</span>
+              </a>
+              <button type="button" class="ks-share-btn sh-copy" onclick="salinTautanBerita()" aria-label="Salin Tautan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <span>Salin Tautan</span>
+              </button>
             </div>
           </div>
 
-          <div class="mt-4"><a href="/berita" class="btn btn-label-primary btn-sm">&larr; Kembali ke Daftar Berita</a></div>
+          <div class="mt-4"><a href="/berita" class="btn btn-label-primary btn-sm">Kembali ke Daftar Berita</a></div>
         </div>
       </article>
 

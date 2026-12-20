@@ -11,8 +11,8 @@
   <link rel="icon" type="image/png" href="/static/img/favicon-ks.png" />
   <link rel="alternate" type="application/rss+xml" title="KABAR SDUBA — {{ profile.school_name }}" href="/rss.xml" />
   <script>try{var t=localStorage.getItem('vx_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="/static/css/style.css?v=2.2" />
-  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.2" />
+  <link rel="stylesheet" href="/static/css/style.css?v=2.3" />
+  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.3" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -52,19 +52,19 @@
       <div class="lp-drawer-grp">Profil &amp; Akademik</div>
       <a href="/profil" class="{% if active_nav == "profil" %}active{% endif %}">Profil, Visi &amp; Direktori GTK</a>
       <a href="/akademik" class="{% if active_nav == "akademik" %}active{% endif %}">Program, Ekskul &amp; Kalender</a>
-      <a href="/karya-siswa">Karya Peserta Didik</a>
+      <a href="/karya-siswa" class="{% if active_nav == "karya" %}active{% endif %}">Karya Peserta Didik</a>
       <div class="lp-drawer-grp">Informasi &amp; Publikasi</div>
-      <a href="/spmb">Panduan SPMB</a>
+      <a href="/spmb" class="{% if active_nav == "spmb" %}active{% endif %}">Panduan SPMB</a>
       <a href="/berita" class="{% if active_nav == "berita" %}active{% endif %}">Berita &amp; Artikel</a>
-      <a href="/pengumuman">Pengumuman Resmi</a>
-      <a href="/agenda">Agenda Kegiatan</a>
+      <a href="/pengumuman" class="{% if active_nav == "pengumuman" %}active{% endif %}">Pengumuman Resmi</a>
+      <a href="/agenda" class="{% if active_nav == "agenda" %}active{% endif %}">Agenda Kegiatan</a>
       <a href="/prestasi" class="{% if active_nav == "prestasi" %}active{% endif %}">Rekam Prestasi</a>
       <a href="/galeri" class="{% if active_nav == "galeri" %}active{% endif %}">Galeri Dokumentasi</a>
       <div class="lp-drawer-grp">Layanan &amp; Kontak</div>
-      <a href="/unduhan">Pusat Unduhan</a>
-      <a href="/layanan" class="{% if active_nav == "layanan" %}active{% endif %}">Ekosistem Digital</a>
+      <a href="/unduhan" class="{% if active_nav == "unduhan" %}active{% endif %}">Pusat Unduhan</a>
+      <a href="/layanan" class="{% if active_nav == "layanan" %}active{% endif %}">Layanan Digital</a>
       <a href="/kontak" class="{% if active_nav == "kontak" %}active{% endif %}">Kontak &amp; Buku Tamu</a>
-      <a href="/cari">Pencarian Informasi</a>
+      <a href="/cari" class="{% if active_nav == "cari" %}active{% endif %}">Pencarian Informasi</a>
     </div>
     <div class="lp-drawer-foot">
       <a href="/spmb" class="btn btn-primary btn-sm" style="width:100%;">Info SPMB</a>
@@ -105,29 +105,29 @@
             </div>
           </div>
 
-          <div class="lp-nav-dd {% if active_nav == "akademik" %}active{% endif %}">
+          <div class="lp-nav-dd {% if active_nav == "akademik" || active_nav == "karya" %}active{% endif %}">
             <button type="button" class="lp-nav-dd-btn">
               <span>Akademik</span>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <div class="lp-nav-dd-menu">
-              <a href="/akademik">Program &amp; Pembiasaan</a>
+              <a href="/akademik" class="{% if active_nav == "akademik" %}active{% endif %}">Program &amp; Pembiasaan</a>
               <a href="/akademik#ekskul">Ekstrakurikuler</a>
               <a href="/akademik#kalender">Kalender Pendidikan</a>
-              <a href="/karya-siswa">Karya Siswa</a>
+              <a href="/karya-siswa" class="{% if active_nav == "karya" %}active{% endif %}">Karya Siswa</a>
             </div>
           </div>
 
-          <div class="lp-nav-dd {% if active_nav == "informasi" %}active{% endif %}">
+          <div class="lp-nav-dd {% if active_nav == "spmb" || active_nav == "pengumuman" || active_nav == "agenda" || active_nav == "unduhan" %}active{% endif %}">
             <button type="button" class="lp-nav-dd-btn">
               <span>Informasi</span>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <div class="lp-nav-dd-menu">
-              <a href="/spmb">Panduan SPMB</a>
-              <a href="/pengumuman">Pengumuman Resmi</a>
-              <a href="/agenda">Agenda Kegiatan</a>
-              <a href="/unduhan">Pusat Unduhan</a>
+              <a href="/spmb" class="{% if active_nav == "spmb" %}active{% endif %}">Panduan SPMB</a>
+              <a href="/pengumuman" class="{% if active_nav == "pengumuman" %}active{% endif %}">Pengumuman Resmi</a>
+              <a href="/agenda" class="{% if active_nav == "agenda" %}active{% endif %}">Agenda Kegiatan</a>
+              <a href="/unduhan" class="{% if active_nav == "unduhan" %}active{% endif %}">Pusat Unduhan</a>
             </div>
           </div>
 
@@ -186,13 +186,13 @@
         </div>
       </div>
       <div class="landing-footer-bottom">
-        &copy; 2026 <b>KABAR SDUBA</b> &middot; {{ profile.address }} &middot; <a href="/rss.xml" style="color:#b8c0ff;">RSS</a> &middot; <a href="/sitemap.xml" style="color:#b8c0ff;">Sitemap</a>
+        &copy; 2026 <b>KABAR SDUBA</b> &middot; {{ profile.school_name }} &middot; {{ profile.address }} &middot; <a href="/rss.xml" style="color:#b8c0ff;">RSS</a> &middot; <a href="/sitemap.xml" style="color:#b8c0ff;">Sitemap</a>
       </div>
     </footer>
   </div>
 
   <div id="swalRoot"></div>
-  <script src="/static/js/swalVuexy.js?v=2.2"></script>
-  <script src="/static/js/portal.js?v=2.2"></script>
+  <script src="/static/js/swalVuexy.js?v=2.3"></script>
+  <script src="/static/js/portal.js?v=2.3"></script>
 </body>
 </html>

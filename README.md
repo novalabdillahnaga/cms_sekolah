@@ -1,11 +1,10 @@
-# KABAR SDUBA v2.2 — Portal Resmi SD Negeri 2 Baderan
+# KABAR SDUBA v2.3 — Portal Resmi SD Negeri 2 Baderan
 
-## Ringkasan Pembaruan v2.2
-- Perbaikan keselarasan lebar body dashboard dengan navbar pada layar laptop.
-- Penambahan tombol Edit & Hapus berbasis ikon pada seluruh tabel data admin (Pengumuman, Agenda, Galeri, Prestasi, Karya Siswa, Program, Ekskul, Kalender, GTK, Fasilitas, Layanan Digital, Unduhan, Pengguna).
-- Tampilan karakter banner di smartphone tampil semi-transparan di sisi kanan belakang judul agar teks tetap terbaca.
-- Penambahan modul admin **Layanan Digital** (`/admin/layanan`) yang dinamis serta tombol Tambah pada setiap halaman data.
-- Penambahan 7 karakter ilustrasi flat design WebP baru (total 16 ilustrasi unik) untuk memperkaya variasi tiap halaman.
-- Penyempurnaan foto penuh halaman detail berita, tombol share media sosial (WhatsApp, Facebook, X, Telegram, Salin Tautan), dan kolom komentar pembaca termoderasi.
-- Penyelarasan alamat footer & kontak ke **Jl. Argopuro No. 50 Tlogosari, Sumbermalang**.
-- Penggantian editor HTML mentah menjadi editor teks biasa ramah guru lengkap dengan toolbar format dan pratinjau langsung.
+## Ringkasan Pembaruan v2.3
+- Penyesuaian tinggi dan ketebalan tombol di seluruh halaman (desktop & smartphone) agar ramping, konsisten, dan modern.
+- Tampilan karakter banner judul di smartphone kini khusus tampil pada halaman publik pengguna dan disembunyikan pada halaman admin.
+- Penghapusan seluruh simbol anak panah pada tombol kembali dan tautan teks agar konsisten.
+- Penambahan ikon media sosial (WhatsApp, Facebook, X, Telegram, dan Salin Tautan) pada bar bagikan halaman detail berita.
+- Sinkronisasi penuh status menu aktif antara halaman yang dibuka dengan sidebar seluler maupun dropdown navigasi pengguna.
+- Footer publik dan admin kini sama-sama menampilkan nama sekolah **SD Negeri 2 Baderan** beserta alamat **Jl. Argopuro No. 50 Tlogosari, Sumbermalang**.
+- Pengembalian 6 ilustrasi karakter flat design SIMBA yang digabungkan bersama 16 ilustrasi KABAR SDUBA (total 22 ilustrasi WebP unik tanpa menghapus desain sebelumnya).

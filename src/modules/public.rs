@@ -215,7 +215,7 @@ pub async fn spmb_page(State(state): State<AppState>) -> Result<impl IntoRespons
     .ok_or(AppError::NotFound)?;
 
     Ok(HtmlTemplate(SpmbTemplate {
-        active_nav: "informasi",
+        active_nav: "spmb",
         page_title: if page.meta_title.is_empty() {
             format!("{} | {}", page.title, profile.school_name)
         } else {
@@ -467,7 +467,7 @@ pub async fn announcements_page(State(state): State<AppState>) -> Result<impl In
     .await?;
 
     Ok(HtmlTemplate(AnnouncementsTemplate {
-        active_nav: "informasi",
+        active_nav: "pengumuman",
         page_title: format!("Pengumuman Resmi | {}", profile.school_name),
         meta_description: "Pengumuman resmi aktif dan arsip informasi untuk orang tua siswa.".into(),
         profile,
@@ -492,7 +492,7 @@ pub async fn events_page(State(state): State<AppState>) -> Result<impl IntoRespo
     .await?;
 
     Ok(HtmlTemplate(EventsTemplate {
-        active_nav: "informasi",
+        active_nav: "agenda",
         page_title: format!("Agenda Kegiatan | {}", profile.school_name),
         meta_description: "Jadwal kegiatan sekolah terbaru zona waktu WIB.".into(),
         profile,
@@ -596,7 +596,7 @@ pub async fn student_works_page(State(state): State<AppState>) -> Result<impl In
     .await?;
 
     Ok(HtmlTemplate(StudentWorksTemplate {
-        active_nav: "akademik",
+        active_nav: "karya",
         page_title: format!("Karya Siswa | {}", profile.school_name),
         meta_description: "Kumpulan literasi, karya kreatif, dan proyek pembelajaran siswa.".into(),
         profile,
@@ -615,7 +615,7 @@ pub async fn documents_page(State(state): State<AppState>) -> Result<impl IntoRe
     .await?;
 
     Ok(HtmlTemplate(DocumentsTemplate {
-        active_nav: "layanan",
+        active_nav: "unduhan",
         page_title: format!("Pusat Unduhan | {}", profile.school_name),
         meta_description: "Unduh dokumen resmi sekolah, formulir SPMB, dan kalender pendidikan.".into(),
         profile,
@@ -798,7 +798,7 @@ pub async fn search_page(
     };
 
     Ok(HtmlTemplate(SearchTemplate {
-        active_nav: "",
+        active_nav: "cari",
         page_title: format!("Pencarian: {} | {}", term, profile.school_name),
         meta_description: "Pencarian informasi berita, pengumuman, agenda, dan dokumen sekolah.".into(),
         profile,
