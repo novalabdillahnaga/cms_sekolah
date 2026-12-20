@@ -20,8 +20,8 @@
           <span class="vx-hero-lbl">Prestasi</span>
         </a>
         <a href="/admin/pesan" class="vx-hero-stat">
-          <span class="vx-hero-pill">{{ pending_messages }}</span>
-          <span class="vx-hero-lbl">Pesan Baru</span>
+          <span class="vx-hero-pill">{{ pending_messages + pending_comments }}</span>
+          <span class="vx-hero-lbl">Moderasi</span>
         </a>
       </div>
     </div>
@@ -137,12 +137,12 @@
         <h3 class="vx-card-title">Pelacak Moderasi &amp; UU PDP</h3>
         <p class="vx-card-sub">Status verifikasi izin orang tua &amp; buku tamu</p>
       </div>
-      <span class="badge {% if pending_messages > 0 %}b-amber{% else %}b-green{% endif %}">{% if pending_messages > 0 %}{{ pending_messages }} menunggu{% else %}Terkendali{% endif %}</span>
+      <span class="badge {% if pending_messages > 0 %}b-amber{% else %}b-green{% endif %}">{% if pending_messages > 0 %}{{ pending_messages + pending_comments }} menunggu{% else %}Terkendali{% endif %}</span>
     </div>
     <div class="vx-tracker-grid">
       <div>
-        <div class="fw-700 text-heading" style="font-size:30px;line-height:1.15;">{{ pending_messages }}</div>
-        <div class="text-muted" style="font-size:12.5px;margin-bottom:14px;">Pesan Buku Tamu Pending</div>
+        <div class="fw-700 text-heading" style="font-size:30px;line-height:1.15;">{{ pending_messages + pending_comments }}</div>
+        <div class="text-muted" style="font-size:12.5px;margin-bottom:14px;">Pesan &amp; Komentar Menunggu</div>
 
         <a href="/admin/profil" class="vx-tracker-row" style="text-decoration:none;">
           <span class="vx-ico-badge vx-ico-sm bg-label-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
@@ -186,7 +186,7 @@
 
   <div class="vx-card" id="dashAuditCard" data-simba-dt data-per-page="25" style="margin-bottom:0;">
     <div class="vx-card-head">
-      <div><h3 class="vx-card-title">Aktivitas Pengelola Terbaru</h3><p class="vx-card-sub">Aktivitas pengelola terbaru</p></div>
+      <div><h3 class="vx-card-title">Aktivitas Pengelola Terbaru</h3><p class="vx-card-sub">Rekam aktivitas pengelola</p></div>
       <div class="action-group" style="gap:6px;">
         <a href="/admin/audit" class="btn btn-label-primary btn-xs">Lihat Semua</a>
       </div>

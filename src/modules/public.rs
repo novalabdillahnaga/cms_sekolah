@@ -37,6 +37,19 @@ pub struct ContactForm {
     pub website_hp: Option<String>,
 }
 
+#[derive(Deserialize)]
+pub struct NewsDetailQuery {
+    pub komentar: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct NewsCommentForm {
+    pub author_name: String,
+    pub author_role: Option<String>,
+    pub comment_text: String,
+    pub website_hp: Option<String>,
+}
+
 pub async fn home(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
     let site = load_site_meta(&state).await;
@@ -298,6 +311,7 @@ pub async fn news_list(
 pub async fn news_detail(
     State(state): State<AppState>,
     Path(slug): Path<String>,
+    Query(q): Query<NewsDetailQuery>,
 ) -> Result<Response, AppError> {
     let found: Option<NewsItem> = sqlx::query_as(
         r#"
@@ -358,6 +372,20 @@ pub async fn news_detail(
         item.seo_description.clone()
     };
 
+    let comments: Vec<NewsComment> = sqlx::query_as(
+        "SELECT id, news_id, author_name, author_role, comment_text, created_at FROM news_comments WHERE news_id = $1 AND moderation_status = 'approved' ORDER BY created_at DESC LIMIT 50"
+    )
+    .bind(item.id)
+    .fetch_all(&state.db)
+    .await?;
+
+    let (flash_success, flash_error) = match q.komentar.as_deref() {
+        Some("ok") => (Some("Terima kasih! Komentar Anda telah diterima dan menunggu moderasi admin sekolah.".to_string()), None),
+        Some("invalid") => (None, Some("Nama minimal 2 karakter dan komentar minimal 5 karakter.".to_string())),
+        Some("limit") => (None, Some("Terlalu banyak pengiriman komentar dalam waktu singkat. Coba lagi nanti.".to_string())),
+        _ => (None, None),
+    };
+
     Ok(HtmlTemplate(NewsDetailTemplate {
         active_nav: "berita",
         page_title,
@@ -366,8 +394,62 @@ pub async fn news_detail(
         site,
         item,
         recent,
+        comments,
+        flash_success,
+        flash_error,
     })
     .into_response())
+}
+
+pub async fn submit_news_comment(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(slug): Path<String>,
+    Form(form): Form<NewsCommentForm>,
+) -> Result<Response, AppError> {
+    if !form.website_hp.as_deref().unwrap_or("").trim().is_empty() {
+        return Ok(Redirect::to(&format!("/berita/{slug}?komentar=ok#komentar")).into_response());
+    }
+
+    let news_id: Option<(Uuid,)> =
+        sqlx::query_as("SELECT id FROM news WHERE slug = $1 AND status = 'published'")
+            .bind(&slug)
+            .fetch_optional(&state.db)
+            .await?;
+    let Some((nid,)) = news_id else {
+        return Err(AppError::NotFound);
+    };
+
+    let ip_h = client_ip_hash(&headers);
+    if !state.check_rate_limit(&format!("comment:{ip_h}"), 5, 600) {
+        return Ok(Redirect::to(&format!("/berita/{slug}?komentar=limit#komentar")).into_response());
+    }
+
+    let name = form.author_name.trim();
+    let text = form.comment_text.trim();
+    if name.len() < 2 || text.len() < 5 || text.len() > 1500 {
+        return Ok(Redirect::to(&format!("/berita/{slug}?komentar=invalid#komentar")).into_response());
+    }
+    let role = form
+        .author_role
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("Pembaca");
+
+    sqlx::query(
+        "INSERT INTO news_comments (id, news_id, author_name, author_role, comment_text, moderation_status, ip_hash) VALUES ($1, $2, $3, $4, $5, 'pending', $6)"
+    )
+    .bind(Uuid::now_v7())
+    .bind(nid)
+    .bind(name)
+    .bind(role)
+    .bind(text)
+    .bind(&ip_h)
+    .execute(&state.db)
+    .await?;
+
+    Ok(Redirect::to(&format!("/berita/{slug}?komentar=ok#komentar")).into_response())
 }
 
 pub async fn announcements_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
@@ -548,14 +630,20 @@ pub async fn services_page(State(state): State<AppState>) -> Result<impl IntoRes
     let (docs_count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM documents WHERE status = 'published'")
         .fetch_one(&state.db)
         .await?;
+    let services: Vec<SchoolService> = sqlx::query_as(
+        "SELECT id, title, category, description, url, button_label, badge_tone, is_external, sort_order, is_published FROM school_services WHERE is_published = TRUE ORDER BY sort_order ASC, created_at ASC"
+    )
+    .fetch_all(&state.db)
+    .await?;
 
     Ok(HtmlTemplate(ServicesTemplate {
         active_nav: "layanan",
         page_title: format!("Layanan Digital Sekolah | {}", profile.school_name),
-        meta_description: "Ekosistem layanan digital terpadu SDN 2 Baderan: SIMBA, SPMB, Tryout, dan Pusat Unduhan.".into(),
+        meta_description: "Layanan digital dan informasi resmi SD Negeri 2 Baderan.".into(),
         profile,
         site,
         docs_count,
+        services,
     }))
 }
 

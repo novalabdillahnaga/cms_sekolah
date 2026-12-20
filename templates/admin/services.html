@@ -1,0 +1,93 @@
+{% extends "layouts/admin_base.html" %}
+{% block content %}
+<div class="vx-page-banner">
+  <div>
+    <div class="vx-breadcrumb mb-1">Profil &amp; Layanan / <b>Layanan Digital</b></div>
+    <h2 class="vx-page-title">Kelola Layanan Digital Sekolah</h2>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Tambah, ubah, atau atur urutan layanan yang tampil pada halaman Layanan publik.</p>
+    <div class="action-group mt-3" style="gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddService')">+ Tambah Layanan</button>
+    </div>
+  </div>
+  <img class="vx-page-banner-art" src="/static/img/illustrations/digital-services.webp" alt="Layanan Digital" />
+</div>
+
+<div class="ks-admin-split">
+  <div class="vx-card" id="tblSrvCard" data-simba-dt data-bulk-entity="layanan" data-per-page="25" style="margin-bottom:0;">
+    <div class="filter-bar">
+      <div class="filter-group filter-grid-2">
+        <input data-dt-search placeholder="Cari nama layanan atau kategori..." style="max-width:240px;" />
+        <select data-dt-limit style="max-width:120px;"><option value="25" selected>25 baris</option><option value="50">50 baris</option></select>
+      </div>
+    </div>
+    <div class="bulk-bar hidden"></div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th style="width:36px;"><input type="checkbox" class="ks-chk" data-chk-all /></th><th>Layanan</th><th>Tautan</th><th>Urutan</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% if items.is_empty() %}
+          <tr class="vx-empty-row"><td colspan="5" class="ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Layanan</h4></td></tr>
+        {% else %}
+          {% for s in items %}
+          <tr>
+            <td><input type="checkbox" class="ks-chk" data-chk-row value="{{ s.id }}" /></td>
+            <td><span class="badge {{ s.badge_tone }} mb-1">{{ s.category }}</span><div class="fw-600 text-heading">{{ s.title }}</div><div class="text-muted" style="font-size:11.5px;">{{ s.description }}</div></td>
+            <td style="font-size:11.8px;max-width:180px;word-break:break-all;">{{ s.url }}</td>
+            <td>{{ s.sort_order }}</td>
+            <td>
+              <div class="ks-act-row">
+                <button type="button" class="act-btn act-edit" title="Edit Layanan" aria-label="Edit Layanan"
+                  onclick="bukaModalEdit(this)"
+                  data-edit-entity="layanan"
+                  data-edit-action="/admin/layanan/{{ s.id }}/edit"
+                  data-title="{{ s.title }}"
+                  data-category="{{ s.category }}"
+                  data-description="{{ s.description }}"
+                  data-url="{{ s.url }}"
+                  data-btn="{{ s.button_label }}"
+                  data-tone="{{ s.badge_tone }}"
+                  data-external="{{ s.is_external }}"
+                  data-order="{{ s.sort_order }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                <form method="post" action="/admin/layanan/{{ s.id }}/hapus" data-confirm="Hapus layanan digital ini?">
+                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                  <button type="submit" class="act-btn act-del" title="Hapus Layanan" aria-label="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% endif %}
+      </tbody>
+    </table></div>
+    <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
+  </div>
+
+  <div class="vx-card" id="formAddService" style="margin-bottom:0;">
+    <div class="vx-card-head"><h3 class="vx-card-title">Tambah Layanan Baru</h3></div>
+    <form method="post" action="/admin/layanan">
+      <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+      <div class="mb-3"><label>Nama Layanan *</label><input name="title" placeholder="Mis. Perpustakaan Digital" required /></div>
+      <div class="ks-form-grid-2 mb-3">
+        <div><label>Kategori</label><input name="category" value="Layanan Sekolah" /></div>
+        <div><label>Urutan Tampil</label><input name="sort_order" type="number" value="10" /></div>
+      </div>
+      <div class="mb-3"><label>Tautan / URL *</label><input name="url" placeholder="https://... atau /halaman" required /></div>
+      <div class="ks-form-grid-2 mb-3">
+        <div><label>Teks Tombol</label><input name="button_label" value="Buka Layanan" /></div>
+        <div>
+          <label>Warna Label</label>
+          <select name="badge_tone">
+            <option value="b-indigo">Ungu</option>
+            <option value="b-teal">Biru Cyan</option>
+            <option value="b-green">Hijau</option>
+            <option value="b-amber">Oranye</option>
+            <option value="b-gray">Abu-abu</option>
+          </select>
+        </div>
+      </div>
+      <div class="mb-3"><label>Deskripsi Singkat</label><textarea name="description" rows="2"></textarea></div>
+      <div class="mb-3"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" name="is_external" value="1" class="ks-chk" checked /><span>Buka di tab baru (tautan eksternal)</span></label></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Layanan</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -700,6 +700,7 @@ pub async fn bulk_delete_entity(
         "ekskul" => "DELETE FROM extracurriculars WHERE id = ANY($1)",
         "unduhan" => "DELETE FROM documents WHERE id = ANY($1)",
         "pesan" => "DELETE FROM contact_messages WHERE id = ANY($1)",
+        "layanan" => "DELETE FROM school_services WHERE id = ANY($1)",
         _ => return AppError::NotFound.into_json_response(),
     };
 

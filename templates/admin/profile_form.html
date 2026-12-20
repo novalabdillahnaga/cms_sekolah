@@ -55,11 +55,11 @@
           </div>
         </div>
         <div class="mb-3"><label>Sambutan Kepala Sekolah</label><textarea name="principal_message" rows="3">{{ profile.principal_message }}</textarea></div>
-        <div class="mb-3"><label>Sejarah Singkat (HTML)</label><textarea name="history_html" rows="3">{{ profile.history_html }}</textarea></div>
+        <div class="mb-3"><label>Sejarah Singkat</label><textarea name="history_html" rows="3" data-simple-editor>{{ profile.history_html|plain_edit }}</textarea></div>
         <div class="mb-3"><label>Visi Sekolah</label><textarea name="vision" rows="2">{{ profile.vision }}</textarea></div>
         <div class="ks-form-grid-2 mb-3">
-          <div><label>Misi (HTML)</label><textarea name="mission_html" rows="4">{{ profile.mission_html }}</textarea></div>
-          <div><label>Tujuan Sekolah (HTML)</label><textarea name="goals_html" rows="4">{{ profile.goals_html }}</textarea></div>
+          <div><label>Misi Sekolah</label><textarea name="mission_html" rows="5" data-simple-editor>{{ profile.mission_html|plain_edit }}</textarea></div>
+          <div><label>Tujuan Sekolah</label><textarea name="goals_html" rows="5" data-simple-editor>{{ profile.goals_html|plain_edit }}</textarea></div>
         </div>
         <div class="grid-4 mb-3">
           <div><label>Alamat</label><input name="address" value="{{ profile.address }}" /></div>
@@ -100,10 +100,22 @@
               </td>
               <td>{{ t.subject_or_duty }}</td>
               <td>
-                <form method="post" action="/admin/profil/gtk/{{ t.id }}/hapus" data-confirm="Hapus data GTK ini?">
-                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
-                  <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
-                </form>
+                <div class="ks-act-row">
+                  <button type="button" class="act-btn act-edit" title="Edit GTK" aria-label="Edit GTK"
+                    onclick="bukaModalEdit(this)"
+                    data-edit-entity="gtk"
+                    data-edit-action="/admin/profil/gtk/{{ t.id }}/edit"
+                    data-name="{{ t.full_name }}"
+                    data-position="{{ t.position }}"
+                    data-duty="{{ t.subject_or_duty }}"
+                    data-bio="{{ t.bio_short }}"
+                    data-photo="{{ t.photo_url }}"
+                    data-order="{{ t.sort_order }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                  <form method="post" action="/admin/profil/gtk/{{ t.id }}/hapus" data-confirm="Hapus data GTK ini?">
+                    <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                    <button type="submit" class="act-btn act-del" title="Hapus GTK" aria-label="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                  </form>
+                </div>
               </td>
             </tr>
             {% endfor %}
@@ -157,10 +169,21 @@
               <td><span class="badge b-teal mb-1">{{ f.category }}</span><div class="fw-600 text-heading">{{ f.name }}</div><div class="text-muted" style="font-size:11.6px;">{{ f.description }}</div></td>
               <td><span class="badge b-green">{{ f.condition_label }}</span></td>
               <td>
-                <form method="post" action="/admin/profil/fasilitas/{{ f.id }}/hapus" data-confirm="Hapus fasilitas ini?">
-                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
-                  <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
-                </form>
+                <div class="ks-act-row">
+                  <button type="button" class="act-btn act-edit" title="Edit Fasilitas" aria-label="Edit Fasilitas"
+                    onclick="bukaModalEdit(this)"
+                    data-edit-entity="fasilitas"
+                    data-edit-action="/admin/profil/fasilitas/{{ f.id }}/edit"
+                    data-name="{{ f.name }}"
+                    data-category="{{ f.category }}"
+                    data-condition="{{ f.condition_label }}"
+                    data-description="{{ f.description }}"
+                    data-photo="{{ f.photo_url }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                  <form method="post" action="/admin/profil/fasilitas/{{ f.id }}/hapus" data-confirm="Hapus fasilitas ini?">
+                    <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                    <button type="submit" class="act-btn act-del" title="Hapus Fasilitas" aria-label="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                  </form>
+                </div>
               </td>
             </tr>
             {% endfor %}

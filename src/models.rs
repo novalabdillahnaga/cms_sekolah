@@ -211,7 +211,7 @@ impl NewsItem {
     pub fn cover(&self) -> &str {
         let s = self.cover_url.trim();
         if s.is_empty() || s.starts_with("/static/img/vectors/") {
-            "/static/img/illustrations/classroom-activity.webp"
+            "/static/img/illustrations/news-reporter.webp"
         } else {
             s
         }
@@ -274,7 +274,7 @@ impl Gallery {
     pub fn cover(&self) -> &str {
         let s = self.cover_url.trim();
         if s.is_empty() || s.starts_with("/static/img/vectors/") {
-            "/static/img/illustrations/classroom-activity.webp"
+            "/static/img/illustrations/gallery-camera.webp"
         } else {
             s
         }
@@ -342,7 +342,7 @@ impl StudentWork {
     pub fn img(&self) -> &str {
         let s = self.media_url.trim();
         if s.is_empty() || s.starts_with("/static/img/vectors/") {
-            "/static/img/illustrations/classroom-activity.webp"
+            "/static/img/illustrations/student-art.webp"
         } else {
             s
         }
@@ -420,4 +420,42 @@ pub struct SearchResultRow {
     pub title: String,
     pub snippet: String,
     pub url: String,
+}
+
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct SchoolService {
+    pub id: Uuid,
+    pub title: String,
+    pub category: String,
+    pub description: String,
+    pub url: String,
+    pub button_label: String,
+    pub badge_tone: String,
+    pub is_external: bool,
+    pub sort_order: i32,
+    pub is_published: bool,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct NewsComment {
+    pub id: Uuid,
+    pub news_id: Uuid,
+    pub author_name: String,
+    pub author_role: String,
+    pub comment_text: String,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct NewsCommentAdminRow {
+    pub id: Uuid,
+    pub news_id: Uuid,
+    pub news_title: String,
+    pub news_slug: String,
+    pub author_name: String,
+    pub author_role: String,
+    pub comment_text: String,
+    pub moderation_status: String,
+    pub created_at: DateTime<Utc>,
 }

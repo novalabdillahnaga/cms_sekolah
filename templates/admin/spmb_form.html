@@ -14,13 +14,17 @@
     <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
     <div class="ks-form-grid-2 mb-3">
       <div><label>Judul Halaman *</label><input name="title" value="{{ page.title }}" required /></div>
-      <div><label>Meta Title SEO</label><input name="meta_title" value="{{ page.meta_title }}" /></div>
+      <div><label>Judul Pencarian (SEO)</label><input name="meta_title" value="{{ page.meta_title }}" /></div>
     </div>
     <div class="ks-form-grid-2 mb-3">
       <div><label>Subjudul</label><input name="subtitle" value="{{ page.subtitle }}" /></div>
-      <div><label>Meta Description SEO</label><input name="meta_description" value="{{ page.meta_description }}" /></div>
+      <div><label>Deskripsi Ringkas (SEO)</label><input name="meta_description" value="{{ page.meta_description }}" /></div>
     </div>
-    <div class="mb-3"><label>Konten Panduan SPMB (HTML) *</label><textarea name="content_html" rows="12" required>{{ page.content_html }}</textarea></div>
+    <div class="mb-3">
+      <label>Isi Panduan SPMB *</label>
+      <textarea name="content_html" rows="12" data-simple-editor required>{{ page.content_html|plain_edit }}</textarea>
+      <div class="field-hint">Ketik seperti biasa tanpa kode HTML. Gunakan tombol di atas untuk membuat subjudul, teks tebal, atau daftar poin.</div>
+    </div>
     <button type="submit" class="btn btn-primary">Simpan Perubahan SPMB</button>
   </form>
 </div>

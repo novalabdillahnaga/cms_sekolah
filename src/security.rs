@@ -200,3 +200,236 @@ pub fn strip_jpeg_exif(input: &[u8]) -> Vec<u8> {
     }
     out
 }
+
+
+fn escape_html_text(input: &str) -> String {
+    input
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+fn format_inline_markup(escaped: &str) -> String {
+    // Convert **bold** and *italic* cleanly without regex dependency
+    let mut out = String::with_capacity(escaped.len() + 16);
+    let chars: Vec<char> = escaped.chars().collect();
+    let len = chars.len();
+    let mut i = 0;
+    let mut in_bold = false;
+    let mut in_italic = false;
+
+    while i < len {
+        if i + 1 < len && chars[i] == '*' && chars[i + 1] == '*' {
+            if in_bold {
+                out.push_str("</strong>");
+                in_bold = false;
+            } else {
+                out.push_str("<strong>");
+                in_bold = true;
+            }
+            i += 2;
+        } else if chars[i] == '*' {
+            if in_italic {
+                out.push_str("</em>");
+                in_italic = false;
+            } else {
+                out.push_str("<em>");
+                in_italic = true;
+            }
+            i += 1;
+        } else {
+            out.push(chars[i]);
+            i += 1;
+        }
+    }
+    if in_italic {
+        out.push_str("</em>");
+    }
+    if in_bold {
+        out.push_str("</strong>");
+    }
+    out
+}
+
+/// Mengubah teks biasa yang diketik guru (paragraf, ## subjudul, - daftar poin, 1. daftar nomor,
+/// **tebal**, *miring*) menjadi HTML bersih yang disanitasi Ammonia.
+/// Jika input sudah berupa HTML valid (mis. data lama), langsung disanitasi dengan aman.
+pub fn prepare_rich_html(raw: &str) -> String {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return String::new();
+    }
+
+    let lower = trimmed.to_lowercase();
+    let looks_like_html = [
+        "<p>", "<p ", "<ul>", "<ol>", "<li>", "<h2>", "<h3>", "<h4>", "<div", "<br", "<table",
+    ]
+    .iter()
+    .any(|tag| lower.contains(tag));
+
+    if looks_like_html {
+        return sanitize_html(trimmed);
+    }
+
+    let normalized = trimmed.replace("\r\n", "\n").replace('\r', "\n");
+    let mut html = String::with_capacity(normalized.len() + 64);
+    let mut in_ul = false;
+    let mut in_ol = false;
+    let mut para_lines: Vec<String> = Vec::new();
+
+    let flush_para = |buf: &mut Vec<String>, out: &mut String| {
+        if !buf.is_empty() {
+            out.push_str("<p>");
+            out.push_str(&buf.join("<br>"));
+            out.push_str("</p>");
+            buf.clear();
+        }
+    };
+    let close_lists = |ul: &mut bool, ol: &mut bool, out: &mut String| {
+        if *ul {
+            out.push_str("</ul>");
+            *ul = false;
+        }
+        if *ol {
+            out.push_str("</ol>");
+            *ol = false;
+        }
+    };
+
+    for line in normalized.lines() {
+        let l = line.trim();
+        if l.is_empty() {
+            flush_para(&mut para_lines, &mut html);
+            close_lists(&mut in_ul, &mut in_ol, &mut html);
+            continue;
+        }
+
+        if let Some(rest) = l.strip_prefix("### ").or_else(|| l.strip_prefix("## ")) {
+            flush_para(&mut para_lines, &mut html);
+            close_lists(&mut in_ul, &mut in_ol, &mut html);
+            html.push_str("<h3>");
+            html.push_str(&format_inline_markup(&escape_html_text(rest.trim())));
+            html.push_str("</h3>");
+            continue;
+        }
+
+        if let Some(rest) = l.strip_prefix("- ").or_else(|| l.strip_prefix("• ")) {
+            flush_para(&mut para_lines, &mut html);
+            if in_ol {
+                html.push_str("</ol>");
+                in_ol = false;
+            }
+            if !in_ul {
+                html.push_str("<ul>");
+                in_ul = true;
+            }
+            html.push_str("<li>");
+            html.push_str(&format_inline_markup(&escape_html_text(rest.trim())));
+            html.push_str("</li>");
+            continue;
+        }
+
+        // Numbered list: e.g. "1. Item" or "2. Item"
+        let mut num_rest: Option<&str> = None;
+        if let Some(dot_pos) = l.find(". ") {
+            if dot_pos > 0 && dot_pos <= 3 && l[..dot_pos].chars().all(|c| c.is_ascii_digit()) {
+                num_rest = Some(l[dot_pos + 2..].trim());
+            }
+        }
+        if let Some(rest) = num_rest {
+            flush_para(&mut para_lines, &mut html);
+            if in_ul {
+                html.push_str("</ul>");
+                in_ul = false;
+            }
+            if !in_ol {
+                html.push_str("<ol>");
+                in_ol = true;
+            }
+            html.push_str("<li>");
+            html.push_str(&format_inline_markup(&escape_html_text(rest)));
+            html.push_str("</li>");
+            continue;
+        }
+
+        close_lists(&mut in_ul, &mut in_ol, &mut html);
+        para_lines.push(format_inline_markup(&escape_html_text(l)));
+    }
+
+    flush_para(&mut para_lines, &mut html);
+    close_lists(&mut in_ul, &mut in_ol, &mut html);
+
+    sanitize_html(&html)
+}
+
+/// Mengubah HTML tersimpan menjadi teks rapi ramah guru saat dibuka kembali di formulir edit
+pub fn html_to_plain_editor(html: &str) -> String {
+    let trimmed = html.trim();
+    if trimmed.is_empty() {
+        return String::new();
+    }
+    let mut s = trimmed
+        .replace("\r\n", "\n")
+        .replace("<strong>", "**")
+        .replace("</strong>", "**")
+        .replace("<b>", "**")
+        .replace("</b>", "**")
+        .replace("<em>", "*")
+        .replace("</em>", "*")
+        .replace("<i>", "*")
+        .replace("</i>", "*")
+        .replace("<h2>", "\n## ")
+        .replace("</h2>", "\n\n")
+        .replace("<h3>", "\n## ")
+        .replace("</h3>", "\n\n")
+        .replace("<h4>", "\n## ")
+        .replace("</h4>", "\n\n")
+        .replace("<li>", "- ")
+        .replace("</li>", "\n")
+        .replace("<ul>", "\n")
+        .replace("</ul>", "\n")
+        .replace("<ol>", "\n")
+        .replace("</ol>", "\n")
+        .replace("<br/>", "\n")
+        .replace("<br />", "\n")
+        .replace("<br>", "\n")
+        .replace("</p>", "\n\n")
+        .replace("<p>", "");
+
+    // Strip any remaining HTML tags safely
+    let mut out = String::with_capacity(s.len());
+    let mut in_tag = false;
+    for ch in s.chars() {
+        match ch {
+            '<' => in_tag = true,
+            '>' => in_tag = false,
+            _ if !in_tag => out.push(ch),
+            _ => {}
+        }
+    }
+    s = out
+        .replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&nbsp;", " ")
+        .replace("&#39;", "'");
+
+    // Normalize excessive blank lines
+    let mut lines: Vec<&str> = Vec::new();
+    let mut prev_blank = false;
+    for line in s.lines() {
+        let l = line.trim();
+        if l.is_empty() {
+            if !prev_blank && !lines.is_empty() {
+                lines.push("");
+                prev_blank = true;
+            }
+        } else {
+            lines.push(l);
+            prev_blank = false;
+        }
+    }
+    lines.join("\n").trim().to_string()
+}

@@ -6,8 +6,9 @@
     <h2 class="vx-page-title">Rekam Prestasi &amp; Privasi Anak</h2>
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kelola data prestasi peserta didik, guru, dan sekolah.</p>
     <div class="action-group mt-3" style="gap:8px;">
-      <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('prestasi')">Impor Excel / CSV</button>
-      <a href="/api/v1/admin/export/prestasi?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
+      <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddAch')">+ Tambah Prestasi</button>
+      <button type="button" class="btn btn-label-primary btn-sm" onclick="bukaModalImporMassal('prestasi')">Impor Excel / CSV</button>
+      <a href="/api/v1/admin/export/prestasi?format=xls" class="btn btn-sm">Ekspor Excel</a>
       <a href="/api/v1/admin/export/prestasi?format=csv" class="btn btn-sm">Ekspor CSV</a>
     </div>
   </div>
@@ -43,17 +44,34 @@
             <td><div class="fw-600 text-heading">{{ a.title }}</div><div class="text-muted" style="font-size:11.5px;">{{ a.recipient_label }} &middot; {{ a.level }} ({{ a.year }})</div></td>
             <td><span class="badge {% if a.consent_status == "verified" %}b-green{% else %}b-amber{% endif %}">{{ a.consent_status }}</span></td>
             <td><span class="badge b-indigo">{{ a.status }}</span></td>
-            <td style="white-space:nowrap;">
-              {% if a.status != "published" %}
-              <form method="post" action="/admin/prestasi/{{ a.id }}/publish" style="display:inline;">
-                <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
-                <button type="submit" class="btn btn-success btn-xs">Terbitkan</button>
-              </form>
-              {% endif %}
-              <form method="post" action="/admin/prestasi/{{ a.id }}/hapus" data-confirm="Hapus data prestasi ini?" style="display:inline;">
-                <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
-                <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
-              </form>
+            <td>
+              <div class="ks-act-row">
+                {% if a.status != "published" %}
+                <form method="post" action="/admin/prestasi/{{ a.id }}/publish">
+                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                  <button type="submit" class="act-btn act-ok" title="Verifikasi &amp; Terbitkan" aria-label="Terbitkan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></button>
+                </form>
+                {% endif %}
+                <button type="button" class="act-btn act-edit" title="Edit Prestasi" aria-label="Edit Prestasi"
+                  onclick="bukaModalEdit(this)"
+                  data-edit-entity="prestasi"
+                  data-edit-action="/admin/prestasi/{{ a.id }}/edit"
+                  data-title="{{ a.title }}"
+                  data-recipient="{{ a.recipient_label }}"
+                  data-category="{{ a.category }}"
+                  data-competition="{{ a.competition_name }}"
+                  data-level="{{ a.level }}"
+                  data-year="{{ a.year }}"
+                  data-rank="{{ a.result_rank }}"
+                  data-photo="{{ a.photo_url }}"
+                  data-consent="{{ a.consent_status }}"
+                  data-cref="{{ a.consent_reference }}"
+                  data-status="{{ a.status }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                <form method="post" action="/admin/prestasi/{{ a.id }}/hapus" data-confirm="Hapus data prestasi ini?">
+                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                  <button type="submit" class="act-btn act-del" title="Hapus Prestasi" aria-label="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                </form>
+              </div>
             </td>
           </tr>
           {% endfor %}
@@ -63,7 +81,7 @@
     <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
   </div>
 
-  <div class="vx-card" style="margin-bottom:0;">
+  <div class="vx-card" id="formAddAch" style="margin-bottom:0;">
     <div class="vx-card-head"><h3 class="vx-card-title">Catat Prestasi Baru</h3></div>
     <form method="post" action="/admin/prestasi">
       <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />

@@ -660,4 +660,307 @@
       }
     });
   }
+
+  // 14. Teacher-Friendly Plain-Text Mini Toolbar (Zero Raw HTML Required!)
+  function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function renderSimplePreview(text) {
+    const lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+    let out = '', inUl = false, inOl = false, para = [];
+    const inline = (t) => escHtml(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    const flushP = () => { if (para.length) { out += '<p>' + para.join('<br>') + '</p>'; para = []; } };
+    const closeL = () => { if (inUl) { out += '</ul>'; inUl = false; } if (inOl) { out += '</ol>'; inOl = false; } };
+    for (const raw of lines) {
+      const l = raw.trim();
+      if (!l) { flushP(); closeL(); continue; }
+      if (l.startsWith('## ') || l.startsWith('### ')) { flushP(); closeL(); out += '<h3>' + inline(l.replace(/^#{2,3}\s+/, '')) + '</h3>'; continue; }
+      if (l.startsWith('- ') || l.startsWith('• ')) { flushP(); if (inOl) { out += '</ol>'; inOl = false; } if (!inUl) { out += '<ul>'; inUl = true; } out += '<li>' + inline(l.slice(2)) + '</li>'; continue; }
+      const nm = l.match(/^\d{1,3}\.\s+(.+)$/);
+      if (nm) { flushP(); if (inUl) { out += '</ul>'; inUl = false; } if (!inOl) { out += '<ol>'; inOl = true; } out += '<li>' + inline(nm[1]) + '</li>'; continue; }
+      closeL();
+      para.push(inline(l));
+    }
+    flushP(); closeL();
+    return out || '<span class="text-muted">Belum ada teks untuk dipratinjau.</span>';
+  }
+
+  function wrapSelection(ta, before, after, placeholder) {
+    const start = ta.selectionStart || 0;
+    const end = ta.selectionEnd || 0;
+    const sel = ta.value.slice(start, end) || placeholder;
+    ta.value = ta.value.slice(0, start) + before + sel + after + ta.value.slice(end);
+    ta.focus();
+    ta.selectionStart = start + before.length;
+    ta.selectionEnd = start + before.length + sel.length;
+  }
+
+  function prefixLines(ta, prefix, numbered) {
+    const start = ta.selectionStart || 0;
+    const end = ta.selectionEnd || 0;
+    const before = ta.value.slice(0, start);
+    const lineStart = before.lastIndexOf('\n') + 1;
+    const block = ta.value.slice(lineStart, end) || 'Poin pertama';
+    const updated = block.split('\n').map((l, idx) => (numbered ? `${idx + 1}. ` : prefix) + l.replace(/^(\d+\.\s+|-\s+|##\s+)/, '')).join('\n');
+    ta.value = ta.value.slice(0, lineStart) + updated + ta.value.slice(end);
+    ta.focus();
+  }
+
+  window.initSimpleEditors = function (root) {
+    (root || document).querySelectorAll('textarea[data-simple-editor]').forEach((ta) => {
+      if (ta.dataset.rteReady === '1') return;
+      ta.dataset.rteReady = '1';
+      const wrap = document.createElement('div');
+      wrap.className = 'ks-rte-wrap';
+      const bar = document.createElement('div');
+      bar.className = 'ks-rte-bar';
+      bar.innerHTML = `
+        <button type="button" class="ks-rte-btn" data-act="bold" title="Tebal"><b>B</b> Tebal</button>
+        <button type="button" class="ks-rte-btn" data-act="italic" title="Miring"><i>I</i> Miring</button>
+        <button type="button" class="ks-rte-btn" data-act="h3" title="Subjudul">Subjudul</button>
+        <button type="button" class="ks-rte-btn" data-act="ul" title="Daftar Poin">&bull; Poin</button>
+        <button type="button" class="ks-rte-btn" data-act="ol" title="Daftar Nomor">1. Nomor</button>
+        <button type="button" class="ks-rte-btn" data-act="preview" style="margin-left:auto;">Pratinjau</button>
+      `;
+      const prev = document.createElement('div');
+      prev.className = 'ks-rte-preview';
+
+      ta.parentNode.insertBefore(wrap, ta);
+      wrap.appendChild(bar);
+      wrap.appendChild(ta);
+      wrap.appendChild(prev);
+
+      bar.querySelectorAll('.ks-rte-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const act = btn.dataset.act;
+          if (act === 'bold') wrapSelection(ta, '**', '**', 'teks tebal');
+          else if (act === 'italic') wrapSelection(ta, '*', '*', 'teks miring');
+          else if (act === 'h3') prefixLines(ta, '## ', false);
+          else if (act === 'ul') prefixLines(ta, '- ', false);
+          else if (act === 'ol') prefixLines(ta, '', true);
+          else if (act === 'preview') {
+            const isOpen = prev.classList.toggle('open');
+            btn.classList.toggle('active', isOpen);
+            ta.style.display = isOpen ? 'none' : 'block';
+            if (isOpen) prev.innerHTML = renderSimplePreview(ta.value);
+          }
+        });
+      });
+    });
+  };
+  window.initSimpleEditors(document);
+
+  // 15. Smooth Scroll & Focus to Add Form
+  window.fokusFormTambah = function (cardId) {
+    const el = document.getElementById(cardId);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const inp = el.querySelector('input:not([type="hidden"]), textarea, select');
+    if (inp) setTimeout(() => inp.focus(), 260);
+  };
+
+  // 16. Universal Modal Edit Engine for ALL Admin Tables
+  function optSel(cur, val, label) {
+    return `<option value="${escHtml(val)}" ${String(cur) === String(val) ? 'selected' : ''}>${escHtml(label)}</option>`;
+  }
+
+  window.bukaModalEdit = function (btn) {
+    const d = btn.dataset;
+    const entity = d.editEntity;
+    const action = d.editAction;
+    const csrf = CSRF();
+    let title = 'Edit Data';
+    let fields = '';
+
+    if (entity === 'pengumuman') {
+      title = 'Edit Pengumuman';
+      fields = `
+        <div class="mb-3"><label>Judul *</label><input name="title" value="${escHtml(d.title)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Prioritas</label><select name="priority">${optSel(d.priority,'normal','Normal')}${optSel(d.priority,'penting','Penting')}${optSel(d.priority,'mendesak','Mendesak')}</select></div>
+          <div><label>Berlaku Hingga (WIB)</label><input name="expires_at" type="datetime-local" value="${escHtml(d.expires)}" /></div>
+        </div>
+        <div class="mb-3"><label>Isi Pengumuman *</label><textarea name="content_html" rows="5" data-simple-editor required>${escHtml(d.content)}</textarea></div>
+        <div class="mb-3"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" name="is_pinned" value="1" class="ks-chk" ${d.pinned === 'true' ? 'checked' : ''} /><span>Sematkan di posisi paling atas</span></label></div>
+      `;
+    } else if (entity === 'agenda') {
+      title = 'Edit Agenda Kegiatan';
+      fields = `
+        <div class="mb-3"><label>Nama Kegiatan *</label><input name="title" value="${escHtml(d.title)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Kategori</label><input name="category" value="${escHtml(d.category)}" /></div>
+          <div><label>Lokasi</label><input name="location" value="${escHtml(d.location)}" /></div>
+        </div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Mulai (WIB) *</label><input name="start_at" type="datetime-local" value="${escHtml(d.start)}" required /></div>
+          <div><label>Selesai (WIB) *</label><input name="end_at" type="datetime-local" value="${escHtml(d.end)}" required /></div>
+        </div>
+        <div class="mb-3"><label>Deskripsi</label><textarea name="description" rows="3">${escHtml(d.description)}</textarea></div>
+      `;
+    } else if (entity === 'galeri') {
+      title = 'Edit Album Galeri';
+      fields = `
+        <div class="mb-3"><label>Judul Album *</label><input name="title" value="${escHtml(d.title)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Kategori</label><input name="category" value="${escHtml(d.category)}" /></div>
+          <div><label>Status</label><select name="status">${optSel(d.status,'published','Terbit')}${optSel(d.status,'draft','Draf')}${optSel(d.status,'archived','Arsip')}</select></div>
+        </div>
+        <div class="mb-3"><label>URL Sampul</label><input name="cover_url" value="${escHtml(d.cover)}" /></div>
+        <div class="mb-3"><label>Embed Video YouTube (Opsional)</label><input name="video_embed_url" value="${escHtml(d.video)}" /></div>
+        <div class="mb-3"><label>Deskripsi</label><textarea name="description" rows="3">${escHtml(d.description)}</textarea></div>
+      `;
+    } else if (entity === 'prestasi') {
+      title = 'Edit Data Prestasi';
+      fields = `
+        <div class="mb-3"><label>Judul Prestasi *</label><input name="title" value="${escHtml(d.title)}" required /></div>
+        <div class="mb-3"><label>Nama / Keterangan Peraih *</label><input name="recipient_label" value="${escHtml(d.recipient)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Kategori</label><select name="category">${optSel(d.category,'Peserta Didik','Peserta Didik')}${optSel(d.category,'Guru','Guru')}${optSel(d.category,'Sekolah','Sekolah')}</select></div>
+          <div><label>Tahun</label><input name="year" type="number" value="${escHtml(d.year)}" /></div>
+        </div>
+        <div class="mb-3"><label>Nama Lomba *</label><input name="competition_name" value="${escHtml(d.competition)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Tingkat</label><input name="level" value="${escHtml(d.level)}" /></div>
+          <div><label>Peringkat</label><input name="result_rank" value="${escHtml(d.rank)}" /></div>
+        </div>
+        <div class="mb-3"><label>URL Foto</label><input name="photo_url" value="${escHtml(d.photo)}" /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Izin Ortu (UU PDP)</label><select name="consent_status">${optSel(d.consent,'pending','Menunggu Izin')}${optSel(d.consent,'verified','Terverifikasi')}${optSel(d.consent,'not_required','Non-Siswa')}</select></div>
+          <div><label>Status</label><select name="status">${optSel(d.status,'draft','Draf')}${optSel(d.status,'published','Terbit')}${optSel(d.status,'archived','Arsip')}</select></div>
+        </div>
+        <div class="mb-3"><label>Referensi Izin</label><input name="consent_reference" value="${escHtml(d.cref)}" /></div>
+      `;
+    } else if (entity === 'karya-siswa') {
+      title = 'Edit Karya Siswa';
+      fields = `
+        <div class="mb-3"><label>Judul Karya *</label><input name="title" value="${escHtml(d.title)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Kategori</label><input name="category" value="${escHtml(d.category)}" /></div>
+          <div><label>Kelas</label><input name="class_label" value="${escHtml(d.cls)}" /></div>
+        </div>
+        <div class="mb-3"><label>Nama / Atribusi Siswa *</label><input name="student_attribution" value="${escHtml(d.student)}" required /></div>
+        <div class="mb-3"><label>URL Gambar</label><input name="media_url" value="${escHtml(d.media)}" /></div>
+        <div class="mb-3"><label>Deskripsi *</label><textarea name="description" rows="3" required>${escHtml(d.description)}</textarea></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Izin Ortu</label><select name="consent_status">${optSel(d.consent,'pending','Menunggu Izin')}${optSel(d.consent,'verified','Terverifikasi')}</select></div>
+          <div><label>Status</label><select name="status">${optSel(d.status,'draft','Draf')}${optSel(d.status,'published','Terbit')}</select></div>
+        </div>
+        <div class="mb-3"><label>Referensi Izin</label><input name="consent_reference" value="${escHtml(d.cref)}" /></div>
+      `;
+    } else if (entity === 'program') {
+      title = 'Edit Program Sekolah';
+      fields = `
+        <div class="mb-3"><label>Nama Program *</label><input name="title" value="${escHtml(d.title)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Kategori</label><input name="category" value="${escHtml(d.category)}" /></div>
+          <div><label>Jadwal</label><input name="schedule_info" value="${escHtml(d.schedule)}" /></div>
+        </div>
+        <div class="mb-3"><label>Ringkasan *</label><textarea name="summary" rows="3" required>${escHtml(d.summary)}</textarea></div>
+      `;
+    } else if (entity === 'ekskul') {
+      title = 'Edit Ekstrakurikuler';
+      fields = `
+        <div class="mb-3"><label>Nama Ekstrakurikuler *</label><input name="name" value="${escHtml(d.name)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Pembina *</label><input name="coach_name" value="${escHtml(d.coach)}" required /></div>
+          <div><label>Jadwal Latihan</label><input name="schedule_text" value="${escHtml(d.schedule)}" /></div>
+        </div>
+        <div class="mb-3"><label>Deskripsi</label><textarea name="description" rows="3">${escHtml(d.description)}</textarea></div>
+      `;
+    } else if (entity === 'kalender') {
+      title = 'Edit Jadwal Kalender';
+      fields = `
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Tahun Ajaran</label><input name="academic_year" value="${escHtml(d.year)}" /></div>
+          <div><label>Semester</label><select name="semester">${optSel(d.semester,'Ganjil','Ganjil')}${optSel(d.semester,'Genap','Genap')}</select></div>
+        </div>
+        <div class="mb-3"><label>Nama Kegiatan *</label><input name="title" value="${escHtml(d.title)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Tanggal Mulai *</label><input name="start_date" type="date" value="${escHtml(d.start)}" required /></div>
+          <div><label>Tanggal Selesai *</label><input name="end_date" type="date" value="${escHtml(d.end)}" required /></div>
+        </div>
+        <div class="mb-3"><label>Catatan</label><input name="notes" value="${escHtml(d.notes)}" /></div>
+      `;
+    } else if (entity === 'gtk') {
+      title = 'Edit Data GTK';
+      fields = `
+        <div class="mb-3"><label>Nama Lengkap + Gelar *</label><input name="full_name" value="${escHtml(d.name)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Jabatan *</label><input name="position" value="${escHtml(d.position)}" required /></div>
+          <div><label>Urutan Tampil</label><input name="sort_order" type="number" value="${escHtml(d.order)}" /></div>
+        </div>
+        <div class="mb-3"><label>Bidang Tugas</label><input name="subject_or_duty" value="${escHtml(d.duty)}" /></div>
+        <div class="mb-3"><label>URL Foto</label><input name="photo_url" value="${escHtml(d.photo)}" /></div>
+        <div class="mb-3"><label>Biodata Singkat</label><textarea name="bio_short" rows="2">${escHtml(d.bio)}</textarea></div>
+      `;
+    } else if (entity === 'fasilitas') {
+      title = 'Edit Fasilitas Sekolah';
+      fields = `
+        <div class="mb-3"><label>Nama Fasilitas *</label><input name="name" value="${escHtml(d.name)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Kategori</label><input name="category" value="${escHtml(d.category)}" /></div>
+          <div><label>Kondisi</label><input name="condition_label" value="${escHtml(d.condition)}" /></div>
+        </div>
+        <div class="mb-3"><label>URL Foto</label><input name="photo_url" value="${escHtml(d.photo)}" /></div>
+        <div class="mb-3"><label>Deskripsi</label><textarea name="description" rows="2">${escHtml(d.description)}</textarea></div>
+      `;
+    } else if (entity === 'unduhan') {
+      title = 'Edit Info Dokumen PDF';
+      fields = `
+        <div class="mb-3"><label>Judul Dokumen *</label><input name="title" value="${escHtml(d.title)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Kategori</label><input name="category" value="${escHtml(d.category)}" /></div>
+          <div><label>Tahun</label><input name="doc_year" type="number" value="${escHtml(d.year)}" /></div>
+        </div>
+        <div class="mb-3"><label>Deskripsi Singkat</label><textarea name="description" rows="2">${escHtml(d.description)}</textarea></div>
+      `;
+    } else if (entity === 'layanan') {
+      title = 'Edit Layanan Digital';
+      fields = `
+        <div class="mb-3"><label>Nama Layanan *</label><input name="title" value="${escHtml(d.title)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Kategori</label><input name="category" value="${escHtml(d.category)}" /></div>
+          <div><label>Urutan Tampil</label><input name="sort_order" type="number" value="${escHtml(d.order)}" /></div>
+        </div>
+        <div class="mb-3"><label>Tautan / URL *</label><input name="url" value="${escHtml(d.url)}" required /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Teks Tombol</label><input name="button_label" value="${escHtml(d.btn)}" /></div>
+          <div><label>Warna Badge</label><select name="badge_tone">${optSel(d.tone,'b-indigo','Ungu')}${optSel(d.tone,'b-teal','Biru Cyan')}${optSel(d.tone,'b-green','Hijau')}${optSel(d.tone,'b-amber','Oranye')}${optSel(d.tone,'b-gray','Abu-abu')}</select></div>
+        </div>
+        <div class="mb-3"><label>Deskripsi Singkat</label><textarea name="description" rows="2">${escHtml(d.description)}</textarea></div>
+        <div class="mb-3"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" name="is_external" value="1" class="ks-chk" ${d.external === 'true' ? 'checked' : ''} /><span>Buka di tab baru (tautan eksternal)</span></label></div>
+      `;
+    } else if (entity === 'pengguna') {
+      title = 'Edit Akun Pengelola';
+      fields = `
+        <div class="mb-3"><label>Nama Lengkap *</label><input name="full_name" value="${escHtml(d.name)}" required /></div>
+        <div class="mb-3"><label>Email *</label><input name="email" type="email" value="${escHtml(d.email)}" required /></div>
+        <div class="mb-3"><label>Role</label><select name="role_code">${optSel(d.role,'editor','Editor Konten')}${optSel(d.role,'operator','Operator Sekolah')}${optSel(d.role,'kontributor','Kontributor Guru')}${optSel(d.role,'super_admin','Super Admin')}</select></div>
+        <div class="mb-3"><label>Kata Sandi Baru (Kosongkan jika tidak diubah)</label><input name="new_password" type="password" minlength="10" placeholder="Minimal 10 karakter" /></div>
+      `;
+    }
+
+    window.bukaModal(title, `
+      <form method="post" action="${escHtml(action)}">
+        <input type="hidden" name="csrf_token" value="${escHtml(csrf)}" />
+        ${fields}
+        <div class="action-group mt-3" style="justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-sm" onclick="tutupModal()">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan Perubahan</button>
+        </div>
+      </form>
+    `);
+    window.initSimpleEditors(document.getElementById('modalBody'));
+  };
+
+  // 17. Share Article Copy Link Helper
+  window.salinTautanBerita = async function () {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      if (window.swalNotify) window.swalNotify('Tautan berita berhasil disalin.', 'success', { timer: 1800 });
+      else alert('Tautan berita berhasil disalin.');
+    } catch (_) {
+      window.prompt('Salin tautan berita berikut:', window.location.href);
+    }
+  };
 })();

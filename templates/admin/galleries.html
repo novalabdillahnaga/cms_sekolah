@@ -5,8 +5,11 @@
     <div class="vx-breadcrumb mb-1">Publikasi / <b>Galeri &amp; Album</b></div>
     <h2 class="vx-page-title">Kelola Galeri Dokumentasi</h2>
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kelola album foto dan dokumentasi kegiatan.</p>
+    <div class="action-group mt-3" style="gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddGal')">+ Buat Album Baru</button>
+    </div>
   </div>
-  <img class="vx-page-banner-art" src="/static/img/illustrations/classroom-activity.webp" alt="Galeri" />
+  <img class="vx-page-banner-art" src="/static/img/illustrations/gallery-camera.webp" alt="Galeri" />
 </div>
 
 <div class="ks-admin-split">
@@ -30,12 +33,24 @@
             <td><div class="fw-600 text-heading">{{ g.title }}</div><div class="text-muted" style="font-size:11.5px;">/galeri/{{ g.slug }}</div></td>
             <td><span class="badge b-teal">{{ g.category }}</span></td>
             <td><span class="badge b-green">{{ g.status }}</span></td>
-            <td style="white-space:nowrap;">
-              <a href="/admin/galeri/{{ g.id }}" class="btn btn-label-primary btn-xs">Kelola Foto</a>
-              <form method="post" action="/admin/galeri/{{ g.id }}/hapus" data-confirm="Hapus album beserta seluruh fotonya?" style="display:inline;">
-                <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
-                <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
-              </form>
+            <td>
+              <div class="ks-act-row">
+                <a href="/admin/galeri/{{ g.id }}" class="act-btn act-view" title="Kelola Foto Album" aria-label="Kelola Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></a>
+                <button type="button" class="act-btn act-edit" title="Edit Album" aria-label="Edit Album"
+                  onclick="bukaModalEdit(this)"
+                  data-edit-entity="galeri"
+                  data-edit-action="/admin/galeri/{{ g.id }}/edit"
+                  data-title="{{ g.title }}"
+                  data-category="{{ g.category }}"
+                  data-status="{{ g.status }}"
+                  data-cover="{{ g.cover_url }}"
+                  data-video="{{ g.video_embed_url }}"
+                  data-description="{{ g.description }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                <form method="post" action="/admin/galeri/{{ g.id }}/hapus" data-confirm="Hapus album beserta seluruh fotonya?">
+                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                  <button type="submit" class="act-btn act-del" title="Hapus Album" aria-label="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                </form>
+              </div>
             </td>
           </tr>
           {% endfor %}
@@ -45,7 +60,7 @@
     <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
   </div>
 
-  <div class="vx-card" style="margin-bottom:0;">
+  <div class="vx-card" id="formAddGal" style="margin-bottom:0;">
     <div class="vx-card-head"><h3 class="vx-card-title">Buat Album Baru</h3></div>
     <form method="post" action="/admin/galeri">
       <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />

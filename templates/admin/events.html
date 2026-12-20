@@ -6,12 +6,13 @@
     <h2 class="vx-page-title">Kelola Agenda Kegiatan</h2>
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Atur jadwal kegiatan sekolah (WIB).</p>
     <div class="action-group mt-3" style="gap:8px;">
-      <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('agenda')">Impor Excel / CSV</button>
-      <a href="/api/v1/admin/export/agenda?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
+      <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddEvent')">+ Tambah Agenda</button>
+      <button type="button" class="btn btn-label-primary btn-sm" onclick="bukaModalImporMassal('agenda')">Impor Excel / CSV</button>
+      <a href="/api/v1/admin/export/agenda?format=xls" class="btn btn-sm">Ekspor Excel</a>
       <a href="/api/v1/admin/export/agenda?format=csv" class="btn btn-sm">Ekspor CSV</a>
     </div>
   </div>
-  <img class="vx-page-banner-art" src="/static/img/illustrations/hero-school.webp" alt="Agenda Kegiatan" />
+  <img class="vx-page-banner-art" src="/static/img/illustrations/agenda-calendar.webp" alt="Agenda Kegiatan" />
 </div>
 
 <div class="ks-admin-split">
@@ -38,10 +39,22 @@
             <td style="white-space:nowrap;">{{ ev.start_at|wib_datetime }}</td>
             <td>{{ ev.location }}</td>
             <td>
-              <form method="post" action="/admin/agenda/{{ ev.id }}/hapus" data-confirm="Hapus agenda kegiatan ini?">
-                <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
-                <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
-              </form>
+              <div class="ks-act-row">
+                <button type="button" class="act-btn act-edit" title="Edit Agenda" aria-label="Edit Agenda"
+                  onclick="bukaModalEdit(this)"
+                  data-edit-entity="agenda"
+                  data-edit-action="/admin/agenda/{{ ev.id }}/edit"
+                  data-title="{{ ev.title }}"
+                  data-category="{{ ev.category }}"
+                  data-location="{{ ev.location }}"
+                  data-start="{{ ev.start_at|wib_input }}"
+                  data-end="{{ ev.end_at|wib_input }}"
+                  data-description="{{ ev.description }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                <form method="post" action="/admin/agenda/{{ ev.id }}/hapus" data-confirm="Hapus agenda kegiatan ini?">
+                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                  <button type="submit" class="act-btn act-del" title="Hapus Agenda" aria-label="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                </form>
+              </div>
             </td>
           </tr>
           {% endfor %}
@@ -51,7 +64,7 @@
     <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
   </div>
 
-  <div class="vx-card" style="margin-bottom:0;">
+  <div class="vx-card" id="formAddEvent" style="margin-bottom:0;">
     <div class="vx-card-head"><h3 class="vx-card-title">Tambah Agenda Baru</h3></div>
     <form method="post" action="/admin/agenda">
       <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />

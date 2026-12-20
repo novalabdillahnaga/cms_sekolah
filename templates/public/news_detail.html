@@ -1,10 +1,12 @@
 {% extends "layouts/public_base.html" %}
 {% block head_extra %}
+<meta property="og:image" content="{{ site.base_url }}{{ item.cover() }}" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "NewsArticle",
   "headline": "{{ item.title }}",
+  "image": "{{ site.base_url }}{{ item.cover() }}",
   "author": { "@type": "Person", "name": "{{ item.author_name }}" },
   "publisher": { "@type": "Organization", "name": "{{ profile.school_name }}" }
 }
@@ -14,7 +16,7 @@
 <section class="lp-page-header" style="padding-bottom:26px;">
   <div class="lp-page-header-inner">
     <div>
-      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <a href="/berita">Berita</a> / <b>Detail</b></div>
+      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <a href="/berita">Berita</a> / <b>Baca Berita</b></div>
       <h1>{{ item.title }}</h1>
       <div class="ks-card-meta mt-2">
         {% if let Some(cat) = item.category_name %}<span class="badge b-indigo">{{ cat }}</span>{% endif %}
@@ -27,15 +29,80 @@
 
 <div class="lp-container">
   <div class="lp-split-article">
-    <article class="vx-card" style="margin-bottom:0;padding:0;overflow:hidden;">
-      <div class="ks-card-media {% if item.is_vector_cover() %}is-illus{% endif %}" style="max-height:380px;">
-        <img src="{{ item.cover() }}" alt="{{ item.title }}" />
-      </div>
-      <div style="padding:22px 24px;">
-        <div class="ks-prose">{{ item.content_html|safe }}</div>
-        <div class="mt-4"><a href="/berita" class="btn btn-label-primary btn-sm">&larr; Kembali ke Daftar Berita</a></div>
-      </div>
-    </article>
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0;">
+      <article class="vx-card" style="margin-bottom:0;padding:0;overflow:hidden;">
+        <div class="ks-article-cover {% if item.is_vector_cover() %}is-illus{% endif %}">
+          <img src="{{ item.cover() }}" alt="{{ item.title }}" {% if !item.is_vector_cover() %}data-lightbox="{{ item.cover() }}" data-caption="{{ item.title }}"{% endif %} />
+        </div>
+        <div style="padding:22px 24px;">
+          <div class="ks-prose">{{ item.content_html|safe }}</div>
+
+          <!-- Tombol Bagikan ke Media Sosial -->
+          <div class="ks-share-bar">
+            <span class="fw-600 text-heading" style="font-size:12.5px;">Bagikan berita ini:</span>
+            <div class="ks-share-btns">
+              <a class="ks-share-btn sh-wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ item.title }}%20-%20{{ site.base_url }}/berita/{{ item.slug }}">WhatsApp</a>
+              <a class="ks-share-btn sh-fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ site.base_url }}/berita/{{ item.slug }}">Facebook</a>
+              <a class="ks-share-btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={{ item.title }}&url={{ site.base_url }}/berita/{{ item.slug }}">X / Twitter</a>
+              <a class="ks-share-btn sh-tg" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ site.base_url }}/berita/{{ item.slug }}&text={{ item.title }}">Telegram</a>
+              <button type="button" class="ks-share-btn" onclick="salinTautanBerita()">Salin Tautan</button>
+            </div>
+          </div>
+
+          <div class="mt-4"><a href="/berita" class="btn btn-label-primary btn-sm">&larr; Kembali ke Daftar Berita</a></div>
+        </div>
+      </article>
+
+      <!-- Kolom Komentar Pembaca (Termoderasi) -->
+      <section id="komentar" class="vx-card" style="margin-bottom:0;">
+        <div class="vx-card-head">
+          <div>
+            <h3 class="vx-card-title">Komentar Pembaca ({{ comments.len() }})</h3>
+            <p class="vx-card-sub">Komentar baru akan tampil setelah disetujui pengelola sekolah</p>
+          </div>
+        </div>
+
+        {% if let Some(ok) = flash_success %}<div class="ks-alert ks-alert-success">{{ ok }}</div>{% endif %}
+        {% if let Some(err) = flash_error %}<div class="ks-alert ks-alert-danger">{{ err }}</div>{% endif %}
+
+        {% if comments.is_empty() %}
+          <p class="text-muted mb-3" style="font-size:12.4px;">Belum ada komentar. Jadilah yang pertama memberikan tanggapan.</p>
+        {% else %}
+          <div class="ks-comment-list">
+            {% for c in comments %}
+            <div class="ks-comment-item">
+              <div class="ks-comment-head">
+                <div>
+                  <span class="fw-600 text-heading" style="font-size:12.8px;">{{ c.author_name }}</span>
+                  <span class="badge b-indigo" style="margin-left:6px;">{{ c.author_role }}</span>
+                </div>
+                <span class="text-muted" style="font-size:11.2px;">{{ c.created_at|wib_datetime }}</span>
+              </div>
+              <p style="margin:0;font-size:12.6px;line-height:1.6;">{{ c.comment_text }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" action="/berita/{{ item.slug }}/komentar" style="padding-top:14px;border-top:1px solid var(--vx-border);">
+          <div class="hidden"><input type="text" name="website_hp" tabindex="-1" autocomplete="off" /></div>
+          <div class="ks-form-grid-2 mb-3">
+            <div><label for="c_name">Nama Anda *</label><input id="c_name" name="author_name" required minlength="2" placeholder="Nama lengkap" /></div>
+            <div>
+              <label for="c_role">Sebagai</label>
+              <select id="c_role" name="author_role">
+                <option value="Wali Murid">Wali Murid</option>
+                <option value="Alumni">Alumni</option>
+                <option value="Guru / Pendidik">Guru / Pendidik</option>
+                <option value="Masyarakat">Masyarakat / Pembaca</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3"><label for="c_text">Tulis Komentar *</label><textarea id="c_text" name="comment_text" rows="3" required minlength="5" maxlength="1500" placeholder="Tulis tanggapan yang santun dan membangun..."></textarea></div>
+          <button type="submit" class="btn btn-primary btn-sm">Kirim Komentar</button>
+        </form>
+      </section>
+    </div>
 
     <aside class="vx-card" style="margin-bottom:0;">
       <div class="vx-card-head"><h3 class="vx-card-title">Berita Lainnya</h3></div>

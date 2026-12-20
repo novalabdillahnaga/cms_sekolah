@@ -7,59 +7,31 @@
       <h1>Layanan Digital Sekolah</h1>
       <p>Akses cepat ke layanan dan portal resmi {{ profile.school_name }}.</p>
     </div>
-    <img class="lp-page-art" src="/static/img/illustrations/contact-support.webp" alt="Layanan Digital" />
+    <img class="lp-page-art" src="/static/img/illustrations/digital-services.webp" alt="Layanan Digital" />
   </div>
 </section>
 
 <div class="lp-container">
-  <div class="feature-grid">
-    <div class="feature-card">
-      <div class="feature-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
-      <span class="badge b-indigo mb-2">Persuratan Resmi</span>
-      <h4>{{ site.simba_label }}</h4>
-      <p>Tata kelola surat masuk, surat keluar, validasi TTE BSrE, dan verifikasi QR surat resmi sekolah.</p>
-      <a href="{{ site.simba_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm mt-3">Buka SIMBA</a>
+  {% if services.is_empty() %}
+    <div class="vx-card ks-empty-box">
+      <img src="/static/img/illus-empty-table.svg" alt="Kosong" />
+      <h4>Belum Ada Layanan Terdaftar</h4>
+      <p>Daftar layanan sekolah akan tampil di halaman ini.</p>
     </div>
-
-    <div class="feature-card">
-      <div class="feature-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
-      <span class="badge b-teal mb-2">Evaluasi Belajar</span>
-      <h4>{{ site.tryout_label }}</h4>
-      <p>Portal asesmen, latihan tryout, dan pemetaan kesiapan belajar peserta didik.</p>
-      <a href="{{ site.tryout_url }}" target="_blank" rel="noopener" class="btn btn-label-primary btn-sm mt-3">Buka Portal</a>
+  {% else %}
+    <div class="feature-grid">
+      {% for s in services %}
+      <div class="feature-card">
+        <div class="feature-ico">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        </div>
+        <span class="badge {{ s.badge_tone }} mb-2">{{ s.category }}</span>
+        <h4>{{ s.title }}</h4>
+        <p>{{ s.description }}</p>
+        <a href="{{ s.url }}" {% if s.is_external %}target="_blank" rel="noopener"{% endif %} class="btn {% if loop.index0 == 0 %}btn-primary{% else %}btn-label-primary{% endif %} btn-sm mt-3">{{ s.button_label }}</a>
+      </div>
+      {% endfor %}
     </div>
-
-    <div class="feature-card">
-      <div class="feature-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div>
-      <span class="badge b-green mb-2">Penerimaan Murid</span>
-      <h4>Informasi SPMB</h4>
-      <p>Panduan jalur Domisili, Afirmasi, Mutasi, syarat usia, dan jadwal pendaftaran murid baru.</p>
-      <a href="/spmb" class="btn btn-label-primary btn-sm mt-3">Lihat Panduan</a>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
-      <span class="badge b-amber mb-2">Arsip Publik</span>
-      <h4>Pusat Unduhan ({{ docs_count }} PDF)</h4>
-      <p>Unduh formulir SPMB, kalender pendidikan, dan surat edaran resmi sekolah.</p>
-      <a href="/unduhan" class="btn btn-label-primary btn-sm mt-3">Buka Unduhan</a>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-      <span class="badge b-green mb-2">Respon Cepat</span>
-      <h4>WhatsApp Layanan Sekolah</h4>
-      <p>Terhubung langsung dengan petugas layanan informasi sekolah pada jam operasional.</p>
-      <a href="https://wa.me/{{ profile.whatsapp }}" target="_blank" rel="noopener" class="btn btn-success btn-sm mt-3">Chat WhatsApp</a>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
-      <span class="badge b-gray mb-2">Buku Tamu</span>
-      <h4>Hubungi Kami</h4>
-      <p>Kirim pertanyaan, saran, atau aspirasi kepada pihak sekolah secara termoderasi.</p>
-      <a href="/kontak" class="btn btn-label-primary btn-sm mt-3">Kirim Pesan</a>
-    </div>
-  </div>
+  {% endif %}
 </div>
 {% endblock %}

@@ -52,6 +52,22 @@ pub mod filters {
             Ok(format!("{:.0} KB", kb.max(1.0)))
         }
     }
+
+    pub fn wib_input(dt: &DateTime<Utc>) -> askama::Result<String> {
+        let wib = FixedOffset::east_opt(7 * 3600).unwrap();
+        Ok(dt.with_timezone(&wib).format("%Y-%m-%dT%H:%M").to_string())
+    }
+
+    pub fn opt_wib_input(dt: &Option<DateTime<Utc>>) -> askama::Result<String> {
+        match dt {
+            Some(v) => wib_input(v),
+            None => Ok(String::new()),
+        }
+    }
+
+    pub fn plain_edit<T: AsRef<str>>(html: T) -> askama::Result<String> {
+        Ok(crate::security::html_to_plain_editor(html.as_ref()))
+    }
 }
 
 // ======================= PUBLIC TEMPLATES =======================
@@ -135,6 +151,9 @@ pub struct NewsDetailTemplate {
     pub site: SiteMeta,
     pub item: NewsItem,
     pub recent: Vec<NewsItem>,
+    pub comments: Vec<NewsComment>,
+    pub flash_success: Option<String>,
+    pub flash_error: Option<String>,
 }
 
 #[derive(Template)]
@@ -227,6 +246,7 @@ pub struct ServicesTemplate {
     pub profile: SchoolProfile,
     pub site: SiteMeta,
     pub docs_count: i64,
+    pub services: Vec<SchoolService>,
 }
 
 #[derive(Template)]
@@ -272,6 +292,7 @@ pub struct AdminDashboardTemplate {
     pub news_published: i64,
     pub news_draft: i64,
     pub pending_messages: i64,
+    pub pending_comments: i64,
     pub total_downloads: i64,
     pub total_teachers: i64,
     pub total_galleries: i64,
@@ -411,6 +432,16 @@ pub struct AdminMessagesTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub items: Vec<ContactMessage>,
+    pub comments: Vec<NewsCommentAdminRow>,
+}
+
+#[derive(Template)]
+#[template(path = "admin/services.html")]
+pub struct AdminServicesTemplate {
+    pub active_menu: &'static str,
+    pub page_title: &'static str,
+    pub user: AuthUser,
+    pub items: Vec<SchoolService>,
 }
 
 #[derive(Template)]

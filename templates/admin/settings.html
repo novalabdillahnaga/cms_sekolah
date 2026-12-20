@@ -6,7 +6,7 @@
     <h2 class="vx-page-title">Pengaturan SEO, Ekosistem &amp; Pengguna</h2>
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Atur tautan layanan, akun pengelola, dan kata sandi.</p>
   </div>
-  <img class="vx-page-banner-art" src="/static/img/illustrations/admin-welcome.webp" alt="Pengaturan" />
+  <img class="vx-page-banner-art" src="/static/img/illustrations/digital-services.webp" alt="Pengaturan" />
 </div>
 
 <div>
@@ -63,10 +63,19 @@
               <td><span class="badge {% if u.is_active %}b-green{% else %}b-red{% endif %}">{% if u.is_active %}Aktif{% else %}Nonaktif{% endif %}</span></td>
               <td>
                 {% if user.is_super_admin() %}
-                <form method="post" action="/admin/pengguna/{{ u.id }}/toggle">
-                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
-                  <button type="submit" class="btn btn-xs">{% if u.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}</button>
-                </form>
+                <div class="ks-act-row">
+                  <button type="button" class="act-btn act-edit" title="Edit Pengguna" aria-label="Edit Pengguna"
+                    onclick="bukaModalEdit(this)"
+                    data-edit-entity="pengguna"
+                    data-edit-action="/admin/pengguna/{{ u.id }}/edit"
+                    data-name="{{ u.full_name }}"
+                    data-email="{{ u.email }}"
+                    data-role="{{ u.role_code }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                  <form method="post" action="/admin/pengguna/{{ u.id }}/toggle">
+                    <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                    <button type="submit" class="act-btn {% if u.is_active %}act-del{% else %}act-ok{% endif %}" title="{% if u.is_active %}Nonaktifkan Akun{% else %}Aktifkan Akun{% endif %}" aria-label="Toggle Aktif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></button>
+                  </form>
+                </div>
                 {% endif %}
               </td>
             </tr>

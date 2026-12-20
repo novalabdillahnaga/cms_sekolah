@@ -6,7 +6,7 @@
     <h2 class="vx-page-title">Kelola Akademik &amp; Ekstrakurikuler</h2>
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Atur program sekolah, ekstrakurikuler, dan kalender pendidikan.</p>
   </div>
-  <img class="vx-page-banner-art" src="/static/img/illustrations/classroom-activity.webp" alt="Akademik" />
+  <img class="vx-page-banner-art" src="/static/img/illustrations/agenda-calendar.webp" alt="Akademik" />
 </div>
 
 <div>
@@ -34,10 +34,20 @@
               <td><span class="badge b-green mb-1">{{ p.category }}</span><div class="fw-600 text-heading">{{ p.title }}</div><div class="text-muted" style="font-size:11.6px;">{{ p.summary }}</div></td>
               <td>{{ p.schedule_info }}</td>
               <td>
-                <form method="post" action="/admin/akademik/program/{{ p.id }}/hapus" data-confirm="Hapus program ini?">
-                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
-                  <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
-                </form>
+                <div class="ks-act-row">
+                  <button type="button" class="act-btn act-edit" title="Edit Program" aria-label="Edit Program"
+                    onclick="bukaModalEdit(this)"
+                    data-edit-entity="program"
+                    data-edit-action="/admin/akademik/program/{{ p.id }}/edit"
+                    data-title="{{ p.title }}"
+                    data-category="{{ p.category }}"
+                    data-schedule="{{ p.schedule_info }}"
+                    data-summary="{{ p.summary }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                  <form method="post" action="/admin/akademik/program/{{ p.id }}/hapus" data-confirm="Hapus program ini?">
+                    <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                    <button type="submit" class="act-btn act-del" title="Hapus Program" aria-label="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                  </form>
+                </div>
               </td>
             </tr>
             {% endfor %}
@@ -62,7 +72,7 @@
     </div>
   </div>
 
-  <!-- Tab 2: Ekstrakurikuler (with Import + Export + Bulk Delete) -->
+  <!-- Tab 2: Ekstrakurikuler -->
   <div id="tabEkskul" class="ks-tab-pane">
     <div class="ks-admin-split">
       <div class="vx-card" id="tblEkskulCard" data-simba-dt data-bulk-entity="ekskul" data-per-page="25" style="margin-bottom:0;">
@@ -84,10 +94,20 @@
               <td><div class="fw-600 text-heading">{{ ex.name }}</div><div class="text-muted" style="font-size:11.6px;">{{ ex.description }}</div></td>
               <td>{{ ex.coach_name }}<br><span class="badge b-teal">{{ ex.schedule_text }}</span></td>
               <td>
-                <form method="post" action="/admin/akademik/ekskul/{{ ex.id }}/hapus" data-confirm="Hapus ekstrakurikuler ini?">
-                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
-                  <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
-                </form>
+                <div class="ks-act-row">
+                  <button type="button" class="act-btn act-edit" title="Edit Ekskul" aria-label="Edit Ekskul"
+                    onclick="bukaModalEdit(this)"
+                    data-edit-entity="ekskul"
+                    data-edit-action="/admin/akademik/ekskul/{{ ex.id }}/edit"
+                    data-name="{{ ex.name }}"
+                    data-coach="{{ ex.coach_name }}"
+                    data-schedule="{{ ex.schedule_text }}"
+                    data-description="{{ ex.description }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                  <form method="post" action="/admin/akademik/ekskul/{{ ex.id }}/hapus" data-confirm="Hapus ekstrakurikuler ini?">
+                    <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                    <button type="submit" class="act-btn act-del" title="Hapus Ekskul" aria-label="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                  </form>
+                </div>
               </td>
             </tr>
             {% endfor %}
@@ -112,7 +132,7 @@
     </div>
   </div>
 
-  <!-- Tab 3: Kalender Pendidikan (with Import + Export + Bulk Delete) -->
+  <!-- Tab 3: Kalender Pendidikan -->
   <div id="tabKalender" class="ks-tab-pane">
     <div class="ks-admin-split">
       <div class="vx-card" id="tblCalCard" data-simba-dt data-bulk-entity="kalender" data-per-page="25" style="margin-bottom:0;">
@@ -134,10 +154,22 @@
               <td><span class="badge b-gray mb-1">{{ c.academic_year }} &middot; {{ c.semester }}</span><div class="fw-600 text-heading">{{ c.title }}</div></td>
               <td style="white-space:nowrap;">{{ c.start_date }} s.d. {{ c.end_date }}</td>
               <td>
-                <form method="post" action="/admin/akademik/kalender/{{ c.id }}/hapus" data-confirm="Hapus jadwal ini?">
-                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
-                  <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
-                </form>
+                <div class="ks-act-row">
+                  <button type="button" class="act-btn act-edit" title="Edit Jadwal" aria-label="Edit Jadwal"
+                    onclick="bukaModalEdit(this)"
+                    data-edit-entity="kalender"
+                    data-edit-action="/admin/akademik/kalender/{{ c.id }}/edit"
+                    data-year="{{ c.academic_year }}"
+                    data-semester="{{ c.semester }}"
+                    data-title="{{ c.title }}"
+                    data-start="{{ c.start_date }}"
+                    data-end="{{ c.end_date }}"
+                    data-notes="{{ c.notes }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                  <form method="post" action="/admin/akademik/kalender/{{ c.id }}/hapus" data-confirm="Hapus jadwal ini?">
+                    <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                    <button type="submit" class="act-btn act-del" title="Hapus Jadwal" aria-label="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                  </form>
+                </div>
               </td>
             </tr>
             {% endfor %}

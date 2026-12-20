@@ -65,7 +65,8 @@
 
       <div class="mb-3">
         <label>Isi Berita *</label>
-        <textarea name="content_html" rows="10" required>{% if let Some(n) = item %}{{ n.content_html }}{% endif %}</textarea>
+        <textarea name="content_html" rows="10" data-simple-editor required placeholder="Ketik isi berita seperti biasa. Tekan Enter dua kali untuk paragraf baru...">{% if let Some(n) = item %}{{ n.content_html|plain_edit }}{% endif %}</textarea>
+        <div class="field-hint">Ketik teks biasa seperti di dokumen Word. Gunakan tombol di atas untuk menebalkan teks, membuat subjudul, atau daftar poin.</div>
       </div>
 
       <div class="ks-form-grid-2 mb-3">
