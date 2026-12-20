@@ -1,0 +1,27 @@
+{% extends "layouts/admin_base.html" %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Daftar Berita &amp; Artikel</h2>
+    <a href="/admin/berita/baru" class="btn btn-primary btn-sm">Tulis Berita Baru</a>
+  </div>
+  <div class="table-wrap"><table class="vx-table">
+    <thead><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Terbit</th><th>Aksi</th></tr></thead>
+    <tbody>
+      {% if items.is_empty() %}
+        <tr><td colspan="5" style="text-align:center;color:var(--vx-text-muted)">Belum ada berita.</td></tr>
+      {% else %}
+        {% for item in items %}
+        <tr>
+          <td><strong>{{ item.title }}</strong><br><small style="color:var(--vx-text-muted)">/berita/{{ item.slug }}</small></td>
+          <td>{% if let Some(cat) = item.category_name %}{{ cat }}{% else %}-{% endif %}</td>
+          <td><span class="badge {% if item.status == "published" %}badge-success{% else %}badge-warning{% endif %}">{{ item.status }}</span></td>
+          <td>{{ item.published_at|opt_wib_date }}</td>
+          <td><a href="/admin/berita/{{ item.id }}/edit" class="btn btn-soft btn-sm">Sunting</a></td>
+        </tr>
+        {% endfor %}
+      {% endif %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

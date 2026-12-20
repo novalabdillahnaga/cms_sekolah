@@ -1,0 +1,32 @@
+{% extends "layouts/admin_base.html" %}
+{% block content %}
+<div class="card"><div class="card-body">
+  <h2 class="card-title" style="margin-bottom:1rem">Identitas &amp; Profil Sekolah</h2>
+  <form method="post" action="/admin/profil">
+    <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+    <div class="grid grid-3">
+      <div class="form-group"><label class="form-label">Nama Sekolah</label><input name="school_name" class="form-control" value="{{ profile.school_name }}" required></div>
+      <div class="form-group"><label class="form-label">NPSN</label><input name="npsn" class="form-control" value="{{ profile.npsn }}"></div>
+      <div class="form-group"><label class="form-label">Akreditasi</label><input name="accreditation" class="form-control" value="{{ profile.accreditation }}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Tagline Sekolah</label><input name="tagline" class="form-control" value="{{ profile.tagline }}"></div>
+    <div class="form-group"><label class="form-label">Judul Hero Beranda</label><input name="hero_title" class="form-control" value="{{ profile.hero_title }}"></div>
+    <div class="form-group"><label class="form-label">Subjudul Hero</label><textarea name="hero_subtitle" class="form-textarea" style="min-height:70px">{{ profile.hero_subtitle }}</textarea></div>
+    <div class="grid grid-3">
+      <div class="form-group"><label class="form-label">Jumlah Siswa</label><input name="students_count" type="number" class="form-control" value="{{ profile.students_count }}"></div>
+      <div class="form-group"><label class="form-label">Jumlah Guru/Tendik</label><input name="teachers_count" type="number" class="form-control" value="{{ profile.teachers_count }}"></div>
+      <div class="form-group"><label class="form-label">Jumlah Rombel</label><input name="classes_count" type="number" class="form-control" value="{{ profile.classes_count }}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Nama Kepala Sekolah</label><input name="principal_name" class="form-control" value="{{ profile.principal_name }}"></div>
+    <div class="form-group"><label class="form-label">Sambutan Kepala Sekolah</label><textarea name="principal_message" class="form-textarea">{{ profile.principal_message }}</textarea></div>
+    <div class="form-group"><label class="form-label">Visi</label><textarea name="vision" class="form-textarea" style="min-height:75px">{{ profile.vision }}</textarea></div>
+    <div class="form-group"><label class="form-label">Misi (HTML)</label><textarea name="mission_html" class="form-textarea">{{ profile.mission_html }}</textarea></div>
+    <div class="grid grid-3">
+      <div class="form-group"><label class="form-label">Alamat</label><input name="address" class="form-control" value="{{ profile.address }}"></div>
+      <div class="form-group"><label class="form-label">WhatsApp (628...)</label><input name="whatsapp" class="form-control" value="{{ profile.whatsapp }}"></div>
+      <div class="form-group"><label class="form-label">Email Resmi</label><input name="email" class="form-control" value="{{ profile.email }}"></div>
+    </div>
+    <button type="submit" class="btn btn-primary">Simpan Profil Sekolah</button>
+  </form>
+</div></div>
+{% endblock %}

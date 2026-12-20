@@ -1,0 +1,45 @@
+{% extends "layouts/public_base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-eyebrow">Publikasi</span>
+        <h1 class="section-title">Berita &amp; Artikel Sekolah</h1>
+      </div>
+      <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+        <a href="/berita" class="btn btn-sm {% if selected_category.is_empty() %}btn-primary{% else %}btn-outline{% endif %}">Semua</a>
+        {% for c in categories %}
+          <a href="/berita?kategori={{ c.slug }}" class="btn btn-sm {% if selected_category == c.slug %}btn-primary{% else %}btn-outline{% endif %}">{{ c.name }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if items.is_empty() %}
+      <div class="card"><div class="card-body"><p style="margin:0;color:var(--vx-text-muted)">Belum ada berita pada kategori ini.</p></div></div>
+    {% else %}
+      <div class="grid grid-3">
+        {% for item in items %}
+        <article class="card card-hover">
+          <a href="/berita/{{ item.slug }}" class="thumb-ratio" style="display:block">
+            {% if !item.cover_url.is_empty() %}
+              <img src="{{ item.cover_url }}" alt="{{ item.title }}" loading="lazy">
+            {% else %}
+              <div class="thumb-placeholder">Berita Sekolah</div>
+            {% endif %}
+          </a>
+          <div class="card-body">
+            <div class="meta-row">
+              {% if let Some(cat) = item.category_name %}<span class="badge badge-primary">{{ cat }}</span>{% endif %}
+              <span>{{ item.published_at|opt_wib_date }}</span>
+            </div>
+            <h2 style="font-size:1.05rem"><a href="/berita/{{ item.slug }}" style="color:inherit">{{ item.title }}</a></h2>
+            <p style="font-size:0.86rem;color:var(--vx-text-muted);margin:0">{{ item.excerpt }}</p>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "layouts/admin_base.html" %}
+{% block content %}
+<div class="grid grid-sidebar">
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Daftar Akun Pengelola</h2></div>
+    <div class="table-wrap"><table class="vx-table">
+      <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Login Terakhir</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td><strong>{{ u.full_name }}</strong></td>
+          <td>{{ u.email }}</td>
+          <td><span class="badge badge-primary">{{ u.role_code }}</span></td>
+          <td>{{ u.last_login_at|opt_wib_date }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card"><div class="card-body">
+    <h3 class="card-title" style="margin-bottom:1rem">Tambah Akun Operator / Guru</h3>
+    <form method="post" action="/admin/pengguna">
+      <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+      <div class="form-group"><label class="form-label">Nama Lengkap</label><input name="full_name" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Email</label><input name="email" type="email" class="form-control" required></div>
+      <div class="form-group">
+        <label class="form-label">Role</label>
+        <select name="role_code" class="form-select">
+          <option value="editor">Editor Konten</option>
+          <option value="operator">Operator Sekolah</option>
+          <option value="kontributor">Kontributor Guru</option>
+          <option value="super_admin">Super Admin</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Kata Sandi (Min 10 Karakter)</label><input name="password" type="password" minlength="10" class="form-control" required></div>
+      <button type="submit" class="btn btn-primary" style="width:100%">Buat Akun</button>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

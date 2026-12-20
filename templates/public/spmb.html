@@ -1,0 +1,32 @@
+{% extends "layouts/public_base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container grid grid-sidebar">
+    <article class="card">
+      <div class="card-body" style="padding:2rem">
+        <span class="section-eyebrow">Permendikdasmen No. 3 Tahun 2025</span>
+        <h1 class="section-title">{{ page.title }}</h1>
+        <p class="section-subtitle" style="margin-bottom:1.5rem">{{ page.subtitle }}</p>
+        <div class="prose">{{ page.content_html|safe }}</div>
+      </div>
+    </article>
+
+    <aside style="display:grid;gap:1.15rem">
+      <div class="card">
+        <div class="card-body">
+          <h3 class="card-title" style="margin-bottom:0.65rem">Layanan Informasi SPMB</h3>
+          <p style="font-size:0.86rem;color:var(--vx-text-muted)">Calon orang tua/wali murid dapat berkonsultasi langsung terkait persyaratan dan jadwal penerimaan murid baru.</p>
+          <a href="https://wa.me/{{ profile.whatsapp }}" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;margin-bottom:0.6rem">Chat WhatsApp Panitia</a>
+          <a href="/unduhan" class="btn btn-soft" style="width:100%">Unduh Formulir &amp; Brosur</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <h3 class="card-title" style="margin-bottom:0.5rem">Lokasi Sekolah</h3>
+          <p style="font-size:0.85rem;color:var(--vx-text-muted);margin:0">{{ profile.address }}</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

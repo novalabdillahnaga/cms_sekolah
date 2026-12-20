@@ -1,0 +1,22 @@
+[Unit]
+Description=Website Resmi SDN 2 Baderan (Rust/Axum + Askama)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=sdn2baderan
+Group=sdn2baderan
+WorkingDirectory=/opt/sdn2baderan/current
+ExecStart=/opt/sdn2baderan/current/sdn2baderan-portal
+Restart=on-failure
+RestartSec=3
+MemoryMax=180M
+CPUQuota=250%
+EnvironmentFile=/opt/sdn2baderan/shared/config/app.env
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/sdn2baderan/shared/uploads /opt/sdn2baderan/shared/logs
+
+[Install]
+WantedBy=multi-user.target

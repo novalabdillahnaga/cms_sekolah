@@ -1,0 +1,294 @@
+use chrono::{DateTime, NaiveDate, Utc};
+use serde::{Deserialize, Serialize};
+use sqlx::FromRow;
+use uuid::Uuid;
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct AuthUser {
+    pub id: Uuid,
+    pub full_name: String,
+    pub email: String,
+    pub role_code: String,
+    pub csrf_token: String,
+}
+
+impl AuthUser {
+    pub fn is_super_admin(&self) -> bool {
+        self.role_code == "super_admin"
+    }
+    pub fn can_manage_settings(&self) -> bool {
+        matches!(self.role_code.as_str(), "super_admin" | "operator")
+    }
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct SchoolProfile {
+    pub school_name: String,
+    pub npsn: String,
+    pub accreditation: String,
+    pub tagline: String,
+    pub hero_title: String,
+    pub hero_subtitle: String,
+    pub hero_image_url: String,
+    pub principal_name: String,
+    pub principal_photo_url: String,
+    pub principal_message: String,
+    pub history_html: String,
+    pub vision: String,
+    pub mission_html: String,
+    pub goals_html: String,
+    pub org_structure_url: String,
+    pub students_count: i32,
+    pub teachers_count: i32,
+    pub classes_count: i32,
+    pub extracurriculars_count: i32,
+    pub address: String,
+    pub phone: String,
+    pub whatsapp: String,
+    pub email: String,
+    pub maps_embed_url: String,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct Teacher {
+    pub id: Uuid,
+    pub full_name: String,
+    pub position: String,
+    pub subject_or_duty: String,
+    pub bio_short: String,
+    pub photo_url: String,
+    pub sort_order: i32,
+    pub is_published: bool,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct Facility {
+    pub id: Uuid,
+    pub name: String,
+    pub category: String,
+    pub description: String,
+    pub condition_label: String,
+    pub photo_url: String,
+    pub sort_order: i32,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct PageItem {
+    pub id: Uuid,
+    pub slug: String,
+    pub title: String,
+    pub subtitle: String,
+    pub content_html: String,
+    pub meta_title: String,
+    pub meta_description: String,
+    pub status: String,
+    pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct Program {
+    pub id: Uuid,
+    pub title: String,
+    pub category: String,
+    pub summary: String,
+    pub schedule_info: String,
+    pub sort_order: i32,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct Extracurricular {
+    pub id: Uuid,
+    pub name: String,
+    pub coach_name: String,
+    pub schedule_text: String,
+    pub description: String,
+    pub photo_url: String,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct AcademicCalendar {
+    pub id: Uuid,
+    pub academic_year: String,
+    pub semester: String,
+    pub title: String,
+    pub start_date: NaiveDate,
+    pub end_date: NaiveDate,
+    pub notes: String,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct NewsCategory {
+    pub id: Uuid,
+    pub name: String,
+    pub slug: String,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct NewsItem {
+    pub id: Uuid,
+    pub title: String,
+    pub slug: String,
+    pub excerpt: String,
+    pub content_html: String,
+    pub category_id: Option<Uuid>,
+    pub category_name: Option<String>,
+    pub cover_url: String,
+    pub seo_title: String,
+    pub seo_description: String,
+    pub status: String,
+    pub is_featured: bool,
+    pub published_at: Option<DateTime<Utc>>,
+    pub author_name: String,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct Announcement {
+    pub id: Uuid,
+    pub title: String,
+    pub slug: String,
+    pub content_html: String,
+    pub priority: String,
+    pub is_pinned: bool,
+    pub status: String,
+    pub published_at: Option<DateTime<Utc>>,
+    pub expires_at: Option<DateTime<Utc>>,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct EventItem {
+    pub id: Uuid,
+    pub title: String,
+    pub description: String,
+    pub location: String,
+    pub category: String,
+    pub start_at: DateTime<Utc>,
+    pub end_at: DateTime<Utc>,
+    pub status: String,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct Gallery {
+    pub id: Uuid,
+    pub title: String,
+    pub slug: String,
+    pub category: String,
+    pub description: String,
+    pub cover_url: String,
+    pub video_embed_url: String,
+    pub status: String,
+    pub published_at: DateTime<Utc>,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct GalleryImage {
+    pub id: Uuid,
+    pub gallery_id: Uuid,
+    pub image_url: String,
+    pub thumb_url: String,
+    pub caption: String,
+    pub alt_text: String,
+    pub consent_status: String,
+    pub consent_reference: String,
+    pub is_published: bool,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct Achievement {
+    pub id: Uuid,
+    pub title: String,
+    pub recipient_label: String,
+    pub category: String,
+    pub competition_name: String,
+    pub level: String,
+    pub year: i32,
+    pub result_rank: String,
+    pub photo_url: String,
+    pub consent_status: String,
+    pub consent_reference: String,
+    pub status: String,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct StudentWork {
+    pub id: Uuid,
+    pub title: String,
+    pub category: String,
+    pub student_attribution: String,
+    pub class_label: String,
+    pub description: String,
+    pub media_url: String,
+    pub consent_status: String,
+    pub consent_reference: String,
+    pub status: String,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct DocumentItem {
+    pub id: Uuid,
+    pub title: String,
+    pub category: String,
+    pub description: String,
+    pub doc_year: i32,
+    pub file_ext: String,
+    pub file_size_bytes: i64,
+    pub storage_rel_path: String,
+    pub download_count: i64,
+    pub status: String,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct ContactMessage {
+    pub id: Uuid,
+    pub sender_name: String,
+    pub sender_contact: String,
+    pub subject: String,
+    pub message: String,
+    pub moderation_status: String,
+    pub admin_reply: String,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct UserRow {
+    pub id: Uuid,
+    pub full_name: String,
+    pub email: String,
+    pub role_code: String,
+    pub is_active: bool,
+    pub last_login_at: Option<DateTime<Utc>>,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct AuditLogRow {
+    pub id: Uuid,
+    pub actor_label: String,
+    pub action: String,
+    pub entity_type: String,
+    pub summary: String,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct SiteMeta {
+    pub simba_url: String,
+    pub simba_label: String,
+    pub tryout_url: String,
+    pub tryout_label: String,
+    pub last_backup_at: String,
+    pub base_url: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct SearchQuery {
+    pub q: Option<String>,
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct SearchResultRow {
+    pub kind: String,
+    pub title: String,
+    pub snippet: String,
+    pub url: String,
+}

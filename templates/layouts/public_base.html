@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ meta_description }}">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ meta_description }}">
+  <meta property="og:type" content="website">
+  <link rel="alternate" type="application/rss+xml" title="Berita {{ profile.school_name }}" href="/rss.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/vuexy.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ElementarySchool",
+    "name": "{{ profile.school_name }}",
+    "url": "{{ site.base_url }}",
+    "email": "{{ profile.email }}",
+    "telephone": "{{ profile.phone }}",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "{{ profile.address }}",
+      "addressCountry": "ID"
+    }
+  }
+  </script>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="pub-header">
+    <div class="container pub-nav-inner">
+      <a href="/" class="brand-link">
+        <span class="brand-mark">SD</span>
+        <span class="brand-text">
+          <strong>{{ profile.school_name }}</strong>
+          <span>{{ profile.accreditation }}</span>
+        </span>
+      </a>
+
+      <nav aria-label="Navigasi Utama">
+        <ul id="publicNavMenu" class="pub-menu">
+          <li><a href="/" class="{% if active_nav == "home" %}active{% endif %}">Beranda</a></li>
+          <li><a href="/profil" class="{% if active_nav == "profil" %}active{% endif %}">Profil</a></li>
+          <li><a href="/akademik" class="{% if active_nav == "akademik" %}active{% endif %}">Akademik</a></li>
+          <li><a href="/spmb" class="{% if active_nav == "spmb" %}active{% endif %}">SPMB</a></li>
+          <li><a href="/berita" class="{% if active_nav == "berita" %}active{% endif %}">Berita</a></li>
+          <li><a href="/pengumuman" class="{% if active_nav == "pengumuman" %}active{% endif %}">Pengumuman</a></li>
+          <li><a href="/prestasi" class="{% if active_nav == "prestasi" %}active{% endif %}">Prestasi</a></li>
+          <li><a href="/galeri" class="{% if active_nav == "galeri" %}active{% endif %}">Galeri</a></li>
+          <li><a href="/unduhan" class="{% if active_nav == "unduhan" %}active{% endif %}">Unduhan</a></li>
+          <li><a href="/kontak" class="{% if active_nav == "kontak" %}active{% endif %}">Kontak</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/cari" class="btn btn-soft btn-sm" aria-label="Cari informasi">Cari</a>
+        <a href="/spmb" class="btn btn-primary btn-sm">Info SPMB</a>
+        <button id="mobileMenuToggle" class="mobile-toggle" type="button" aria-label="Buka menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="pub-footer">
+    <div class="container">
+      <div class="grid grid-4">
+        <div>
+          <h4>{{ profile.school_name }}</h4>
+          <p style="font-size:0.85rem;color:#b8bcd8;margin-bottom:0.75rem">{{ profile.tagline }}</p>
+          <p style="font-size:0.82rem;color:#9fa4c4;margin:0">{{ profile.address }}</p>
+        </div>
+        <div>
+          <h4>Informasi Sekolah</h4>
+          <ul class="footer-links">
+            <li><a href="/profil">Profil &amp; GTK</a></li>
+            <li><a href="/akademik">Kurikulum &amp; Ekskul</a></li>
+            <li><a href="/spmb">Penerimaan Murid Baru (SPMB)</a></li>
+            <li><a href="/agenda">Agenda Kegiatan</a></li>
+            <li><a href="/karya-siswa">Karya Siswa</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Ekosistem Digital</h4>
+          <ul class="footer-links">
+            <li><a href="{{ site.simba_url }}" target="_blank" rel="noopener">{{ site.simba_label }}</a></li>
+            <li><a href="{{ site.tryout_url }}" target="_blank" rel="noopener">{{ site.tryout_label }}</a></li>
+            <li><a href="/unduhan">Pusat Unduhan Resmi</a></li>
+            <li><a href="/rss.xml">RSS Feed Berita</a></li>
+            <li><a href="/admin">Portal Operator</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Layanan Kontak</h4>
+          <ul class="footer-links">
+            <li>Email: {{ profile.email }}</li>
+            <li>Telepon: {{ profile.phone }}</li>
+            <li><a href="https://wa.me/{{ profile.whatsapp }}" target="_blank" rel="noopener">WhatsApp Layanan Resmi</a></li>
+            <li><a href="/kontak">Kirim Pesan / Buku Tamu</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 {{ profile.school_name }}. Seluruh hak cipta dilindungi.</span>
+        <span>NPSN: {{ profile.npsn }} | {{ profile.accreditation }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/public.js" defer></script>
+</body>
+</html>

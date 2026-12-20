@@ -1,0 +1,24 @@
+{% extends "layouts/public_base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="section-eyebrow">Ruang Kreativitas</span>
+    <h1 class="section-title">Karya Peserta Didik</h1>
+    <p class="section-subtitle" style="margin-bottom:1.75rem">Literasi, gambar, dan proyek pembelajaran yang diterbitkan dengan persetujuan orang tua/wali.</p>
+    {% if items.is_empty() %}
+      <div class="card"><div class="card-body"><p style="margin:0;color:var(--vx-text-muted)">Belum ada karya siswa yang diterbitkan.</p></div></div>
+    {% else %}
+      <div class="grid grid-3">
+        {% for w in items %}
+        <div class="card"><div class="card-body">
+          <span class="badge badge-info" style="margin-bottom:0.45rem">{{ w.category }}</span>
+          <h2 style="font-size:1.02rem">{{ w.title }}</h2>
+          <p style="font-size:0.86rem;color:var(--vx-text-muted)">{{ w.description }}</p>
+          <small style="color:var(--vx-text-strong)">Karya: {{ w.student_attribution }} ({{ w.class_label }})</small>
+        </div></div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "layouts/admin_base.html" %}
+{% block content %}
+<div class="card">
+  <div class="card-header"><h2 class="card-title">Moderasi Buku Tamu &amp; Pesan Masuk</h2></div>
+  <div class="table-wrap"><table class="vx-table">
+    <thead><tr><th>Pengirim</th><th>Pesan</th><th>Status</th><th>Tindakan &amp; Balasan</th></tr></thead>
+    <tbody>
+      {% for m in items %}
+      <tr>
+        <td><strong>{{ m.sender_name }}</strong><br><small>{{ m.sender_contact }}</small><br><small style="color:var(--vx-text-muted)">{{ m.created_at|wib_datetime }}</small></td>
+        <td><strong>{{ m.subject }}</strong><p style="margin:0.25rem 0 0;font-size:0.84rem">{{ m.message }}</p></td>
+        <td><span class="badge {% if m.moderation_status == "approved" %}badge-success{% else if m.moderation_status == "pending" %}badge-warning{% else %}badge-danger{% endif %}">{{ m.moderation_status }}</span></td>
+        <td>
+          <form method="post" action="/admin/pesan/{{ m.id }}/moderasi" style="display:grid;gap:0.4rem;min-width:220px">
+            <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+            <input name="admin_reply" class="form-control" placeholder="Balasan admin..." value="{{ m.admin_reply }}">
+            <div style="display:flex;gap:0.4rem">
+              <select name="moderation_status" class="form-select"><option value="approved">Setujui</option><option value="archived">Arsipkan</option><option value="spam">Spam</option></select>
+              <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+            </div>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

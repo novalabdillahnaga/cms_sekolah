@@ -1,0 +1,28 @@
+{% extends "layouts/public_base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="section-eyebrow">Rekam Jejak Kualitas</span>
+    <h1 class="section-title">Prestasi Sekolah</h1>
+    <p class="section-subtitle" style="margin-bottom:1.75rem">Capaian peserta didik, pendidik, dan lembaga yang diterbitkan sesuai standar perlindungan data anak.</p>
+    {% if items.is_empty() %}
+      <div class="card"><div class="card-body"><p style="margin:0;color:var(--vx-text-muted)">Belum ada data prestasi yang diterbitkan.</p></div></div>
+    {% else %}
+      <div class="grid grid-3">
+        {% for a in items %}
+        <div class="card card-hover"><div class="card-body">
+          <div class="meta-row">
+            <span class="badge badge-success">{{ a.result_rank }}</span>
+            <span class="badge badge-info">{{ a.level }}</span>
+            <span>{{ a.year }}</span>
+          </div>
+          <h2 style="font-size:1.02rem">{{ a.title }}</h2>
+          <p style="font-size:0.85rem;color:var(--vx-text-muted);margin-bottom:0.4rem">{{ a.competition_name }}</p>
+          <small style="color:var(--vx-text-strong)">Peraih: {{ a.recipient_label }} ({{ a.category }})</small>
+        </div></div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

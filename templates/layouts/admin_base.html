@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ user.csrf_token }}">
+  <title>{{ page_title }} | Admin SDN 2 Baderan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/vuexy.css">
+</head>
+<body>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <div class="admin-shell">
+    <aside id="adminSidebar" class="admin-sidebar">
+      <div class="sidebar-brand">
+        <a href="/admin" class="brand-link">
+          <span class="brand-mark">SD</span>
+          <span class="brand-text">
+            <strong>Portal Admin</strong>
+            <span>SDN 2 Baderan</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu Admin">
+        <a href="/admin" class="sidebar-link {% if active_menu == "dashboard" %}active{% endif %}">Dashboard</a>
+
+        <div class="nav-section-label">Publikasi</div>
+        <a href="/admin/berita" class="sidebar-link {% if active_menu == "berita" %}active{% endif %}">Berita &amp; Artikel</a>
+        <a href="/admin/pengumuman" class="sidebar-link {% if active_menu == "pengumuman" %}active{% endif %}">Pengumuman</a>
+        <a href="/admin/agenda" class="sidebar-link {% if active_menu == "agenda" %}active{% endif %}">Agenda Kegiatan</a>
+        <a href="/admin/prestasi" class="sidebar-link {% if active_menu == "prestasi" %}active{% endif %}">Prestasi &amp; Privasi</a>
+
+        <div class="nav-section-label">Informasi &amp; Layanan</div>
+        <a href="/admin/spmb" class="sidebar-link {% if active_menu == "spmb" %}active{% endif %}">Halaman SPMB</a>
+        <a href="/admin/profil" class="sidebar-link {% if active_menu == "profil" %}active{% endif %}">Profil &amp; GTK</a>
+        <a href="/admin/unduhan" class="sidebar-link {% if active_menu == "unduhan" %}active{% endif %}">Pusat Unduhan</a>
+        <a href="/admin/pesan" class="sidebar-link {% if active_menu == "pesan" %}active{% endif %}">Moderasi Pesan</a>
+
+        <div class="nav-section-label">Sistem</div>
+        <a href="/admin/pengaturan" class="sidebar-link {% if active_menu == "pengaturan" %}active{% endif %}">Pengaturan &amp; Akun</a>
+        <a href="/" target="_blank" class="sidebar-link">Lihat Situs Publik</a>
+      </nav>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div style="display:flex;align-items:center;gap:0.75rem">
+          <button id="adminSidebarToggle" class="mobile-toggle" type="button" aria-label="Toggle sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+          <div>
+            <strong style="color:var(--vx-text-strong);font-size:0.98rem">{{ page_title }}</strong>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:0.75rem">
+          <div style="text-align:right;line-height:1.25">
+            <div style="font-size:0.84rem;font-weight:600;color:var(--vx-text-strong)">{{ user.full_name }}</div>
+            <div style="font-size:0.72rem;color:var(--vx-text-muted)">{{ user.role_code }}</div>
+          </div>
+          <form method="post" action="/admin/logout" style="margin:0">
+            <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+            <button type="submit" class="btn btn-danger-soft btn-sm">Keluar</button>
+          </form>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <script src="/static/js/admin.js" defer></script>
+</body>
+</html>

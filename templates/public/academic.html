@@ -1,0 +1,51 @@
+{% extends "layouts/public_base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="section-eyebrow">Kehidupan Belajar</span>
+    <h1 class="section-title">Akademik, Program &amp; Ekstrakurikuler</h1>
+    <p class="section-subtitle" style="margin-bottom:2rem">Pembelajaran aktif, pembiasaan karakter, serta pengembangan minat dan bakat peserta didik.</p>
+
+    <h2 style="font-size:1.25rem;margin-bottom:1rem">Program Sekolah &amp; Pembiasaan</h2>
+    <div class="grid grid-3" style="margin-bottom:2.25rem">
+      {% for p in programs %}
+      <div class="card"><div class="card-body">
+        <span class="badge badge-primary" style="margin-bottom:0.5rem">{{ p.category }}</span>
+        <h3 style="font-size:1rem">{{ p.title }}</h3>
+        <p style="font-size:0.86rem;color:var(--vx-text-muted)">{{ p.summary }}</p>
+        <small style="font-weight:500;color:var(--vx-text-strong)">Jadwal: {{ p.schedule_info }}</small>
+      </div></div>
+      {% endfor %}
+    </div>
+
+    <h2 style="font-size:1.25rem;margin-bottom:1rem">Ekstrakurikuler</h2>
+    <div class="grid grid-3" style="margin-bottom:2.25rem">
+      {% for ex in extracurriculars %}
+      <div class="card"><div class="card-body">
+        <h3 style="font-size:1rem">{{ ex.name }}</h3>
+        <div class="meta-row"><span class="badge badge-success">{{ ex.schedule_text }}</span></div>
+        <p style="font-size:0.86rem;color:var(--vx-text-muted);margin-bottom:0.4rem">{{ ex.description }}</p>
+        <small style="color:var(--vx-text-muted)">Pembina: {{ ex.coach_name }}</small>
+      </div></div>
+      {% endfor %}
+    </div>
+
+    {% if !calendars.is_empty() %}
+    <h2 style="font-size:1.25rem;margin-bottom:1rem">Kalender Pendidikan</h2>
+    <div class="card"><div class="table-wrap"><table class="vx-table">
+      <thead><tr><th>Tahun / Semester</th><th>Kegiatan</th><th>Tanggal</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        {% for c in calendars %}
+        <tr>
+          <td>{{ c.academic_year }} ({{ c.semester }})</td>
+          <td><strong>{{ c.title }}</strong></td>
+          <td>{{ c.start_date }} s.d. {{ c.end_date }}</td>
+          <td>{{ c.notes }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

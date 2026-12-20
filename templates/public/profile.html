@@ -1,0 +1,64 @@
+{% extends "layouts/public_base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="section-eyebrow">Identitas &amp; Transparansi</span>
+    <h1 class="section-title">Profil {{ profile.school_name }}</h1>
+    <p class="section-subtitle" style="margin-bottom:1.75rem">NPSN {{ profile.npsn }} | {{ profile.accreditation }} | {{ profile.address }}</p>
+
+    <div class="grid grid-2" style="margin-bottom:2rem">
+      <div class="card"><div class="card-body">
+        <h3>Visi Sekolah</h3>
+        <p style="font-size:1.02rem;color:var(--vx-text-strong);font-weight:500">{{ profile.vision }}</p>
+        <h3 style="margin-top:1.35rem">Sejarah Singkat</h3>
+        <div class="prose">{{ profile.history_html|safe }}</div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <h3>Misi Sekolah</h3>
+        <div class="prose">{{ profile.mission_html|safe }}</div>
+      </div></div>
+    </div>
+
+    <div class="section-header">
+      <div>
+        <span class="section-eyebrow">Tur Fasilitas</span>
+        <h2 class="section-title">Sarana &amp; Prasarana Sekolah</h2>
+      </div>
+    </div>
+    <div class="grid grid-4 grid-2-mobile" style="margin-bottom:2.5rem">
+      {% for f in facilities %}
+      <div class="card card-hover">
+        <div class="card-body">
+          <span class="badge badge-info" style="margin-bottom:0.5rem">{{ f.category }}</span>
+          <h3 style="font-size:0.96rem">{{ f.name }}</h3>
+          <p style="font-size:0.83rem;color:var(--vx-text-muted);margin-bottom:0.5rem">{{ f.description }}</p>
+          <span class="badge badge-success">Kondisi: {{ f.condition_label }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="section-header">
+      <div>
+        <span class="section-eyebrow">Pendidik &amp; Tenaga Kependidikan</span>
+        <h2 class="section-title">Direktori GTK</h2>
+      </div>
+    </div>
+    {% if teachers.is_empty() %}
+      <div class="card"><div class="card-body"><p style="margin:0;color:var(--vx-text-muted)">Data direktori guru dan tenaga kependidikan sedang diperbarui.</p></div></div>
+    {% else %}
+      <div class="grid grid-4 grid-2-mobile">
+        {% for t in teachers %}
+        <div class="card">
+          <div class="card-body">
+            <strong style="display:block;color:var(--vx-text-strong)">{{ t.full_name }}</strong>
+            <span class="badge badge-primary" style="margin:0.35rem 0">{{ t.position }}</span>
+            <p style="font-size:0.82rem;color:var(--vx-text-muted);margin:0">{{ t.subject_or_duty }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

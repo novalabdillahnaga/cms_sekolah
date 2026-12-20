@@ -1,0 +1,188 @@
+{% extends "layouts/public_base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="section-eyebrow">Portal Resmi Sekolah Dasar</span>
+      <h1 class="hero-title">{{ profile.hero_title }}</h1>
+      <p class="hero-subtitle">{{ profile.hero_subtitle }}</p>
+      <div class="hero-actions">
+        <a href="/spmb" class="btn btn-primary">Panduan SPMB</a>
+        <a href="/profil" class="btn btn-outline">Kenali Sekolah Kami</a>
+        <a href="{{ site.simba_url }}" target="_blank" rel="noopener" class="btn btn-soft">Layanan SIMBA</a>
+      </div>
+    </div>
+
+    <div class="hero-panel">
+      <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;margin-bottom:0.65rem">{{ profile.accreditation }}</span>
+      <h3 style="font-size:1.25rem;margin-bottom:0.35rem">{{ profile.school_name }}</h3>
+      <p style="font-size:0.85rem;opacity:0.92;margin-bottom:0">{{ profile.tagline }}</p>
+      <div class="hero-stats">
+        <div class="hero-stat-box">
+          <strong>{{ profile.students_count }}</strong>
+          <span>Peserta Didik</span>
+        </div>
+        <div class="hero-stat-box">
+          <strong>{{ profile.teachers_count }}</strong>
+          <span>Guru &amp; Tendik</span>
+        </div>
+        <div class="hero-stat-box">
+          <strong>{{ profile.classes_count }}</strong>
+          <span>Rombongan Belajar</span>
+        </div>
+        <div class="hero-stat-box">
+          <strong>{{ profile.extracurriculars_count }}</strong>
+          <span>Ekstrakurikuler</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid grid-sidebar">
+    <div class="card">
+      <div class="card-body">
+        <span class="section-eyebrow">Sambutan Kepala Sekolah</span>
+        <h2 class="section-title">{{ profile.principal_name }}</h2>
+        <p style="color:var(--vx-text);margin-bottom:1.1rem">{{ profile.principal_message }}</p>
+        <a href="/profil" class="btn btn-soft btn-sm">Baca Profil Lengkap</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Pengumuman Aktif</h3>
+        <a href="/pengumuman" style="font-size:0.8rem">Semua</a>
+      </div>
+      <div class="card-body" style="display:grid;gap:0.85rem">
+        {% if announcements.is_empty() %}
+          <p style="margin:0;color:var(--vx-text-muted);font-size:0.86rem">Belum ada pengumuman aktif saat ini.</p>
+        {% else %}
+          {% for a in announcements %}
+          <div style="padding-bottom:0.8rem;border-bottom:1px solid var(--vx-border)">
+            <div class="meta-row">
+              {% if a.priority == "mendesak" %}
+                <span class="badge badge-danger">Mendesak</span>
+              {% else if a.priority == "penting" %}
+                <span class="badge badge-warning">Penting</span>
+              {% else %}
+                <span class="badge badge-info">Informasi</span>
+              {% endif %}
+              <span>{{ a.published_at|opt_wib_date }}</span>
+            </div>
+            <strong style="display:block;font-size:0.9rem;color:var(--vx-text-strong)">{{ a.title }}</strong>
+          </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-eyebrow">Kabar Sekolah</span>
+        <h2 class="section-title">Berita &amp; Kegiatan Terbaru</h2>
+        <p class="section-subtitle">Dokumentasi pembelajaran, literasi, dan aktivitas warga sekolah.</p>
+      </div>
+      <a href="/berita" class="btn btn-outline btn-sm">Lihat Semua Berita</a>
+    </div>
+
+    {% if latest_news.is_empty() %}
+      <div class="card"><div class="card-body"><p style="margin:0;color:var(--vx-text-muted)">Belum ada berita yang diterbitkan. Operator dapat menambahkan berita melalui panel admin.</p></div></div>
+    {% else %}
+      <div class="grid grid-3">
+        {% for item in latest_news %}
+        <article class="card card-hover">
+          <a href="/berita/{{ item.slug }}" class="thumb-ratio" style="display:block">
+            {% if !item.cover_url.is_empty() %}
+              <img src="{{ item.cover_url }}" alt="{{ item.title }}" loading="lazy">
+            {% else %}
+              <div class="thumb-placeholder">SDN 2 Baderan</div>
+            {% endif %}
+          </a>
+          <div class="card-body">
+            <div class="meta-row">
+              {% if let Some(cat) = item.category_name %}
+                <span class="badge badge-primary">{{ cat }}</span>
+              {% endif %}
+              <span>{{ item.published_at|opt_wib_date }}</span>
+            </div>
+            <h3 style="font-size:1.02rem;margin-bottom:0.45rem"><a href="/berita/{{ item.slug }}" style="color:inherit">{{ item.title }}</a></h3>
+            <p style="font-size:0.86rem;color:var(--vx-text-muted);margin:0">{{ item.excerpt }}</p>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid grid-sidebar">
+    <div>
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Budaya &amp; Program</span>
+          <h2 class="section-title">Pembiasaan &amp; Program Unggulan</h2>
+        </div>
+        <a href="/akademik" class="btn btn-outline btn-sm">Detail Akademik</a>
+      </div>
+      <div class="grid grid-2 grid-2-mobile">
+        {% for p in programs %}
+        <div class="card card-hover">
+          <div class="card-body">
+            <span class="badge badge-success" style="margin-bottom:0.55rem">{{ p.category }}</span>
+            <h3 style="font-size:0.98rem">{{ p.title }}</h3>
+            <p style="font-size:0.84rem;color:var(--vx-text-muted);margin-bottom:0.5rem">{{ p.summary }}</p>
+            <small style="color:var(--vx-primary);font-weight:500">{{ p.schedule_info }}</small>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Agenda Terdekat</h3>
+        <a href="/agenda" style="font-size:0.8rem">Kalender</a>
+      </div>
+      <div class="card-body" style="display:grid;gap:0.85rem">
+        {% if upcoming_events.is_empty() %}
+          <p style="margin:0;color:var(--vx-text-muted);font-size:0.86rem">Belum ada agenda mendatang yang dijadwalkan.</p>
+        {% else %}
+          {% for ev in upcoming_events %}
+          <div style="padding-bottom:0.8rem;border-bottom:1px solid var(--vx-border)">
+            <span class="badge badge-primary">{{ ev.start_at|wib_datetime }}</span>
+            <strong style="display:block;margin-top:0.35rem;font-size:0.92rem;color:var(--vx-text-strong)">{{ ev.title }}</strong>
+            <small style="color:var(--vx-text-muted)">Lokasi: {{ ev.location }}</small>
+          </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="card" style="background:var(--vx-primary-grad);color:#fff;border:none">
+      <div class="card-body" style="padding:2rem;display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
+        <div style="max-width:600px">
+          <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;margin-bottom:0.6rem">Ekosistem Layanan Digital</span>
+          <h2 style="color:#fff;margin-bottom:0.45rem">Layanan Terpadu SD Negeri 2 Baderan</h2>
+          <p style="color:rgba(255,255,255,0.9);margin:0;font-size:0.92rem">Akses persuratan resmi sekolah, pusat unduhan dokumen, serta informasi pendaftaran murid baru dalam satu ekosistem digital yang transparan.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem">
+          <a href="{{ site.simba_url }}" target="_blank" rel="noopener" class="btn" style="background:#fff;color:var(--vx-primary)">Buka SIMBA</a>
+          <a href="/unduhan" class="btn" style="background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.35)">Pusat Unduhan</a>
+          <a href="/kontak" class="btn" style="background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.35)">Hubungi Sekolah</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

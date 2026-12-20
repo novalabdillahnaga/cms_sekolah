@@ -1,0 +1,32 @@
+{% extends "layouts/public_base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="section-eyebrow">Dokumentasi</span>
+    <h1 class="section-title">Galeri Foto &amp; Kegiatan</h1>
+    <p class="section-subtitle" style="margin-bottom:1.75rem">Album dokumentasi aktivitas belajar, upacara, dan kegiatan siswa.</p>
+    {% if items.is_empty() %}
+      <div class="card"><div class="card-body"><p style="margin:0;color:var(--vx-text-muted)">Belum ada album galeri yang diterbitkan.</p></div></div>
+    {% else %}
+      <div class="grid grid-3">
+        {% for g in items %}
+        <article class="card card-hover">
+          <a href="/galeri/{{ g.slug }}" class="thumb-ratio" style="display:block">
+            {% if !g.cover_url.is_empty() %}
+              <img src="{{ g.cover_url }}" alt="{{ g.title }}" loading="lazy">
+            {% else %}
+              <div class="thumb-placeholder">{{ g.category }}</div>
+            {% endif %}
+          </a>
+          <div class="card-body">
+            <span class="badge badge-primary" style="margin-bottom:0.45rem">{{ g.category }}</span>
+            <h2 style="font-size:1.02rem"><a href="/galeri/{{ g.slug }}" style="color:inherit">{{ g.title }}</a></h2>
+            <p style="font-size:0.85rem;color:var(--vx-text-muted);margin:0">{{ g.description }}</p>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

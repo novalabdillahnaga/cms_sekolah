@@ -1,0 +1,90 @@
+{% extends "layouts/admin_base.html" %}
+{% block content %}
+<div class="grid grid-4 grid-2-mobile" style="margin-bottom:1.4rem">
+  <div class="card stat-card">
+    <div class="stat-icon" style="background:var(--vx-primary-soft);color:var(--vx-primary)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    </div>
+    <div>
+      <div class="stat-value">{{ news_published }}</div>
+      <div class="stat-label">Berita Terbit</div>
+    </div>
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-icon" style="background:var(--vx-warning-soft);color:var(--vx-warning)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    </div>
+    <div>
+      <div class="stat-value">{{ news_draft }}</div>
+      <div class="stat-label">Draf &amp; Review</div>
+    </div>
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-icon" style="background:var(--vx-danger-soft);color:var(--vx-danger)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </div>
+    <div>
+      <div class="stat-value">{{ pending_messages }}</div>
+      <div class="stat-label">Pesan Menunggu</div>
+    </div>
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-icon" style="background:var(--vx-success-soft);color:var(--vx-success)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+    </div>
+    <div>
+      <div class="stat-value">{{ total_downloads }}</div>
+      <div class="stat-label">Total Unduhan</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-sidebar">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Log Aktivitas Terbaru</h2>
+      <a href="/admin/berita/baru" class="btn btn-primary btn-sm">Tulis Berita</a>
+    </div>
+    <div class="table-wrap"><table class="vx-table">
+      <thead><tr><th>Waktu</th><th>Operator</th><th>Aksi</th><th>Ringkasan</th></tr></thead>
+      <tbody>
+        {% for log in recent_audits %}
+        <tr>
+          <td style="white-space:nowrap;font-size:0.8rem">{{ log.created_at|wib_datetime }}</td>
+          <td>{{ log.actor_label }}</td>
+          <td><span class="badge badge-primary">{{ log.action }}</span></td>
+          <td>{{ log.summary }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+
+  <div style="display:grid;gap:1.15rem">
+    <div class="card"><div class="card-body">
+      <h3 class="card-title" style="margin-bottom:0.5rem">Status Backup Off-Device</h3>
+      <span class="badge badge-info">{{ last_backup_at }}</span>
+      <p style="font-size:0.82rem;color:var(--vx-text-muted);margin:0.6rem 0 0">Backup harian berjalan via <code>pg_dump</code> + <code>rclone</code> ke cloud untuk melindungi SD Card HG680P.</p>
+    </div></div>
+
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Agenda Terdekat</h3></div>
+      <div class="card-body" style="display:grid;gap:0.75rem">
+        {% if upcoming_events.is_empty() %}
+          <p style="margin:0;font-size:0.85rem;color:var(--vx-text-muted)">Belum ada agenda dekat.</p>
+        {% else %}
+          {% for ev in upcoming_events %}
+          <div>
+            <strong style="display:block;font-size:0.88rem">{{ ev.title }}</strong>
+            <small style="color:var(--vx-text-muted)">{{ ev.start_at|wib_datetime }} | {{ ev.location }}</small>
+          </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

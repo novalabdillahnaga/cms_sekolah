@@ -1,0 +1,25 @@
+{% extends "layouts/public_base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1 class="section-title">Pencarian Informasi Sekolah</h1>
+    <form method="get" action="/cari" style="display:flex;gap:0.6rem;max-width:600px;margin:1rem 0 1.75rem">
+      <input name="q" value="{{ query }}" class="form-control" placeholder="Cari berita, pengumuman, agenda, atau dokumen...">
+      <button type="submit" class="btn btn-primary">Cari</button>
+    </form>
+
+    {% if !query.is_empty() %}
+      <p style="color:var(--vx-text-muted);margin-bottom:1rem">Menampilkan {{ results.len() }} hasil untuk <strong>"{{ query }}"</strong></p>
+      <div class="grid">
+        {% for r in results %}
+        <div class="card card-hover"><div class="card-body">
+          <span class="badge badge-primary" style="margin-bottom:0.4rem">{{ r.kind }}</span>
+          <h2 style="font-size:1.05rem"><a href="{{ r.url }}">{{ r.title }}</a></h2>
+          <p style="font-size:0.86rem;color:var(--vx-text-muted);margin:0">{{ r.snippet }}</p>
+        </div></div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

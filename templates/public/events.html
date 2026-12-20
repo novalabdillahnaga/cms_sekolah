@@ -1,0 +1,27 @@
+{% extends "layouts/public_base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="section-eyebrow">Kalender &amp; Jadwal</span>
+    <h1 class="section-title">Agenda Kegiatan Sekolah</h1>
+    <p class="section-subtitle" style="margin-bottom:1.75rem">Seluruh jadwal ditampilkan dalam Waktu Indonesia Barat (WIB).</p>
+    {% if items.is_empty() %}
+      <div class="card"><div class="card-body"><p style="margin:0;color:var(--vx-text-muted)">Belum ada agenda yang tercatat.</p></div></div>
+    {% else %}
+      <div class="grid grid-2">
+        {% for ev in items %}
+        <div class="card"><div class="card-body">
+          <div class="meta-row">
+            <span class="badge badge-primary">{{ ev.category }}</span>
+            <span>{{ ev.start_at|wib_datetime }}</span>
+          </div>
+          <h2 style="font-size:1.05rem">{{ ev.title }}</h2>
+          <p style="font-size:0.86rem;color:var(--vx-text-muted);margin-bottom:0.5rem">{{ ev.description }}</p>
+          <small style="color:var(--vx-text-strong)">Lokasi: {{ ev.location }}</small>
+        </div></div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

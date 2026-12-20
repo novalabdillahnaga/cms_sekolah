@@ -1,0 +1,84 @@
+{% extends "layouts/admin_base.html" %}
+{% block content %}
+<div class="card"><div class="card-body">
+  {% if let Some(err) = error %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
+  <form method="post" action="/admin/berita">
+    <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+    {% if let Some(n) = item %}<input type="hidden" name="id" value="{{ n.id }}">{% endif %}
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label">Judul Berita</label>
+        <input name="title" class="form-control" required value="{% if let Some(n) = item %}{{ n.title }}{% endif %}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Slug URL (Kosongkan untuk otomatis)</label>
+        <input name="slug" class="form-control" value="{% if let Some(n) = item %}{{ n.slug }}{% endif %}">
+        <div class="form-hint">Mengubah slug berita yang sudah terbit otomatis membuat redirect 301.</div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label">Kategori</label>
+        <select name="category_id" class="form-select">
+          <option value="">Pilih Kategori</option>
+          {% for c in categories %}
+            <option value="{{ c.id }}">{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status Publikasi</label>
+        <select name="status" class="form-select">
+          <option value="published">Terbit</option>
+          <option value="draft">Draf</option>
+          <option value="review">Review</option>
+          <option value="archived">Arsip</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Gambar Sampul (Otomatis Kompresi WebP di Browser + Hapus EXIF)</label>
+      <div class="grid grid-2">
+        <input id="coverUrlInput" name="cover_url" class="form-control" placeholder="/media/news/..." value="{% if let Some(n) = item %}{{ n.cover_url }}{% endif %}">
+        <input type="file" accept="image/*" class="form-control" data-webp-upload data-folder="news" data-target-input="coverUrlInput" data-status-el="coverUploadStatus">
+      </div>
+      <div id="coverUploadStatus" class="form-hint">Pilih foto dari HP/komputer; sistem akan mengompresi ke WebP sebelum diunggah.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Ringkasan Singkat</label>
+      <textarea name="excerpt" class="form-textarea" style="min-height:80px">{% if let Some(n) = item %}{{ n.excerpt }}{% endif %}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Isi Berita (HTML disanitasi otomatis dengan Ammonia)</label>
+      <textarea name="content_html" class="form-textarea" style="min-height:220px" required>{% if let Some(n) = item %}{{ n.content_html }}{% endif %}</textarea>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label">SEO Title (Opsional)</label>
+        <input name="seo_title" class="form-control" value="{% if let Some(n) = item %}{{ n.seo_title }}{% endif %}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">SEO Description (Opsional)</label>
+        <input name="seo_description" class="form-control" value="{% if let Some(n) = item %}{{ n.seo_description }}{% endif %}">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.86rem">
+        <input type="checkbox" name="is_featured" value="1"> Jadikan Berita Pilihan di Beranda
+      </label>
+    </div>
+
+    <div style="display:flex;gap:0.65rem">
+      <button type="submit" class="btn btn-primary">Simpan Berita</button>
+      <a href="/admin/berita" class="btn btn-outline">Batal</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}
