@@ -4,7 +4,7 @@
   <div>
     <div class="vx-breadcrumb mb-1">Publikasi / <a href="/admin/berita">Berita</a> / <b>{{ page_title }}</b></div>
     <h2 class="vx-page-title">{{ page_title }}</h2>
-    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Unggah foto sampul otomatis WebP + hapus EXIF, dan atur metadata SEO artikel.</p>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Lengkapi judul, kategori, gambar sampul, dan isi berita.</p>
   </div>
   <a href="/admin/berita" class="btn btn-label-primary btn-sm">&larr; Kembali</a>
 </div>
@@ -50,12 +50,12 @@
       </div>
 
       <div class="mb-3">
-        <label>Gambar Sampul (Kompresi WebP Otomatis + Hapus EXIF)</label>
+        <label>Gambar Sampul</label>
         <div class="ks-form-grid-2">
           <input id="coverUrlInput" name="cover_url" placeholder="Kosong = ilustrasi KABAR SDUBA" value="{% if let Some(n) = item %}{{ n.cover_url }}{% endif %}" />
           <input type="file" accept="image/*" data-webp-upload data-folder="news" data-target-input="coverUrlInput" data-status-el="coverUploadStatus" />
         </div>
-        <div id="coverUploadStatus" class="field-hint">Jika belum ada foto, tampilan publik otomatis memakai ilustrasi sekolah.</div>
+        <div id="coverUploadStatus" class="field-hint">Opsional. Jika kosong, tampilan publik memakai ilustrasi bawaan.</div>
       </div>
 
       <div class="mb-3">
@@ -64,7 +64,7 @@
       </div>
 
       <div class="mb-3">
-        <label>Isi Berita (HTML disanitasi otomatis dengan Ammonia) *</label>
+        <label>Isi Berita *</label>
         <textarea name="content_html" rows="10" required>{% if let Some(n) = item %}{{ n.content_html }}{% endif %}</textarea>
       </div>
 

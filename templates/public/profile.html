@@ -5,7 +5,7 @@
     <div>
       <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>Profil Sekolah</b></div>
       <h1>Profil {{ profile.school_name }}</h1>
-      <p>NPSN {{ profile.npsn }} &middot; {{ profile.accreditation }} &middot; {{ profile.address }}</p>
+      <p>{{ profile.accreditation }} &middot; {{ profile.address }}</p>
     </div>
     <img class="lp-page-art" src="/static/img/illustrations/facility-school.webp" alt="Profil Sekolah" />
   </div>
@@ -45,7 +45,7 @@
 
   <div id="fasilitas" class="mb-4">
     <div class="vx-card-head">
-      <div><h2 class="vx-page-title">Sarana &amp; Prasarana Sekolah</h2><p class="vx-card-sub">Fasilitas pendukung belajar yang nyaman dan ramah anak</p></div>
+      <div><h2 class="vx-page-title">Sarana &amp; Prasarana Sekolah</h2><p class="vx-card-sub">Ruang dan fasilitas pendukung belajar.</p></div>
     </div>
     <div class="lp-grid-4">
       {% for f in facilities %}

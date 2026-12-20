@@ -5,7 +5,7 @@
     <div>
       <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>Berita</b></div>
       <h1>Berita &amp; Artikel Pendidikan</h1>
-      <p>Kabar kegiatan terbaru, program literasi, dan dokumentasi pembelajaran {{ profile.school_name }}.</p>
+      <p>Kabar dan dokumentasi kegiatan terbaru {{ profile.school_name }}.</p>
     </div>
     <img class="lp-page-art" src="/static/img/illustrations/classroom-activity.webp" alt="Berita Sekolah" />
   </div>
@@ -41,10 +41,13 @@
     </div>
 
     {% if total_pages > 1 %}
-    <div class="pagination" style="justify-content:center;margin-top:24px;">
-      {% if page > 1 %}<a class="pag-btn" href="/berita?hal={{ page - 1 }}&kategori={{ selected_category }}">&lsaquo; Sebelumnya</a>{% endif %}
-      <span class="pag-btn active">Halaman {{ page }} / {{ total_pages }}</span>
-      {% if page < total_pages %}<a class="pag-btn" href="/berita?hal={{ page + 1 }}&kategori={{ selected_category }}">Berikutnya &rsaquo;</a>{% endif %}
+    <div class="pagination" style="margin-top:22px;">
+      <div class="pag-left">Halaman {{ page }} dari {{ total_pages }}</div>
+      <div class="pag-right">
+        {% if page > 1 %}<a class="pag-btn" href="/berita?hal={{ page - 1 }}&kategori={{ selected_category }}">&lsaquo;</a>{% endif %}
+        <span class="pag-btn active">{{ page }}</span>
+        {% if page < total_pages %}<a class="pag-btn" href="/berita?hal={{ page + 1 }}&kategori={{ selected_category }}">&rsaquo;</a>{% endif %}
+      </div>
     </div>
     {% endif %}
   {% endif %}

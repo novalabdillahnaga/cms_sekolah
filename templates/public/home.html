@@ -3,13 +3,13 @@
 <!-- 1. SIMBA v6.3 EXACT LANDING HERO -->
 <section id="lpHero" class="landing-hero">
   <div class="landing-hero-inner">
-    <div class="hero-chip">KABAR SDUBA &middot; {{ profile.accreditation }} &middot; NPSN {{ profile.npsn }}</div>
+    <div class="hero-chip">KABAR SDUBA &middot; {{ profile.accreditation }}</div>
     <h1 class="hero-title">{{ profile.hero_title }}</h1>
     <p class="hero-desc">{{ profile.hero_subtitle }}</p>
     <div class="hero-cta-row">
       <a href="/spmb" class="btn btn-primary" style="padding:10px 22px;">Panduan SPMB</a>
       <a href="/berita" class="btn btn-label-primary" style="padding:10px 20px;">Jelajahi Berita</a>
-      <a href="/layanan" class="btn btn-label-primary" style="padding:10px 20px;">Ekosistem Digital</a>
+      <a href="/layanan" class="btn btn-label-primary" style="padding:10px 20px;">Layanan Sekolah</a>
     </div>
 
     <div class="hero-showcase">
@@ -43,7 +43,7 @@
   <div class="sec-head" style="margin-bottom:20px;">
     <span class="sec-tag">Pencarian Cepat</span>
     <h2 class="sec-title">Cari Berita, Pengumuman, Agenda &amp; Dokumen</h2>
-    <p class="sec-sub">Temukan informasi kegiatan sekolah, jadwal SPMB, atau dokumen resmi hanya dengan satu kata kunci.</p>
+    <p class="sec-sub">Cari berita, jadwal kegiatan, info SPMB, atau dokumen sekolah.</p>
   </div>
   <div class="verify-banner-card">
     <form method="get" action="/cari" class="verify-input-row">
@@ -114,7 +114,7 @@
   <div class="sec-head" style="margin-bottom:26px;">
     <span class="sec-tag">Kabar Terkini</span>
     <h2 class="sec-title">Berita &amp; Aktivitas Sekolah</h2>
-    <p class="sec-sub">Liputan kegiatan pembelajaran, pembiasaan literasi, dan prestasi warga {{ profile.school_name }}.</p>
+    <p class="sec-sub">Kabar kegiatan dan aktivitas terbaru di {{ profile.school_name }}.</p>
   </div>
 
   {% if latest_news.is_empty() %}
@@ -155,7 +155,7 @@
     <div class="vx-card-head">
       <div>
         <h3 class="vx-card-title">Agenda Kegiatan Mendatang</h3>
-        <p class="vx-card-sub">Jadwal kegiatan sekolah zona Waktu Indonesia Barat (WIB)</p>
+        <p class="vx-card-sub">Jadwal kegiatan sekolah (WIB)</p>
       </div>
       <a href="/agenda" class="btn btn-label-primary btn-xs">Semua Agenda</a>
     </div>
@@ -176,8 +176,8 @@
 <section class="landing-section" style="padding-top:14px;">
   <div class="sec-head" style="margin-bottom:26px;">
     <span class="sec-tag">Program &amp; Pembiasaan</span>
-    <h2 class="sec-title">Keunggulan Pendidikan {{ profile.school_name }}</h2>
-    <p class="sec-sub">Pembiasaan harian yang menumbuhkan karakter santun, literasi-numerasi, dan keceriaan belajar.</p>
+    <h2 class="sec-title">Program Sekolah</h2>
+    <p class="sec-sub">Pembiasaan harian dan kegiatan belajar di {{ profile.school_name }}.</p>
   </div>
 
   <div class="feature-grid">
@@ -222,8 +222,8 @@
 <section class="landing-section" style="padding-top:12px;">
   <div class="sec-head" style="margin-bottom:24px;">
     <span class="sec-tag">Rekam Prestasi &amp; Galeri</span>
-    <h2 class="sec-title">Capaian Membanggakan &amp; Dokumentasi</h2>
-    <p class="sec-sub">Dipublikasikan sesuai prinsip perlindungan data anak (Pasal 25 UU PDP).</p>
+    <h2 class="sec-title">Prestasi &amp; Dokumentasi</h2>
+    <p class="sec-sub">Catatan prestasi siswa, guru, dan sekolah.</p>
   </div>
   <div class="lp-grid-3">
     {% for a in achievements %}
@@ -245,7 +245,7 @@
     </div>
     {% endfor %}
   </div>
-  <div class="action-group mt-4" style="justify-content:center;gap:10px;">
+  <div class="action-group ks-actions-2col mt-4" style="justify-content:center;gap:10px;">
     <a href="/prestasi" class="btn btn-label-primary btn-sm">Semua Prestasi</a>
     <a href="/galeri" class="btn btn-label-primary btn-sm">Album Galeri</a>
     <a href="/karya-siswa" class="btn btn-label-primary btn-sm">Karya Siswa</a>
@@ -257,7 +257,7 @@
 <section class="landing-section" style="padding-top:12px;">
   <div class="sec-head" style="margin-bottom:20px;">
     <span class="sec-tag">Pendidik &amp; Tendik</span>
-    <h2 class="sec-title">Pimpinan &amp; Guru Berdedikasi</h2>
+    <h2 class="sec-title">Guru &amp; Tenaga Kependidikan</h2>
   </div>
   <div class="lp-grid-4">
     {% for t in teachers %}
@@ -308,10 +308,10 @@
 <div class="landing-cta-wrap">
   <div class="landing-cta-banner">
     <div>
-      <span class="sec-tag">Ekosistem Layanan Digital</span>
-      <h3 style="margin:0 0 8px;font-size:21px;color:var(--vx-primary);">Layanan Informasi &amp; Persuratan Terpadu</h3>
+      <span class="sec-tag">Layanan Sekolah</span>
+      <h3 style="margin:0 0 8px;font-size:21px;color:var(--vx-primary);">Layanan Informasi &amp; Persuratan</h3>
       <p class="text-muted" style="margin:0 0 18px;font-size:13.2px;line-height:1.6;">
-        Akses aplikasi persuratan resmi SIMBA, portal evaluasi tryout, pusat unduhan dokumen PDF, serta konsultasi SPMB dalam satu portal resmi sekolah.
+        Akses persuratan SIMBA, portal tryout, pusat unduhan, dan kontak sekolah dari satu halaman.
       </p>
       <div class="action-group" style="gap:10px;">
         <a href="{{ site.simba_url }}" target="_blank" rel="noopener" class="btn btn-primary">Buka SIMBA Persuratan</a>

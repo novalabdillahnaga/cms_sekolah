@@ -4,11 +4,8 @@
   <div>
     <div class="vx-breadcrumb mb-1">Layanan / <b>Pusat Unduhan</b></div>
     <h2 class="vx-page-title">Pusat Unduhan PDF Resmi</h2>
-    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Berkas PDF disimpan di folder terlindungi dan dialirkan aman melalui Nginx X-Accel-Redirect.</p>
-    <div class="action-group mt-3" style="gap:8px;">
-      <a href="/api/v1/admin/export/unduhan?format=xls" class="btn btn-label-primary btn-sm">Ekspor Rekap Excel</a>
-      <a href="/api/v1/admin/export/unduhan?format=csv" class="btn btn-sm">Ekspor CSV</a>
-    </div>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kelola berkas PDF untuk halaman unduhan publik.</p>
+
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/admin-welcome.webp" alt="Unduhan" />
 </div>
@@ -18,6 +15,7 @@
     <div class="filter-bar">
       <div class="filter-group filter-grid-2">
         <input data-dt-search placeholder="Cari nama dokumen PDF..." style="max-width:250px;" />
+        <select data-dt-limit style="max-width:120px;"><option value="25" selected>25 baris</option><option value="50">50 baris</option></select>
       </div>
     </div>
     <div class="bulk-bar hidden"></div>

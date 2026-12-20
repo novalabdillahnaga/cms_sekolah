@@ -104,6 +104,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/v1/admin/import/:entity", post(tabular_ops::import_entity_bulk))
         .route("/api/v1/admin/export/:entity", get(tabular_ops::export_entity_data))
         .route("/api/v1/admin/bulk-delete/:entity", post(tabular_ops::bulk_delete_entity))
+        .route("/api/v1/admin/galeri/:id/photos", post(tabular_ops::gallery_photos_bulk_add))
         // === Versioned REST API ===
         .route("/api/v1/public/news", get(api::public_news_json))
         .route("/api/v1/admin/media/upload", post(api::admin_media_upload))

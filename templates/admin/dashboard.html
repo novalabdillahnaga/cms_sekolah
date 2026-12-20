@@ -87,7 +87,7 @@
     <div class="vx-card-head" style="margin-bottom:10px;">
       <div>
         <h3 class="vx-card-title">Distribusi Konten Portal</h3>
-        <p class="vx-card-sub">Ikhtisar modul informasi &amp; publikasi aktif</p>
+        <p class="vx-card-sub">Ringkasan konten aktif</p>
       </div>
       <a href="/admin/berita/baru" class="btn btn-label-primary btn-xs">Tulis Berita</a>
     </div>
@@ -97,7 +97,7 @@
           <span class="fw-700 text-heading" style="font-size:28px;line-height:1.1;">{{ news_published + total_announcements + total_events + total_galleries }}</span>
           <span class="badge b-green">Aktif</span>
         </div>
-        <p class="text-muted mt-2" style="font-size:12px;margin-bottom:0;">Total entri berita, pengumuman, agenda, dan album galeri yang tayang di portal.</p>
+        <p class="text-muted mt-2" style="font-size:12px;margin-bottom:0;">Total konten yang tayang saat ini.</p>
       </div>
       <div id="chartEarnBars" data-labels="Brt,Png,Agd,Prs,Glr,Kry,GTK" data-series="{{ news_published }},{{ total_announcements }},{{ total_events }},{{ total_achievements }},{{ total_galleries }},{{ total_works }},{{ total_teachers }}"></div>
     </div>
@@ -186,10 +186,9 @@
 
   <div class="vx-card" id="dashAuditCard" data-simba-dt data-per-page="25" style="margin-bottom:0;">
     <div class="vx-card-head">
-      <div><h3 class="vx-card-title">Aktivitas Pengelola Terbaru</h3><p class="vx-card-sub">Jejak audit operasional sistem</p></div>
+      <div><h3 class="vx-card-title">Aktivitas Pengelola Terbaru</h3><p class="vx-card-sub">Aktivitas pengelola terbaru</p></div>
       <div class="action-group" style="gap:6px;">
-        <a href="/api/v1/admin/export/audit?format=xls" class="btn btn-label-primary btn-xs">Ekspor Excel</a>
-        <a href="/admin/audit" class="btn btn-primary btn-xs">Semua Log</a>
+        <a href="/admin/audit" class="btn btn-label-primary btn-xs">Lihat Semua</a>
       </div>
     </div>
     <div class="table-wrap"><table class="data-table">

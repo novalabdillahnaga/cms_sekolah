@@ -4,8 +4,9 @@
   <div>
     <div class="vx-breadcrumb mb-1">Kesiswaan / <b>Karya Siswa</b></div>
     <h2 class="vx-page-title">Kelola Karya Peserta Didik</h2>
-    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kurasi karya literasi, seni, dan proyek siswa dengan verifikasi persetujuan wali murid.</p>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kelola karya tulis, gambar, dan proyek siswa.</p>
     <div class="action-group mt-3" style="gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('karya-siswa')">Impor Excel / CSV</button>
       <a href="/api/v1/admin/export/karya-siswa?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
       <a href="/api/v1/admin/export/karya-siswa?format=csv" class="btn btn-sm">Ekspor CSV</a>
     </div>
@@ -71,7 +72,7 @@
         <label>Gambar Karya (Opsional)</label>
         <input id="workMediaInput" name="media_url" placeholder="Kosong = ilustrasi kelas" class="mb-2" />
         <input type="file" accept="image/*" data-webp-upload data-folder="student-works" data-target-input="workMediaInput" data-status-el="workMediaStatus" />
-        <div id="workMediaStatus" class="field-hint">Kompresi WebP otomatis di browser.</div>
+        <div id="workMediaStatus" class="field-hint">Opsional. Gambar otomatis diperkecil saat diunggah.</div>
       </div>
       <div class="mb-3"><label>Deskripsi Karya *</label><textarea name="description" rows="3" required></textarea></div>
       <div class="ks-form-grid-2 mb-3">

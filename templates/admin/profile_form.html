@@ -4,13 +4,7 @@
   <div>
     <div class="vx-breadcrumb mb-1">Profil / <b>Identitas, GTK &amp; Sarpras</b></div>
     <h2 class="vx-page-title">Profil Sekolah, Direktori GTK &amp; Fasilitas</h2>
-    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Perbarui identitas resmi sekolah, impor massal data GTK &amp; fasilitas dari Excel/CSV, serta ekspor rekapnya.</p>
-    <div class="action-group mt-3" style="gap:8px;">
-      <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('gtk')">Impor GTK</button>
-      <a href="/api/v1/admin/export/gtk?format=xls" class="btn btn-label-primary btn-sm">Ekspor GTK</a>
-      <button type="button" class="btn btn-label-primary btn-sm" onclick="bukaModalImporMassal('fasilitas')">Impor Fasilitas</button>
-      <a href="/api/v1/admin/export/fasilitas?format=xls" class="btn btn-sm">Ekspor Fasilitas</a>
-    </div>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kelola identitas sekolah, data GTK, dan sarana prasarana.</p>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/facility-school.webp" alt="Profil Sekolah" />
 </div>
@@ -27,9 +21,9 @@
     <div class="vx-card">
       <form method="post" action="/admin/profil">
         <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
-        <div class="ks-form-grid-3 mb-3">
+        <input type="hidden" name="npsn" value="{{ profile.npsn }}" />
+        <div class="ks-form-grid-2 mb-3">
           <div><label>Nama Sekolah *</label><input name="school_name" value="{{ profile.school_name }}" required /></div>
-          <div><label>NPSN</label><input name="npsn" value="{{ profile.npsn }}" /></div>
           <div><label>Akreditasi</label><input name="accreditation" value="{{ profile.accreditation }}" /></div>
         </div>
         <div class="mb-3"><label>Tagline Sekolah</label><input name="tagline" value="{{ profile.tagline }}" /></div>
@@ -39,7 +33,7 @@
             <label>Gambar Hero (Kosong = Ilustrasi KABAR SDUBA)</label>
             <input id="heroImgInput" name="hero_image_url" value="{{ profile.hero_image_url }}" class="mb-2" />
             <input type="file" accept="image/*" data-webp-upload data-folder="profile" data-target-input="heroImgInput" data-status-el="heroImgStatus" />
-            <div id="heroImgStatus" class="field-hint">WebP otomatis di browser.</div>
+            <div id="heroImgStatus" class="field-hint">Foto otomatis diperkecil saat diunggah.</div>
           </div>
         </div>
         <div class="mb-3"><label>Subjudul Hero</label><textarea name="hero_subtitle" rows="2">{{ profile.hero_subtitle }}</textarea></div>
@@ -57,7 +51,7 @@
             <label>Foto Kepala Sekolah (Kosong = Ilustrasi)</label>
             <input id="kepsekImgInput" name="principal_photo_url" value="{{ profile.principal_photo_url }}" class="mb-2" />
             <input type="file" accept="image/*" data-webp-upload data-folder="profile" data-target-input="kepsekImgInput" data-status-el="kepsekImgStatus" />
-            <div id="kepsekImgStatus" class="field-hint">WebP otomatis di browser.</div>
+            <div id="kepsekImgStatus" class="field-hint">Foto otomatis diperkecil saat diunggah.</div>
           </div>
         </div>
         <div class="mb-3"><label>Sambutan Kepala Sekolah</label><textarea name="principal_message" rows="3">{{ profile.principal_message }}</textarea></div>
@@ -85,8 +79,10 @@
       <div class="vx-card" id="tblGtkCard" data-simba-dt data-bulk-entity="gtk" data-per-page="25" style="margin-bottom:0;">
         <div class="filter-bar">
           <div class="filter-group filter-grid-2">
-            <input data-dt-search placeholder="Cari nama atau jabatan GTK..." style="max-width:240px;" />
-            <button type="button" class="btn btn-label-primary btn-sm" onclick="bukaModalImporMassal('gtk')">Impor Excel/CSV</button>
+            <input data-dt-search placeholder="Cari nama atau jabatan GTK..." style="max-width:220px;" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('gtk')">Impor Excel/CSV</button>
+            <a href="/api/v1/admin/export/gtk?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
+            <a href="/api/v1/admin/export/gtk?format=csv" class="btn btn-sm">Ekspor CSV</a>
           </div>
         </div>
         <div class="bulk-bar hidden"></div>
@@ -145,8 +141,10 @@
       <div class="vx-card" id="tblFacCard" data-simba-dt data-bulk-entity="fasilitas" data-per-page="25" style="margin-bottom:0;">
         <div class="filter-bar">
           <div class="filter-group filter-grid-2">
-            <input data-dt-search placeholder="Cari nama fasilitas..." style="max-width:240px;" />
-            <button type="button" class="btn btn-label-primary btn-sm" onclick="bukaModalImporMassal('fasilitas')">Impor Excel/CSV</button>
+            <input data-dt-search placeholder="Cari nama fasilitas..." style="max-width:220px;" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('fasilitas')">Impor Excel/CSV</button>
+            <a href="/api/v1/admin/export/fasilitas?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
+            <a href="/api/v1/admin/export/fasilitas?format=csv" class="btn btn-sm">Ekspor CSV</a>
           </div>
         </div>
         <div class="bulk-bar hidden"></div>
@@ -184,7 +182,7 @@
             <label>Foto Fasilitas (Kosong = Ilustrasi)</label>
             <input id="facPhotoInput" name="photo_url" class="mb-2" />
             <input type="file" accept="image/*" data-webp-upload data-folder="profile" data-target-input="facPhotoInput" data-status-el="facPhotoStatus" />
-            <div id="facPhotoStatus" class="field-hint">WebP otomatis di browser.</div>
+            <div id="facPhotoStatus" class="field-hint">Foto otomatis diperkecil saat diunggah.</div>
           </div>
           <div class="mb-3"><label>Deskripsi</label><textarea name="description" rows="2"></textarea></div>
           <button type="submit" class="btn btn-primary" style="width:100%;">Tambah Fasilitas</button>

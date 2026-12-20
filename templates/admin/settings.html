@@ -4,13 +4,7 @@
   <div>
     <div class="vx-breadcrumb mb-1">Sistem / <b>Pengaturan &amp; Akun</b></div>
     <h2 class="vx-page-title">Pengaturan SEO, Ekosistem &amp; Pengguna</h2>
-    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kelola tautan integrasi SIMBA/Tryout, impor massal akun pengelola, dan perbarui kata sandi.</p>
-    <div class="action-group mt-3" style="gap:8px;">
-      {% if user.is_super_admin() %}
-      <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('pengguna')">Impor Pengguna (Excel/CSV)</button>
-      {% endif %}
-      <a href="/api/v1/admin/export/pengguna?format=xls" class="btn btn-label-primary btn-sm">Ekspor Daftar Pengguna</a>
-    </div>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Atur tautan layanan, akun pengelola, dan kata sandi.</p>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/admin-welcome.webp" alt="Pengaturan" />
 </div>
@@ -24,7 +18,7 @@
 
   <div id="tabSeo" class="ks-tab-pane active">
     <div class="vx-card">
-      <div class="vx-card-head"><h3 class="vx-card-title">Pengaturan SEO Global &amp; Tautan Ekosistem</h3></div>
+      <div class="vx-card-head"><h3 class="vx-card-title">Pengaturan Situs &amp; Tautan Layanan</h3></div>
       <form method="post" action="/admin/pengaturan">
         <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
         <div class="mb-3"><label>Meta Title Beranda *</label><input name="site_meta_title" value="{{ site.site_meta_title }}" required /></div>
@@ -51,7 +45,12 @@
       <div class="vx-card" id="tblUsersCard" data-simba-dt data-per-page="25" style="margin-bottom:0;">
         <div class="filter-bar">
           <div class="filter-group filter-grid-2">
-            <input data-dt-search placeholder="Cari nama atau email akun..." style="max-width:240px;" />
+            <input data-dt-search placeholder="Cari nama atau email akun..." style="max-width:220px;" />
+            {% if user.is_super_admin() %}
+            <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('pengguna')">Impor Excel/CSV</button>
+            {% endif %}
+            <a href="/api/v1/admin/export/pengguna?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
+            <a href="/api/v1/admin/export/pengguna?format=csv" class="btn btn-sm">Ekspor CSV</a>
           </div>
         </div>
         <div class="table-wrap"><table class="data-table">

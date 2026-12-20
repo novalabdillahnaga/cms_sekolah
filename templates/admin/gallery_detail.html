@@ -3,17 +3,20 @@
 <div class="vx-page-banner">
   <div>
     <div class="vx-breadcrumb mb-1">Publikasi / <a href="/admin/galeri">Galeri</a> / <b>{{ gallery.title }}</b></div>
-    <h2 class="vx-page-title">Foto Album: {{ gallery.title }}</h2>
-    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Unggah dokumentasi foto dengan kompresi WebP dan verifikasi privasi anak.</p>
+    <h2 class="vx-page-title">Album: {{ gallery.title }}</h2>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Unggah satu atau banyak foto sekaligus ke album ini.</p>
+    <div class="action-group mt-3" style="gap:8px;">
+      <a href="/admin/galeri" class="btn btn-label-primary btn-sm">&larr; Daftar Album</a>
+    </div>
   </div>
-  <a href="/admin/galeri" class="btn btn-label-primary btn-sm">&larr; Daftar Album</a>
+  <img class="vx-page-banner-art" src="/static/img/illustrations/classroom-activity.webp" alt="Album Foto" />
 </div>
 
 <div class="ks-admin-split">
   <div class="vx-card" style="margin-bottom:0;">
     <div class="vx-card-head"><h3 class="vx-card-title">Daftar Foto ({{ images.len() }})</h3></div>
     {% if images.is_empty() %}
-      <div class="ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Foto</h4></div>
+      <div class="ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Foto</h4><p>Pilih beberapa foto di panel sebelah untuk mengunggah sekaligus.</p></div>
     {% else %}
       <div class="lp-grid-2">
         {% for img in images %}
@@ -24,7 +27,7 @@
             <p class="ks-card-excerpt">{{ img.caption }}</p>
             <form method="post" action="/admin/galeri/{{ gallery.id }}/foto/{{ img.id }}/hapus" data-confirm="Hapus foto ini dari album?">
               <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
-              <button type="submit" class="btn btn-danger btn-xs">Hapus Foto</button>
+              <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
             </form>
           </div>
         </div>
@@ -34,28 +37,35 @@
   </div>
 
   <div class="vx-card" style="margin-bottom:0;">
-    <div class="vx-card-head"><h3 class="vx-card-title">Unggah Foto ke Album</h3></div>
-    <form method="post" action="/admin/galeri/{{ gallery.id }}">
-      <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
-      <div class="mb-3">
-        <label>Pilih Foto (Kompresi WebP + Hapus EXIF/GPS) *</label>
-        <input id="albumImgInput" name="image_url" required placeholder="/media/galleries/..." class="mb-2" />
-        <input type="file" accept="image/*" data-webp-upload data-folder="galleries" data-target-input="albumImgInput" data-status-el="albumImgStatus" />
-        <div id="albumImgStatus" class="field-hint">Pilih foto dari HP/PC; GPS EXIF otomatis dibersihkan.</div>
-      </div>
-      <div class="mb-3"><label>Caption Foto</label><input name="caption" placeholder="Keterangan singkat momen kegiatan" /></div>
-      <div class="mb-3"><label>Alt Text</label><input name="alt_text" placeholder="Deskripsi singkat foto" /></div>
-      <div class="mb-3">
-        <label>Status Privasi Foto (UU PDP)</label>
-        <select name="consent_status">
-          <option value="verified">Terverifikasi Izin Ortu</option>
-          <option value="not_required">Tidak Perlu (Gedung / Umum)</option>
-          <option value="pending">Menunggu Izin (Sembunyikan Dulu)</option>
+    <div class="vx-card-head"><h3 class="vx-card-title">Unggah Foto Massal (Sekaligus)</h3></div>
+    <label class="ks-import-drop mb-3" for="bulkGalleryInput" id="bulkGalleryZone" data-gallery-id="{{ gallery.id }}">
+      <div class="fw-600 text-heading" style="font-size:13px;">Pilih Banyak Foto Sekaligus</div>
+      <div class="text-muted mt-1" style="font-size:11.5px;">Bisa pilih hingga 40 foto sekaligus (JPG, PNG, WebP)</div>
+      <input type="file" id="bulkGalleryInput" accept="image/*" multiple class="hidden" />
+    </label>
+
+    <div class="mb-3">
+      <label for="bulkGalCaption">Keterangan Umum (Opsional)</label>
+      <input id="bulkGalCaption" placeholder="Kosong = pakai nama berkas foto" />
+    </div>
+    <div class="ks-form-grid-2 mb-3">
+      <div>
+        <label for="bulkGalConsent">Status Izin Foto</label>
+        <select id="bulkGalConsent">
+          <option value="verified">Izin Ortu Terverifikasi</option>
+          <option value="not_required">Umum / Lingkungan Sekolah</option>
+          <option value="pending">Tahan Dulu (Menunggu Izin)</option>
         </select>
       </div>
-      <div class="mb-3"><label>Referensi Izin (Opsional)</label><input name="consent_reference" /></div>
-      <button type="submit" class="btn btn-primary" style="width:100%;">Tambahkan ke Album</button>
-    </form>
+      <div>
+        <label for="bulkGalConsentRef">Nomor Referensi (Opsional)</label>
+        <input id="bulkGalConsentRef" placeholder="Mis. Izin #01" />
+      </div>
+    </div>
+
+    <div id="bulkGalleryStatus" class="field-hint mb-2">Belum ada foto dipilih.</div>
+    <div id="bulkGalleryProgWrap" class="ks-progress-wrap hidden mb-3"><div id="bulkGalleryProgFill" class="ks-progress-fill"></div></div>
+    <button type="button" id="bulkGallerySubmit" class="btn btn-primary" style="width:100%;" disabled>Unggah Foto Terpilih</button>
   </div>
 </div>
 {% endblock %}

@@ -4,7 +4,7 @@
   <div>
     <div class="vx-breadcrumb mb-1">Publikasi / <b>Galeri &amp; Album</b></div>
     <h2 class="vx-page-title">Kelola Galeri Dokumentasi</h2>
-    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Buat album foto kegiatan dengan kompresi WebP otomatis dan penghapusan metadata GPS.</p>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kelola album foto dan dokumentasi kegiatan.</p>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/classroom-activity.webp" alt="Galeri" />
 </div>
@@ -55,10 +55,10 @@
         <div><label>Status</label><select name="status"><option value="published">Terbit</option><option value="draft">Draf</option></select></div>
       </div>
       <div class="mb-3">
-        <label>Sampul Album (WebP Otomatis)</label>
+        <label>Sampul Album</label>
         <input id="galCoverInput" name="cover_url" placeholder="Kosong = ilustrasi kegiatan" class="mb-2" />
         <input type="file" accept="image/*" data-webp-upload data-folder="galleries" data-target-input="galCoverInput" data-status-el="galCoverStatus" />
-        <div id="galCoverStatus" class="field-hint">Otomatis dikonversi ke WebP ringan di browser.</div>
+        <div id="galCoverStatus" class="field-hint">Opsional. Foto otomatis diperkecil saat diunggah.</div>
       </div>
       <div class="mb-3"><label>Embed Video YouTube (Opsional)</label><input name="video_embed_url" placeholder="https://www.youtube.com/embed/..." /></div>
       <div class="mb-3"><label>Deskripsi Album</label><textarea name="description" rows="3"></textarea></div>

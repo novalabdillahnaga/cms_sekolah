@@ -4,33 +4,34 @@
   <div>
     <div class="vx-breadcrumb mb-1">Akademik / <b>Program, Ekskul &amp; Kalender</b></div>
     <h2 class="vx-page-title">Kelola Akademik &amp; Ekstrakurikuler</h2>
-    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Atur program pembiasaan, ekstrakurikuler, serta impor/ekspor kalender pendidikan semester.</p>
-    <div class="action-group mt-3" style="gap:8px;">
-      <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('kalender')">Impor Kalender (Excel/CSV)</button>
-      <a href="/api/v1/admin/export/kalender?format=xls" class="btn btn-label-primary btn-sm">Ekspor Kalender Excel</a>
-    </div>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Atur program sekolah, ekstrakurikuler, dan kalender pendidikan.</p>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/classroom-activity.webp" alt="Akademik" />
 </div>
 
 <div>
   <div class="ks-tab-bar" data-ks-tabs>
-    <button type="button" class="ks-tab-btn active" data-tab-target="tabProgram">Program Sekolah ({{ programs.len() }})</button>
+    <button type="button" class="ks-tab-btn active" data-tab-target="tabProgram">Program ({{ programs.len() }})</button>
     <button type="button" class="ks-tab-btn" data-tab-target="tabEkskul">Ekstrakurikuler ({{ extracurriculars.len() }})</button>
-    <button type="button" class="ks-tab-btn" data-tab-target="tabKalender">Kalender Pendidikan ({{ calendars.len() }})</button>
+    <button type="button" class="ks-tab-btn" data-tab-target="tabKalender">Kalender ({{ calendars.len() }})</button>
   </div>
 
   <!-- Tab 1: Program -->
   <div id="tabProgram" class="ks-tab-pane active">
     <div class="ks-admin-split">
-      <div class="vx-card" style="margin-bottom:0;">
-        <div class="vx-card-head"><h3 class="vx-card-title">Program Unggulan &amp; Pembiasaan</h3></div>
+      <div class="vx-card" id="tblProgCard" data-simba-dt data-per-page="25" style="margin-bottom:0;">
+        <div class="filter-bar">
+          <div class="filter-group filter-grid-2">
+            <input data-dt-search placeholder="Cari nama program..." style="max-width:240px;" />
+            <select data-dt-limit style="max-width:120px;"><option value="25" selected>25 baris</option><option value="50">50 baris</option></select>
+          </div>
+        </div>
         <div class="table-wrap"><table class="data-table">
           <thead><tr><th>Program</th><th>Jadwal</th><th>Aksi</th></tr></thead>
           <tbody>
             {% for p in programs %}
             <tr>
-              <td><span class="badge b-green mb-1">{{ p.category }}</span><div class="fw-600 text-heading">{{ p.title }}</div><div class="text-muted" style="font-size:11.8px;">{{ p.summary }}</div></td>
+              <td><span class="badge b-green mb-1">{{ p.category }}</span><div class="fw-600 text-heading">{{ p.title }}</div><div class="text-muted" style="font-size:11.6px;">{{ p.summary }}</div></td>
               <td>{{ p.schedule_info }}</td>
               <td>
                 <form method="post" action="/admin/akademik/program/{{ p.id }}/hapus" data-confirm="Hapus program ini?">
@@ -42,6 +43,7 @@
             {% endfor %}
           </tbody>
         </table></div>
+        <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
       </div>
 
       <div class="vx-card" style="margin-bottom:0;">
@@ -60,17 +62,26 @@
     </div>
   </div>
 
-  <!-- Tab 2: Ekstrakurikuler -->
+  <!-- Tab 2: Ekstrakurikuler (with Import + Export + Bulk Delete) -->
   <div id="tabEkskul" class="ks-tab-pane">
     <div class="ks-admin-split">
-      <div class="vx-card" style="margin-bottom:0;">
-        <div class="vx-card-head"><h3 class="vx-card-title">Daftar Ekstrakurikuler</h3></div>
+      <div class="vx-card" id="tblEkskulCard" data-simba-dt data-bulk-entity="ekskul" data-per-page="25" style="margin-bottom:0;">
+        <div class="filter-bar">
+          <div class="filter-group filter-grid-2">
+            <input data-dt-search placeholder="Cari ekstrakurikuler..." style="max-width:220px;" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('ekskul')">Impor Excel/CSV</button>
+            <a href="/api/v1/admin/export/ekskul?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
+            <a href="/api/v1/admin/export/ekskul?format=csv" class="btn btn-sm">Ekspor CSV</a>
+          </div>
+        </div>
+        <div class="bulk-bar hidden"></div>
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>Ekskul</th><th>Pembina &amp; Jadwal</th><th>Aksi</th></tr></thead>
+          <thead><tr><th style="width:36px;"><input type="checkbox" class="ks-chk" data-chk-all /></th><th>Ekskul</th><th>Pembina &amp; Jadwal</th><th>Aksi</th></tr></thead>
           <tbody>
             {% for ex in extracurriculars %}
             <tr>
-              <td><div class="fw-600 text-heading">{{ ex.name }}</div><div class="text-muted" style="font-size:11.8px;">{{ ex.description }}</div></td>
+              <td><input type="checkbox" class="ks-chk" data-chk-row value="{{ ex.id }}" /></td>
+              <td><div class="fw-600 text-heading">{{ ex.name }}</div><div class="text-muted" style="font-size:11.6px;">{{ ex.description }}</div></td>
               <td>{{ ex.coach_name }}<br><span class="badge b-teal">{{ ex.schedule_text }}</span></td>
               <td>
                 <form method="post" action="/admin/akademik/ekskul/{{ ex.id }}/hapus" data-confirm="Hapus ekstrakurikuler ini?">
@@ -82,6 +93,7 @@
             {% endfor %}
           </tbody>
         </table></div>
+        <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
       </div>
 
       <div class="vx-card" style="margin-bottom:0;">
@@ -100,13 +112,17 @@
     </div>
   </div>
 
-  <!-- Tab 3: Kalender Pendidikan (with Bulk Delete + Import/Export) -->
+  <!-- Tab 3: Kalender Pendidikan (with Import + Export + Bulk Delete) -->
   <div id="tabKalender" class="ks-tab-pane">
     <div class="ks-admin-split">
       <div class="vx-card" id="tblCalCard" data-simba-dt data-bulk-entity="kalender" data-per-page="25" style="margin-bottom:0;">
-        <div class="vx-card-head">
-          <h3 class="vx-card-title">Kalender Pendidikan</h3>
-          <button type="button" class="btn btn-label-primary btn-xs" onclick="bukaModalImporMassal('kalender')">Impor Excel/CSV</button>
+        <div class="filter-bar">
+          <div class="filter-group filter-grid-2">
+            <input data-dt-search placeholder="Cari kegiatan kalender..." style="max-width:220px;" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('kalender')">Impor Excel/CSV</button>
+            <a href="/api/v1/admin/export/kalender?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
+            <a href="/api/v1/admin/export/kalender?format=csv" class="btn btn-sm">Ekspor CSV</a>
+          </div>
         </div>
         <div class="bulk-bar hidden"></div>
         <div class="table-wrap"><table class="data-table">

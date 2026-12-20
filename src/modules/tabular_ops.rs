@@ -110,6 +110,22 @@ pub async fn download_import_template(
                 vec!["Guru Redaksi".into(), "editor@sdn2baderan.my.id".into(), "editor".into(), "Sekolah2026!".into()],
             ],
         ),
+        "karya-siswa" => csv_download_response(
+            "template-impor-karya-siswa.csv",
+            &["judul", "kategori", "nama_siswa", "kelas", "deskripsi", "izin_ortu", "referensi_izin", "status"],
+            &[
+                vec!["Puisi: Pagi di Desa Baderan".into(), "Literasi".into(), "Aisyah N.".into(), "Kelas V".into(), "Puisi karya siswa tentang semangat belajar di pagi hari.".into(), "verified".into(), "Izin Wali #KS-01".into(), "published".into()],
+                vec!["Poster Hemat Air".into(), "Karya Kreatif".into(), "Kelompok 2".into(), "Kelas IV".into(), "Poster ajakan menjaga kebersihan dan hemat air di sekolah.".into(), "pending".into(), "".into(), "draft".into()],
+            ],
+        ),
+        "ekskul" => csv_download_response(
+            "template-impor-ekstrakurikuler.csv",
+            &["nama_ekskul", "pembina", "jadwal", "deskripsi"],
+            &[
+                vec!["Pramuka Siaga & Penggalang".into(), "Ahmad Fauzi, S.Pd.".into(), "Jumat, 14.00 WIB".into(), "Latihan kemandirian, baris-berbaris, dan kepanduan.".into()],
+                vec!["Seni Tari Tradisional".into(), "Siti Rahmawati, S.Pd.SD.".into(), "Sabtu, 09.00 WIB".into(), "Pengembangan bakat seni tari daerah Jawa Timur.".into()],
+            ],
+        ),
         _ => return Err(AppError::NotFound),
     };
     Ok(resp)
@@ -357,6 +373,73 @@ pub async fn import_entity_bulk(
                 }
             }
         }
+        "karya-siswa" => {
+            for (idx, r) in rows.iter().enumerate() {
+                let title = get_field(r, &["judul", "title"]);
+                let student = get_field(r, &["nama_siswa", "atribusi", "student_attribution", "nama"]);
+                let desc = get_field(r, &["deskripsi", "description"]);
+                if title.is_empty() || student.is_empty() {
+                    skipped += 1;
+                    notes.push(format!("Baris {}: judul / nama_siswa kosong.", idx + 2));
+                    continue;
+                }
+                let cat = { let v = get_field(r, &["kategori", "category"]); if v.is_empty() { "Literasi" } else { v } };
+                let cls = { let v = get_field(r, &["kelas", "class_label"]); if v.is_empty() { "Umum" } else { v } };
+                let consent_raw = get_field(r, &["izin_ortu", "consent_status"]);
+                let consent = match consent_raw {
+                    "verified" | "pending" | "revoked" => consent_raw,
+                    _ => "pending",
+                };
+                let cref = get_field(r, &["referensi_izin", "consent_reference"]);
+                let mut status = match get_field(r, &["status"]) {
+                    "published" | "draft" | "archived" => get_field(r, &["status"]),
+                    _ => "draft",
+                };
+                if status == "published" && consent != "verified" {
+                    status = "draft";
+                    notes.push(format!("Baris {}: masuk Draf karena izin wali belum terverifikasi.", idx + 2));
+                }
+                let res = sqlx::query(
+                    "INSERT INTO student_works (id, title, category, student_attribution, class_label, description, media_url, consent_status, consent_reference, status) VALUES ($1, $2, $3, $4, $5, $6, '/static/img/illustrations/classroom-activity.webp', $7, $8, $9)"
+                )
+                .bind(Uuid::now_v7())
+                .bind(title)
+                .bind(cat)
+                .bind(student)
+                .bind(cls)
+                .bind(desc)
+                .bind(consent)
+                .bind(cref)
+                .bind(status)
+                .execute(&state.db)
+                .await;
+                if res.is_ok() { inserted += 1; } else { skipped += 1; }
+            }
+        }
+        "ekskul" => {
+            for (idx, r) in rows.iter().enumerate() {
+                let name = get_field(r, &["nama_ekskul", "name", "nama"]);
+                let coach = get_field(r, &["pembina", "coach_name"]);
+                if name.is_empty() {
+                    skipped += 1;
+                    notes.push(format!("Baris {}: nama_ekskul kosong.", idx + 2));
+                    continue;
+                }
+                let sched = get_field(r, &["jadwal", "schedule_text"]);
+                let desc = get_field(r, &["deskripsi", "description"]);
+                let res = sqlx::query(
+                    "INSERT INTO extracurriculars (id, name, coach_name, schedule_text, description, photo_url, is_published) VALUES ($1, $2, $3, $4, $5, '/static/img/illustrations/classroom-activity.webp', TRUE)"
+                )
+                .bind(Uuid::now_v7())
+                .bind(name)
+                .bind(if coach.is_empty() { "Guru Pembina" } else { coach })
+                .bind(sched)
+                .bind(desc)
+                .execute(&state.db)
+                .await;
+                if res.is_ok() { inserted += 1; } else { skipped += 1; }
+            }
+        }
         _ => return AppError::NotFound.into_json_response(),
     }
 
@@ -567,6 +650,18 @@ pub async fn export_entity_data(
             ]).collect();
             export_by_format(fmt, "ekspor-audit-kabar-sduba", "Laporan Audit Aktivitas Sistem", &["Waktu (WIB)", "Operator", "Aksi", "Modul", "Ringkasan"], &rows)
         }
+        "ekskul" => {
+            let items: Vec<Extracurricular> = sqlx::query_as(
+                "SELECT id, name, coach_name, schedule_text, description, photo_url FROM extracurriculars ORDER BY name ASC"
+            ).fetch_all(&state.db).await?;
+            let rows: Vec<Vec<String>> = items.iter().map(|e| vec![
+                e.name.clone(),
+                e.coach_name.clone(),
+                e.schedule_text.clone(),
+                e.description.clone(),
+            ]).collect();
+            export_by_format(fmt, "ekspor-ekstrakurikuler", "Daftar Ekstrakurikuler Sekolah", &["Nama Ekstrakurikuler", "Pembina", "Jadwal", "Deskripsi"], &rows)
+        }
         _ => return Err(AppError::NotFound),
     };
 
@@ -602,6 +697,7 @@ pub async fn bulk_delete_entity(
         "gtk" => "DELETE FROM teachers WHERE id = ANY($1)",
         "fasilitas" => "DELETE FROM facilities WHERE id = ANY($1)",
         "kalender" => "DELETE FROM academic_calendars WHERE id = ANY($1)",
+        "ekskul" => "DELETE FROM extracurriculars WHERE id = ANY($1)",
         "unduhan" => "DELETE FROM documents WHERE id = ANY($1)",
         "pesan" => "DELETE FROM contact_messages WHERE id = ANY($1)",
         _ => return AppError::NotFound.into_json_response(),
@@ -624,4 +720,84 @@ pub async fn bulk_delete_entity(
         }
         Err(e) => AppError::Database(e).into_json_response(),
     }
+}
+
+
+#[derive(Deserialize)]
+pub struct BulkGalleryPhotoItem {
+    pub image_url: String,
+    pub caption: Option<String>,
+    pub alt_text: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct BulkGalleryPhotosPayload {
+    pub consent_status: String,
+    pub consent_reference: Option<String>,
+    pub items: Vec<BulkGalleryPhotoItem>,
+}
+
+pub async fn gallery_photos_bulk_add(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    jar: CookieJar,
+    Path(gallery_id): Path<Uuid>,
+    Json(payload): Json<BulkGalleryPhotosPayload>,
+) -> Response {
+    let user = match require_auth(&state.db, &jar).await {
+        Ok(u) => u,
+        Err(e) => return e.into_json_response(),
+    };
+    if let Err(e) = verify_json_csrf(&user, &headers) {
+        return e.into_json_response();
+    }
+    if payload.items.is_empty() || payload.items.len() > 40 {
+        return AppError::Validation("Pilih 1 hingga 40 foto sekaligus.".into()).into_json_response();
+    }
+
+    let consent = match payload.consent_status.as_str() {
+        "verified" | "not_required" | "pending" | "revoked" => payload.consent_status.as_str(),
+        _ => "pending",
+    };
+    let is_pub = matches!(consent, "verified" | "not_required");
+    let cref = payload.consent_reference.unwrap_or_default();
+
+    let mut inserted: usize = 0;
+    for item in payload.items {
+        let url = item.image_url.trim();
+        if url.is_empty() {
+            continue;
+        }
+        let cap = item.caption.unwrap_or_default();
+        let alt = item.alt_text.unwrap_or_else(|| "Dokumentasi kegiatan sekolah".into());
+        let res = sqlx::query(
+            "INSERT INTO gallery_images (id, gallery_id, image_url, thumb_url, caption, alt_text, consent_status, consent_reference, is_published) VALUES ($1, $2, $3, $3, $4, $5, $6, $7, $8)"
+        )
+        .bind(Uuid::now_v7())
+        .bind(gallery_id)
+        .bind(url)
+        .bind(cap.trim())
+        .bind(alt.trim())
+        .bind(consent)
+        .bind(cref.trim())
+        .bind(is_pub)
+        .execute(&state.db)
+        .await;
+        if res.is_ok() {
+            inserted += 1;
+        }
+    }
+
+    write_audit(
+        &state.db,
+        Some(user.id),
+        &user.full_name,
+        "UPLOAD",
+        "gallery_image",
+        &gallery_id.to_string(),
+        &format!("Unggah massal {inserted} foto ke album galeri"),
+    )
+    .await;
+
+    (StatusCode::OK, Json(json!({ "data": { "inserted": inserted } }))).into_response()
 }

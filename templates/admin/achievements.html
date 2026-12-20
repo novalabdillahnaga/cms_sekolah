@@ -4,7 +4,7 @@
   <div>
     <div class="vx-breadcrumb mb-1">Kesiswaan / <b>Rekam Prestasi</b></div>
     <h2 class="vx-page-title">Rekam Prestasi &amp; Privasi Anak</h2>
-    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Catat capaian peserta didik, guru, &amp; sekolah. Mendukung impor massal Excel/CSV dan ekspor laporan.</p>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kelola data prestasi peserta didik, guru, dan sekolah.</p>
     <div class="action-group mt-3" style="gap:8px;">
       <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('prestasi')">Impor Excel / CSV</button>
       <a href="/api/v1/admin/export/prestasi?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
@@ -82,7 +82,7 @@
         <label>Foto Dokumentasi (Opsional)</label>
         <input id="achPhotoInput" name="photo_url" placeholder="Kosong = ilustrasi piala" class="mb-2" />
         <input type="file" accept="image/*" data-webp-upload data-folder="achievements" data-target-input="achPhotoInput" data-status-el="achPhotoStatus" />
-        <div id="achPhotoStatus" class="field-hint">Kompresi WebP otomatis di browser.</div>
+        <div id="achPhotoStatus" class="field-hint">Opsional. Foto otomatis diperkecil saat diunggah.</div>
       </div>
       <div class="ks-form-grid-2 mb-3">
         <div><label>Status Izin Ortu</label><select name="consent_status"><option value="pending">Menunggu Izin</option><option value="verified">Terverifikasi</option><option value="not_required">Non-Siswa</option></select></div>

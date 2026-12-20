@@ -333,6 +333,14 @@
     pengguna: {
       title: 'Impor Massal Akun Pengelola',
       hint: 'Kolom: <b>nama_lengkap</b>, <b>email</b>, <b>role</b> (super_admin/operator/editor/kontributor), <b>password</b> (min 10 karakter; bawaan: Sekolah2026!).'
+    },
+    'karya-siswa': {
+      title: 'Impor Massal Karya Siswa',
+      hint: 'Kolom: <b>judul</b>, <b>kategori</b>, <b>nama_siswa</b>, <b>kelas</b>, <b>deskripsi</b>, <b>izin_ortu</b> (verified/pending), <b>referensi_izin</b>, <b>status</b>. <br><em>Karya tanpa izin verified otomatis disimpan sebagai Draf.</em>'
+    },
+    ekskul: {
+      title: 'Impor Massal Ekstrakurikuler',
+      hint: 'Kolom: <b>nama_ekskul</b>, <b>pembina</b>, <b>jadwal</b>, <b>deskripsi</b>.'
     }
   };
 
@@ -547,4 +555,109 @@
       document.body.appendChild(ov);
     });
   });
+
+  // 13. Unggah Banyak Foto Sekaligus ke Album Galeri (Multi-Select / Drag & Drop)
+  const bulkGalZone = document.getElementById('bulkGalleryZone');
+  const bulkGalInput = document.getElementById('bulkGalleryInput');
+  const bulkGalBtn = document.getElementById('bulkGallerySubmit');
+  if (bulkGalZone && bulkGalInput && bulkGalBtn) {
+    const galleryId = bulkGalZone.dataset.galleryId;
+    const statusEl = document.getElementById('bulkGalleryStatus');
+    const progWrap = document.getElementById('bulkGalleryProgWrap');
+    const progFill = document.getElementById('bulkGalleryProgFill');
+    let selectedFiles = [];
+
+    const setFiles = (fileList) => {
+      selectedFiles = Array.from(fileList || []).filter((f) => f.type.startsWith('image/')).slice(0, 40);
+      if (!selectedFiles.length) {
+        statusEl.textContent = 'Belum ada foto dipilih.';
+        bulkGalBtn.disabled = true;
+      } else {
+        statusEl.innerHTML = `<span class="text-primary fw-600">${selectedFiles.length} foto siap diunggah</span> (otomatis dikompresi WebP)`;
+        bulkGalBtn.disabled = false;
+      }
+    };
+
+    bulkGalInput.addEventListener('change', () => setFiles(bulkGalInput.files));
+    bulkGalZone.addEventListener('dragover', (e) => { e.preventDefault(); bulkGalZone.classList.add('dragover'); });
+    bulkGalZone.addEventListener('dragleave', () => bulkGalZone.classList.remove('dragover'));
+    bulkGalZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      bulkGalZone.classList.remove('dragover');
+      setFiles(e.dataTransfer.files);
+    });
+
+    bulkGalBtn.addEventListener('click', async () => {
+      if (!selectedFiles.length) return;
+      bulkGalBtn.disabled = true;
+      const consentStatus = document.getElementById('bulkGalConsent')?.value || 'verified';
+      const consentRef = document.getElementById('bulkGalConsentRef')?.value || '';
+      const defaultCaption = (document.getElementById('bulkGalCaption')?.value || '').trim();
+      progWrap && progWrap.classList.remove('hidden');
+
+      const uploadedItems = [];
+      let failed = 0;
+      for (let i = 0; i < selectedFiles.length; i++) {
+        const f = selectedFiles[i];
+        const pct = Math.round(((i + 1) / selectedFiles.length) * 90);
+        if (progFill) progFill.style.width = `${pct}%`;
+        statusEl.textContent = `Mengunggah foto ${i + 1} dari ${selectedFiles.length}...`;
+        try {
+          const webp = await compressImageToWebP(f, 1600, 0.82);
+          const fd = new FormData();
+          fd.append('file', webp);
+          fd.append('folder', 'galleries');
+          const upRes = await fetch('/api/v1/admin/media/upload', {
+            method: 'POST',
+            headers: { 'X-CSRF-Token': CSRF() },
+            body: fd,
+          });
+          const upJson = await upRes.json();
+          if (!upRes.ok) throw new Error(upJson?.error?.message || 'Upload gagal');
+          const baseTitle = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+          uploadedItems.push({
+            image_url: upJson.data.url,
+            caption: defaultCaption || baseTitle,
+            alt_text: defaultCaption || baseTitle,
+          });
+        } catch (_) {
+          failed++;
+        }
+      }
+
+      if (!uploadedItems.length) {
+        statusEl.innerHTML = '<span class="text-danger">Semua unggahan gagal. Periksa ukuran atau format gambar.</span>';
+        bulkGalBtn.disabled = false;
+        return;
+      }
+
+      statusEl.textContent = 'Menyimpan ke album...';
+      try {
+        const res = await fetch(`/api/v1/admin/galeri/${galleryId}/photos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF() },
+          body: JSON.stringify({
+            consent_status: consentStatus,
+            consent_reference: consentRef,
+            items: uploadedItems,
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json?.error?.message || 'Gagal menyimpan foto ke album.');
+        if (progFill) progFill.style.width = '100%';
+        if (window.swalAlert) {
+          await window.swalAlert({
+            title: 'Unggah Massal Selesai',
+            text: `${json.data.inserted} foto berhasil ditambahkan ke album${failed ? `, ${failed} gagal` : ''}.`,
+            icon: 'success',
+            timer: 1600,
+          });
+        }
+        window.location.reload();
+      } catch (err) {
+        statusEl.innerHTML = `<span class="text-danger">${err.message}</span>`;
+        bulkGalBtn.disabled = false;
+      }
+    });
+  }
 })();
