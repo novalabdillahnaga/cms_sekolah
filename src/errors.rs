@@ -93,7 +93,7 @@ impl IntoResponse for AppError {
             tracing::error!(request_id = %req_id, error = ?self, "Server error");
         }
         let html = format!(
-            r#"<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{status_code} | SDN 2 Baderan</title><link rel="stylesheet" href="/static/css/vuexy.css"></head><body class="auth-page"><div class="card auth-card"><div class="card-body" style="text-align:center"><span class="badge badge-danger">{code}</span><h1 style="margin-top:0.8rem;font-size:2.2rem">{status_code}</h1><p style="color:var(--vx-text-muted)">{msg}</p><p style="font-size:0.75rem;color:var(--vx-text-light)">Ref: {req_id}</p><a href="/" class="btn btn-primary" style="margin-top:0.6rem">Kembali ke Beranda</a></div></div></body></html>"#,
+            r#"<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{status_code} | KABAR SDUBA</title><link rel="stylesheet" href="/static/css/style.css?v=2.0"><link rel="stylesheet" href="/static/css/portal-ext.css?v=2.0"></head><body style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;"><div class="vx-card" style="max-width:440px;width:100%;text-align:center;"><span class="badge b-red">{code}</span><h1 style="margin:12px 0 6px;font-size:34px;">{status_code}</h1><p class="text-muted">{msg}</p><p class="text-muted" style="font-size:11.5px;">Ref: {req_id}</p><a href="/" class="btn btn-primary mt-2">Kembali ke Beranda</a></div></body></html>"#,
             status_code = status.as_u16(),
             code = code,
             msg = msg,

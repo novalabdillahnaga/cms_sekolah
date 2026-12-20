@@ -1,44 +1,45 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
-<section class="page-banner">
-  <div class="container">
-    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Pengumuman</span></div>
-    <h1 class="section-title">Pengumuman Resmi Sekolah</h1>
-    <p class="section-sub">Informasi aktif yang berlaku dan arsip pengumuman bagi orang tua serta peserta didik.</p>
+<section class="lp-page-header">
+  <div class="lp-page-header-inner">
+    <div>
+      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>Pengumuman</b></div>
+      <h1>Pengumuman Resmi Sekolah</h1>
+      <p>Informasi aktif yang sedang berlaku serta arsip pengumuman untuk orang tua/wali dan siswa.</p>
+    </div>
+    <img class="lp-page-art" src="/static/img/illustrations/contact-support.webp" alt="Pengumuman" />
   </div>
 </section>
 
-<section class="section">
-  <div class="container">
-    <div class="grid" style="margin-bottom:2rem">
-      {% if active_items.is_empty() %}
-        <div class="card empty-box"><img src="/static/img/illustrations/spmb-faq.webp" alt="Kosong"><p style="margin:0;color:var(--vx-muted)">Tidak ada pengumuman aktif saat ini.</p></div>
-      {% else %}
-        {% for a in active_items %}
-        <article class="card"><div class="card-body">
-          <div class="meta-row">
-            {% if a.is_pinned %}<span class="badge badge-primary">Disematkan</span>{% endif %}
-            <span class="badge badge-warning">{{ a.priority }}</span>
-            <span>Terbit: {{ a.published_at|opt_wib_date }}</span>
-          </div>
-          <h2 style="font-size:1.05rem">{{ a.title }}</h2>
-          <div class="prose">{{ a.content_html|safe }}</div>
-        </div></article>
-        {% endfor %}
-      {% endif %}
-    </div>
+<div class="lp-container">
+  {% if active_items.is_empty() %}
+    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Tidak Ada Pengumuman Aktif</h4></div>
+  {% else %}
+    {% for a in active_items %}
+    <article class="vx-card">
+      <div class="ks-card-meta mb-2">
+        {% if a.is_pinned %}<span class="badge b-indigo">Disematkan</span>{% endif %}
+        <span class="badge b-amber">{{ a.priority }}</span>
+        <span>Terbit: {{ a.published_at|opt_wib_date }}</span>
+      </div>
+      <h2 style="margin:0 0 8px;font-size:17px;">{{ a.title }}</h2>
+      <div class="ks-prose">{{ a.content_html|safe }}</div>
+    </article>
+    {% endfor %}
+  {% endif %}
 
-    {% if !archived_items.is_empty() %}
-    <h2 style="font-size:1.05rem;margin-bottom:0.75rem">Arsip Pengumuman Kedaluwarsa</h2>
-    <div class="card"><div class="table-wrap"><table class="vx-table">
+  {% if !archived_items.is_empty() %}
+  <div class="vx-card mt-4">
+    <div class="vx-card-head"><h3 class="vx-card-title">Arsip Pengumuman Kedaluwarsa</h3></div>
+    <div class="table-wrap"><table class="data-table">
       <thead><tr><th>Judul</th><th>Tanggal Terbit</th><th>Berakhir</th></tr></thead>
       <tbody>
         {% for a in archived_items %}
-        <tr><td>{{ a.title }}</td><td>{{ a.published_at|opt_wib_date }}</td><td>{{ a.expires_at|opt_wib_date }}</td></tr>
+        <tr><td class="fw-500 text-heading">{{ a.title }}</td><td>{{ a.published_at|opt_wib_date }}</td><td>{{ a.expires_at|opt_wib_date }}</td></tr>
         {% endfor %}
       </tbody>
-    </table></div></div>
-    {% endif %}
+    </table></div>
   </div>
-</section>
+  {% endif %}
+</div>
 {% endblock %}

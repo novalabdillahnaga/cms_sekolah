@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" fill="none">
+  <defs>
+    <linearGradient id="etFolderBack" x1="60" y1="68" x2="210" y2="162" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B7FF7"/>
+      <stop offset="100%" stop-color="#5E50EE"/>
+    </linearGradient>
+    <linearGradient id="etFolderFront" x1="56" y1="96" x2="218" y2="174" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A89FFF"/>
+      <stop offset="55%" stop-color="#7367F0"/>
+      <stop offset="100%" stop-color="#6052E5"/>
+    </linearGradient>
+    <linearGradient id="etPaper" x1="88" y1="54" x2="188" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F0FF"/>
+    </linearGradient>
+    <linearGradient id="etLens" x1="172" y1="56" x2="232" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6FAFD"/>
+      <stop offset="100%" stop-color="#B9F1FA"/>
+    </linearGradient>
+    <linearGradient id="etLensRim" x1="168" y1="52" x2="238" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2CE0F6"/>
+      <stop offset="100%" stop-color="#00BAD1"/>
+    </linearGradient>
+    <linearGradient id="etHandle" x1="226" y1="112" x2="256" y2="144" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4B465C"/>
+      <stop offset="100%" stop-color="#2F3349"/>
+    </linearGradient>
+    <linearGradient id="etShirt" x1="210" y1="118" x2="262" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#48DA89"/>
+      <stop offset="100%" stop-color="#28C76F"/>
+    </linearGradient>
+    <linearGradient id="etPlane" x1="24" y1="36" x2="66" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00CFE8"/>
+      <stop offset="100%" stop-color="#7367F0"/>
+    </linearGradient>
+    <filter id="etShadow" x="30" y="150" width="260" height="44" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <!-- Soft Ambient Floor Shadow -->
+  <ellipse cx="154" cy="176" rx="108" ry="12" fill="#7367F0" opacity="0.11" filter="url(#etShadow)"/>
+
+  <!-- Subtle Floating Geometric Accents -->
+  <circle cx="46" cy="118" r="4" fill="#00CFE8" opacity="0.75"/>
+  <circle cx="278" cy="72" r="3.5" fill="#7367F0" opacity="0.65"/>
+  <circle cx="268" cy="146" r="4.5" fill="#FF9F43" opacity="0.7"/>
+  <circle cx="88" cy="34" r="3" fill="#28C76F" opacity="0.8"/>
+
+  <!-- Sparkle Star Top-Right -->
+  <path d="M248 34L251 42L259 45L251 48L248 56L245 48L237 45L245 42L248 34Z" fill="#FF9F43"/>
+  <!-- Sparkle Star Left -->
+  <path d="M56 80L58 85L63 87L58 89L56 94L54 89L49 87L54 85L56 80Z" fill="#7367F0" opacity="0.8"/>
+
+  <!-- Dashed Flight Trail & Minimal Paper Plane -->
+  <path d="M38 66C52 52 74 44 96 48" stroke="#7367F0" stroke-width="1.6" stroke-dasharray="3.5 4.5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M28 54L64 38L52 66L45 56L28 54Z" fill="url(#etPlane)"/>
+  <path d="M64 38L45 56L47 64L52 58" fill="#4B3FD6" opacity="0.55"/>
+
+  <!-- Back of Archive Folder -->
+  <path d="M64 78C64 70.82 69.82 65 77 65H118C122.4 65 126.4 67.3 128.7 71L133.2 78.2C134.5 80.3 136.8 81.6 139.3 81.6H201C208.18 81.6 214 87.42 214 94.6V162C214 168.63 208.63 174 202 174H76C69.37 174 64 168.63 64 162V78Z" fill="url(#etFolderBack)"/>
+
+  <!-- Clean Empty Sheet Peeking Out of Folder -->
+  <g transform="rotate(-4 138 106)">
+    <rect x="86" y="48" width="102" height="106" rx="8" fill="url(#etPaper)" stroke="#DAD7F8" stroke-width="1.6"/>
+    <!-- Minimal Document Header Bar -->
+    <rect x="100" y="62" width="44" height="6" rx="3" fill="#7367F0" opacity="0.72"/>
+    <rect x="100" y="75" width="74" height="4.5" rx="2.25" fill="#C9C5E8"/>
+    <rect x="100" y="85" width="64" height="4.5" rx="2.25" fill="#DBD8F2"/>
+    <rect x="100" y="95" width="52" height="4.5" rx="2.25" fill="#DBD8F2"/>
+    <!-- Empty Dashed Box Inside Sheet -->
+    <rect x="100" y="106" width="74" height="22" rx="4" fill="#F8F7FE" stroke="#BDB7F5" stroke-width="1.3" stroke-dasharray="4 3"/>
+  </g>
+
+  <!-- Secondary Floating Sheet Accent -->
+  <g transform="rotate(6 174 96)">
+    <rect x="140" y="56" width="56" height="68" rx="6" fill="#FFFFFF" stroke="#E0DDF8" stroke-width="1.4"/>
+    <rect x="150" y="68" width="32" height="4.5" rx="2.25" fill="#00CFE8" opacity="0.65"/>
+    <rect x="150" y="78" width="36" height="4" rx="2" fill="#E3E1F5"/>
+    <rect x="150" y="86" width="26" height="4" rx="2" fill="#E3E1F5"/>
+  </g>
+
+  <!-- Front Flap of Archive Folder (Slightly Tilted Perspective) -->
+  <path d="M56 104C56 97.92 60.92 93 67 93H207C213.08 93 218 97.92 218 104L212.5 164.5C211.95 169.9 207.4 174 201.97 174H72.03C66.6 174 62.05 169.9 61.5 164.5L56 104Z" fill="url(#etFolderFront)"/>
+  <!-- Subtle Folder Front Gloss & Center Tab Line -->
+  <path d="M68 101H206" stroke="rgba(255,255,255,0.34)" stroke-width="2" stroke-linecap="round"/>
+  <rect x="116" y="128" width="42" height="7" rx="3.5" fill="rgba(255,255,255,0.28)"/>
+  <rect x="124" y="141" width="26" height="4.5" rx="2.25" fill="rgba(255,255,255,0.20)"/>
+
+  <!-- Friendly Stylized Archivist Character Inspecting Folder -->
+  <g id="etCharacter">
+    <!-- Torso / Mint-Green Cardigan -->
+    <path d="M210 174C211 149 222 135 240 135C258 135 268 149 269 174H210Z" fill="url(#etShirt)"/>
+    <!-- Inner White Collar -->
+    <path d="M231 135L240 148L249 135H231Z" fill="#FFFFFF"/>
+    <!-- Lanyard ID Card -->
+    <path d="M233 137L240 154L247 137" stroke="#7367F0" stroke-width="1.8" fill="none"/>
+    <rect x="235" y="153" width="10" height="13" rx="2.2" fill="#FFFFFF" stroke="#D5D2F2" stroke-width="1.2"/>
+    <rect x="237.5" y="156.5" width="5" height="3" rx="1" fill="#7367F0" opacity="0.75"/>
+    <!-- Neck -->
+    <rect x="235" y="124" width="10" height="12" rx="4" fill="#F2B996"/>
+    <!-- Hair Back & Head -->
+    <circle cx="240" cy="109" r="18" fill="#2F3349"/>
+    <circle cx="240" cy="112" r="15.5" fill="#F8C7A8"/>
+    <!-- Stylized Modern Hair Wave -->
+    <path d="M224 110C224 98 232 91 243 92C252 93 257 100 256 109C252 104 247 101 241 102C235 103 229 106 224 110Z" fill="#2F3349"/>
+    <!-- Friendly Glasses & Smile -->
+    <circle cx="234.5" cy="113" r="4.2" fill="rgba(255,255,255,0.35)" stroke="#2F3349" stroke-width="1.6"/>
+    <circle cx="245.5" cy="113" r="4.2" fill="rgba(255,255,255,0.35)" stroke="#2F3349" stroke-width="1.6"/>
+    <line x1="238.7" y1="113" x2="241.3" y2="113" stroke="#2F3349" stroke-width="1.5"/>
+    <circle cx="234.5" cy="113" r="1.3" fill="#2F3349"/>
+    <circle cx="245.5" cy="113" r="1.3" fill="#2F3349"/>
+    <path d="M236.5 120.5C238.5 122.4 241.5 122.4 243.5 120.5" stroke="#B86B4B" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Arm Holding Magnifying Glass -->
+    <path d="M217 151C208 146 204 139 207 131" stroke="#28C76F" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="208" cy="128" r="5" fill="#F8C7A8"/>
+  </g>
+
+  <!-- Modern Sleek Magnifying Glass Over Empty Document -->
+  <g id="etMagnifier">
+    <line x1="201" y1="116" x2="213" y2="132" stroke="url(#etHandle)" stroke-width="7.5" stroke-linecap="round"/>
+    <circle cx="185" cy="94" r="25" fill="url(#etLens)" stroke="url(#etLensRim)" stroke-width="5"/>
+    <!-- Glass Glint -->
+    <path d="M172 86C174.5 79 181 75 188 76" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+    <circle cx="170" cy="92" r="1.8" fill="#FFFFFF" opacity="0.9"/>
+    <!-- Minimal Dot Dash Inside Lens -->
+    <rect x="174" y="94" width="22" height="3.5" rx="1.75" fill="#7367F0" opacity="0.5"/>
+    <rect x="178" y="101" width="14" height="3.5" rx="1.75" fill="#00BAD1" opacity="0.5"/>
+  </g>
+</svg>

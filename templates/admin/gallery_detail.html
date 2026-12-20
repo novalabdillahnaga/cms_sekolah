@@ -1,55 +1,61 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div style="margin-bottom:1rem"><a href="/admin/galeri" class="btn btn-outline btn-sm">Kembali ke Daftar Album</a></div>
-<div class="grid grid-admin-split">
-  <div class="card">
-    <div class="card-header"><h2 class="card-title">Foto pada Album: {{ gallery.title }}</h2></div>
-    <div class="card-body">
-      {% if images.is_empty() %}
-        <div class="empty-box"><img src="/static/img/illustrations/classroom-activity.webp" alt="Kosong"><p style="margin:0;color:var(--vx-muted)">Belum ada foto di album ini.</p></div>
-      {% else %}
-        <div class="grid grid-2 grid-2-mobile">
-          {% for img in images %}
-          <div class="card">
-            <div class="thumb-ratio"><img src="{{ img.image_url }}" alt="{{ img.alt_text }}" loading="lazy"></div>
-            <div class="card-body" style="padding:0.75rem">
-              <div class="meta-row"><span class="badge {% if img.is_published %}badge-success{% else %}badge-warning{% endif %}">{{ img.consent_status }}</span></div>
-              <p style="font-size:12px;margin:0 0 0.5rem">{{ img.caption }}</p>
-              <form method="post" action="/admin/galeri/{{ gallery.id }}/foto/{{ img.id }}/hapus" data-confirm="Hapus foto ini?">
-                <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-                <button type="submit" class="btn btn-danger-soft btn-xs">Hapus Foto</button>
-              </form>
-            </div>
+<div class="vx-page-banner">
+  <div>
+    <div class="vx-breadcrumb mb-1">Publikasi / <a href="/admin/galeri">Galeri</a> / <b>{{ gallery.title }}</b></div>
+    <h2 class="vx-page-title">Foto Album: {{ gallery.title }}</h2>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Unggah dokumentasi foto dengan kompresi WebP dan verifikasi privasi anak.</p>
+  </div>
+  <a href="/admin/galeri" class="btn btn-label-primary btn-sm">&larr; Daftar Album</a>
+</div>
+
+<div class="ks-admin-split">
+  <div class="vx-card" style="margin-bottom:0;">
+    <div class="vx-card-head"><h3 class="vx-card-title">Daftar Foto ({{ images.len() }})</h3></div>
+    {% if images.is_empty() %}
+      <div class="ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Foto</h4></div>
+    {% else %}
+      <div class="lp-grid-2">
+        {% for img in images %}
+        <div class="ks-card">
+          <div class="ks-card-media"><img src="{{ img.image_url }}" alt="{{ img.alt_text }}" loading="lazy" /></div>
+          <div class="ks-card-body">
+            <div class="ks-card-meta"><span class="badge {% if img.is_published %}b-green{% else %}b-amber{% endif %}">{{ img.consent_status }}</span></div>
+            <p class="ks-card-excerpt">{{ img.caption }}</p>
+            <form method="post" action="/admin/galeri/{{ gallery.id }}/foto/{{ img.id }}/hapus" data-confirm="Hapus foto ini dari album?">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+              <button type="submit" class="btn btn-danger btn-xs">Hapus Foto</button>
+            </form>
           </div>
-          {% endfor %}
         </div>
-      {% endif %}
-    </div>
+        {% endfor %}
+      </div>
+    {% endif %}
   </div>
 
-  <div class="card"><div class="card-body">
-    <h3 class="card-title" style="margin-bottom:0.9rem">Unggah Foto ke Album</h3>
+  <div class="vx-card" style="margin-bottom:0;">
+    <div class="vx-card-head"><h3 class="vx-card-title">Unggah Foto ke Album</h3></div>
     <form method="post" action="/admin/galeri/{{ gallery.id }}">
-      <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-      <div class="form-group">
-        <label class="form-label">Pilih Foto (Kompresi WebP + Hapus EXIF/GPS)</label>
-        <input id="albumImgInput" name="image_url" class="form-control" required placeholder="/media/galleries/..." style="margin-bottom:0.4rem">
-        <input type="file" accept="image/*" class="form-control" data-webp-upload data-folder="galleries" data-target-input="albumImgInput" data-status-el="albumImgStatus">
-        <div id="albumImgStatus" class="form-hint">Unggah foto dari HP/PC; GPS EXIF otomatis dihapus.</div>
+      <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+      <div class="mb-3">
+        <label>Pilih Foto (Kompresi WebP + Hapus EXIF/GPS) *</label>
+        <input id="albumImgInput" name="image_url" required placeholder="/media/galleries/..." class="mb-2" />
+        <input type="file" accept="image/*" data-webp-upload data-folder="galleries" data-target-input="albumImgInput" data-status-el="albumImgStatus" />
+        <div id="albumImgStatus" class="field-hint">Pilih foto dari HP/PC; GPS EXIF otomatis dibersihkan.</div>
       </div>
-      <div class="form-group"><label class="form-label">Caption Foto</label><input name="caption" class="form-control" placeholder="Keterangan singkat momen kegiatan"></div>
-      <div class="form-group"><label class="form-label">Alt Text (Aksesibilitas)</label><input name="alt_text" class="form-control" placeholder="Deskripsi singkat foto"></div>
-      <div class="form-group">
-        <label class="form-label">Status Privasi Foto (UU PDP)</label>
-        <select name="consent_status" class="form-select">
+      <div class="mb-3"><label>Caption Foto</label><input name="caption" placeholder="Keterangan singkat momen kegiatan" /></div>
+      <div class="mb-3"><label>Alt Text</label><input name="alt_text" placeholder="Deskripsi singkat foto" /></div>
+      <div class="mb-3">
+        <label>Status Privasi Foto (UU PDP)</label>
+        <select name="consent_status">
           <option value="verified">Terverifikasi Izin Ortu</option>
           <option value="not_required">Tidak Perlu (Gedung / Umum)</option>
           <option value="pending">Menunggu Izin (Sembunyikan Dulu)</option>
         </select>
       </div>
-      <div class="form-group"><label class="form-label">Referensi Izin (Opsional)</label><input name="consent_reference" class="form-control"></div>
-      <button type="submit" class="btn btn-primary" style="width:100%">Tambahkan ke Album</button>
+      <div class="mb-3"><label>Referensi Izin (Opsional)</label><input name="consent_reference" /></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Tambahkan ke Album</button>
     </form>
-  </div></div>
+  </div>
 </div>
 {% endblock %}

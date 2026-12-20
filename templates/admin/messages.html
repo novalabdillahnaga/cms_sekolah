@@ -1,38 +1,50 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div class="card" data-simba-table data-per-page="8">
-  <div class="card-header"><h2 class="card-title">Moderasi Buku Tamu &amp; Pesan Masuk</h2></div>
+<div class="vx-page-banner">
+  <div>
+    <div class="vx-breadcrumb mb-1">Layanan / <b>Moderasi Pesan</b></div>
+    <h2 class="vx-page-title">Moderasi Pesan &amp; Buku Tamu</h2>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Tinjau, balas, setujui, atau arsipkan pesan masyarakat yang masuk melalui halaman Kontak.</p>
+    <div class="action-group mt-3" style="gap:8px;">
+      <a href="/api/v1/admin/export/pesan?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
+      <a href="/api/v1/admin/export/pesan?format=csv" class="btn btn-sm">Ekspor CSV</a>
+    </div>
+  </div>
+  <img class="vx-page-banner-art" src="/static/img/illustrations/contact-support.webp" alt="Pesan" />
+</div>
 
-      <div class="dt-toolbar" style="grid-template-columns:1fr 165px">
-        <div class="dt-search-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" class="form-control dt-search-input" data-dt-search placeholder="Cari pengirim atau isi pesan...">
-        </div>
-        <select class="form-select" data-dt-filter>
-          <option value="">Semua Status</option>
-          <option value="pending">Menunggu</option>
-          <option value="approved">Disetujui</option>
-          <option value="archived">Arsip</option>
-          <option value="spam">Spam</option>
-        </select>
-      </div>
-      <div class="table-wrap"><table class="vx-table">
-    <thead><tr><th>Pengirim</th><th>Pesan</th><th>Status</th><th>Tindakan &amp; Balasan</th></tr></thead>
+<div class="vx-card" id="tblMsgCard" data-simba-dt data-bulk-entity="pesan" data-per-page="25">
+  <div class="filter-bar">
+    <div class="filter-group filter-grid-2">
+      <input data-dt-search placeholder="Cari pengirim atau isi pesan..." style="max-width:250px;" />
+      <select data-dt-filter style="max-width:165px;">
+        <option value="">Semua Status</option>
+        <option value="pending">Menunggu</option>
+        <option value="approved">Disetujui</option>
+        <option value="archived">Arsip</option>
+        <option value="spam">Spam</option>
+      </select>
+    </div>
+  </div>
+  <div class="bulk-bar hidden"></div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th style="width:36px;"><input type="checkbox" class="ks-chk" data-chk-all /></th><th>Pengirim</th><th>Pesan</th><th>Status</th><th>Tindakan &amp; Balasan</th></tr></thead>
     <tbody>
       {% if items.is_empty() %}
-        <tr data-empty-row="1"><td colspan="4" style="text-align:center;color:var(--vx-muted);padding:1.5rem">Belum ada pesan masuk.</td></tr>
+        <tr class="vx-empty-row"><td colspan="5" class="ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Pesan Masuk</h4></td></tr>
       {% else %}
         {% for m in items %}
-        <tr>
-          <td><strong>{{ m.sender_name }}</strong><br><small>{{ m.sender_contact }}</small><br><small style="color:var(--vx-muted)">{{ m.created_at|wib_datetime }}</small></td>
-          <td><strong>{{ m.subject }}</strong><p style="margin:0.2rem 0 0;font-size:12px">{{ m.message }}</p></td>
-          <td><span class="badge {% if m.moderation_status == "approved" %}badge-success{% else if m.moderation_status == "pending" %}badge-warning{% else %}badge-danger{% endif %}">{{ m.moderation_status }}</span></td>
+        <tr data-filter-val="{{ m.moderation_status }}">
+          <td><input type="checkbox" class="ks-chk" data-chk-row value="{{ m.id }}" /></td>
+          <td><div class="fw-600 text-heading">{{ m.sender_name }}</div><div class="text-muted" style="font-size:11.5px;">{{ m.sender_contact }}</div><div class="text-muted" style="font-size:11px;">{{ m.created_at|wib_datetime }}</div></td>
+          <td><div class="fw-600 text-heading">{{ m.subject }}</div><p style="margin:3px 0 0;font-size:12.2px;">{{ m.message }}</p></td>
+          <td><span class="badge {% if m.moderation_status == "approved" %}b-green{% else if m.moderation_status == "pending" %}b-amber{% else %}b-red{% endif %}">{{ m.moderation_status }}</span></td>
           <td>
-            <form method="post" action="/admin/pesan/{{ m.id }}/moderasi" style="display:grid;gap:0.35rem;min-width:220px;margin-bottom:0.35rem">
-              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-              <input name="admin_reply" class="form-control" placeholder="Balasan admin..." value="{{ m.admin_reply }}">
-              <div style="display:flex;gap:0.35rem">
-                <select name="moderation_status" class="form-select">
+            <form method="post" action="/admin/pesan/{{ m.id }}/moderasi" style="display:grid;gap:6px;min-width:220px;margin-bottom:6px;">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+              <input name="admin_reply" placeholder="Balasan admin..." value="{{ m.admin_reply }}" />
+              <div style="display:flex;gap:6px;">
+                <select name="moderation_status">
                   <option value="approved" {% if m.moderation_status == "approved" %}selected{% endif %}>Setujui</option>
                   <option value="archived" {% if m.moderation_status == "archived" %}selected{% endif %}>Arsipkan</option>
                   <option value="spam" {% if m.moderation_status == "spam" %}selected{% endif %}>Spam</option>
@@ -41,8 +53,8 @@
               </div>
             </form>
             <form method="post" action="/admin/pesan/{{ m.id }}/hapus" data-confirm="Hapus pesan ini permanen?">
-              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-              <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+              <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
             </form>
           </td>
         </tr>
@@ -50,9 +62,6 @@
       {% endif %}
     </tbody>
   </table></div>
-      <div class="dt-footer">
-        <span data-dt-info></span>
-        <div class="dt-pager" data-dt-pager></div>
-      </div>
+  <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
 </div>
 {% endblock %}

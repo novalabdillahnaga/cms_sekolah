@@ -6,6 +6,7 @@ pub mod models;
 pub mod modules;
 pub mod security;
 pub mod state;
+pub mod tabular;
 pub mod templates;
 
 use axum::{
@@ -19,7 +20,7 @@ use tower_http::{
     trace::TraceLayer,
 };
 
-use crate::{modules::{admin, api, auth, public}, state::AppState};
+use crate::{modules::{admin, api, auth, public, tabular_ops}, state::AppState};
 
 pub fn build_router(state: AppState) -> Router {
     let static_service = ServeDir::new(&state.config.static_dir);
@@ -98,6 +99,11 @@ pub fn build_router(state: AppState) -> Router {
         .route("/admin/pengguna/:id/toggle", post(admin::user_toggle_active))
         .route("/admin/akun/password", post(admin::change_own_password))
         .route("/admin/audit", get(admin::audit_page))
+        // === Import Massal, Template, Ekspor Excel/CSV & Bulk Delete (Gaya SIMBA) ===
+        .route("/api/v1/admin/template/:entity", get(tabular_ops::download_import_template))
+        .route("/api/v1/admin/import/:entity", post(tabular_ops::import_entity_bulk))
+        .route("/api/v1/admin/export/:entity", get(tabular_ops::export_entity_data))
+        .route("/api/v1/admin/bulk-delete/:entity", post(tabular_ops::bulk_delete_entity))
         // === Versioned REST API ===
         .route("/api/v1/public/news", get(api::public_news_json))
         .route("/api/v1/admin/media/upload", post(api::admin_media_upload))

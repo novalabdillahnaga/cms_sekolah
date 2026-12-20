@@ -1,60 +1,69 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
-<section class="page-banner">
-  <div class="container">
-    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Akademik</span></div>
-    <h1 class="section-title">Akademik, Program &amp; Ekstrakurikuler</h1>
-    <p class="section-sub">Gambaran kurikulum aktif, pembiasaan karakter, ekstrakurikuler, serta kalender pendidikan.</p>
+<section class="lp-page-header">
+  <div class="lp-page-header-inner">
+    <div>
+      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>Akademik</b></div>
+      <h1>Akademik, Program &amp; Ekstrakurikuler</h1>
+      <p>Pembiasaan karakter, kegiatan pengembangan bakat, serta jadwal kalender pendidikan {{ profile.school_name }}.</p>
+    </div>
+    <img class="lp-page-art" src="/static/img/illustrations/classroom-activity.webp" alt="Akademik" />
   </div>
 </section>
 
-<section class="section">
-  <div class="container">
-    <div class="section-header"><div><span class="eyebrow">Program Sekolah</span><h2 class="section-title">Pembiasaan &amp; Program Unggulan</h2></div></div>
-    <div class="grid grid-3" style="margin-bottom:2.25rem">
+<div class="lp-container">
+  <div class="mb-4">
+    <h2 class="vx-page-title mb-3">Program Unggulan &amp; Pembiasaan</h2>
+    <div class="lp-grid-3">
       {% for p in programs %}
-      <div class="card card-hover"><div class="card-body">
-        <span class="badge badge-primary" style="margin-bottom:0.45rem">{{ p.category }}</span>
-        <h3 style="font-size:0.95rem">{{ p.title }}</h3>
-        <p style="font-size:12.25px;color:var(--vx-muted)">{{ p.summary }}</p>
-        <small style="font-weight:600;color:var(--vx-heading);font-size:11.5px">Jadwal: {{ p.schedule_info }}</small>
-      </div></div>
+      <div class="vx-card" style="margin-bottom:0;">
+        <span class="badge b-indigo mb-2">{{ p.category }}</span>
+        <h3 style="margin:0 0 6px;font-size:15px;">{{ p.title }}</h3>
+        <p class="text-muted" style="font-size:12.6px;margin:0 0 10px;">{{ p.summary }}</p>
+        <div class="fw-600 text-primary" style="font-size:11.8px;">Jadwal: {{ p.schedule_info }}</div>
+      </div>
       {% endfor %}
     </div>
+  </div>
 
-    <div id="ekskul" class="section-header"><div><span class="eyebrow">Minat &amp; Bakat</span><h2 class="section-title">Kegiatan Ekstrakurikuler</h2></div></div>
-    <div class="grid grid-3" style="margin-bottom:2.25rem">
+  <div id="ekskul" class="mb-4">
+    <h2 class="vx-page-title mb-3">Kegiatan Ekstrakurikuler</h2>
+    <div class="lp-grid-3">
       {% for ex in extracurriculars %}
-      <div class="card card-hover">
-        <div class="thumb-ratio"><img src="{{ ex.img() }}" alt="{{ ex.name }}" class="vector-art" loading="lazy"></div>
-        <div class="card-body">
-          <h3 style="font-size:0.95rem">{{ ex.name }}</h3>
-          <div class="meta-row"><span class="badge badge-success">{{ ex.schedule_text }}</span></div>
-          <p style="font-size:12.25px;color:var(--vx-muted);margin-bottom:0.4rem">{{ ex.description }}</p>
-          <small style="color:var(--vx-muted);font-size:11.5px">Pembina: {{ ex.coach_name }}</small>
+      <div class="ks-card">
+        <div class="ks-card-media is-illus"><img src="{{ ex.img() }}" alt="{{ ex.name }}" loading="lazy" /></div>
+        <div class="ks-card-body">
+          <div class="ks-card-meta"><span class="badge b-green">{{ ex.schedule_text }}</span></div>
+          <h3 class="ks-card-title">{{ ex.name }}</h3>
+          <p class="ks-card-excerpt">{{ ex.description }}</p>
+          <div class="ks-card-foot"><span class="text-muted">Pembina: <b>{{ ex.coach_name }}</b></span></div>
         </div>
       </div>
       {% endfor %}
     </div>
+  </div>
 
-    <div id="kalender" class="section-header"><div><span class="eyebrow">Jadwal Semester</span><h2 class="section-title">Kalender Pendidikan</h2></div></div>
-    <div class="card"><div class="table-wrap"><table class="vx-table">
+  <div id="kalender" class="vx-card">
+    <div class="vx-card-head">
+      <div><h2 class="vx-card-title">Kalender Pendidikan</h2><p class="vx-card-sub">Agenda akademik semester berjalan</p></div>
+    </div>
+    <div class="table-wrap"><table class="data-table">
       <thead><tr><th>Tahun / Semester</th><th>Kegiatan</th><th>Tanggal</th><th>Keterangan</th></tr></thead>
       <tbody>
         {% if calendars.is_empty() %}
-          <tr><td colspan="4" style="text-align:center;color:var(--vx-muted)">Belum ada jadwal kalender pendidikan.</td></tr>
+          <tr class="vx-empty-row"><td colspan="4" class="ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><p>Belum ada jadwal kalender pendidikan.</p></td></tr>
         {% else %}
           {% for c in calendars %}
           <tr>
-            <td><span class="badge badge-neutral">{{ c.academic_year }} &middot; {{ c.semester }}</span></td>
-            <td><strong>{{ c.title }}</strong></td>
-            <td style="white-space:nowrap">{{ c.start_date }} s.d. {{ c.end_date }}</td>
+            <td><span class="badge b-indigo">{{ c.academic_year }} &middot; {{ c.semester }}</span></td>
+            <td class="fw-600 text-heading">{{ c.title }}</td>
+            <td style="white-space:nowrap;">{{ c.start_date }} s.d. {{ c.end_date }}</td>
             <td>{{ c.notes }}</td>
           </tr>
           {% endfor %}
         {% endif %}
       </tbody>
-    </table></div></div>
+    </table></div>
   </div>
-</section>
+</div>
 {% endblock %}

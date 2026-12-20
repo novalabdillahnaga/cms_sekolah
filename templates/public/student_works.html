@@ -1,32 +1,33 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
-<section class="page-banner">
-  <div class="container">
-    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Karya Siswa</span></div>
-    <h1 class="section-title">Karya Peserta Didik</h1>
-    <p class="section-sub">Ruang literasi, karya kreatif, dan proyek pembelajaran yang diterbitkan dengan persetujuan orang tua/wali.</p>
+<section class="lp-page-header">
+  <div class="lp-page-header-inner">
+    <div>
+      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>Karya Siswa</b></div>
+      <h1>Karya Peserta Didik</h1>
+      <p>Ruang apresiasi literasi, karya kreatif, dan proyek siswa yang terbit atas izin orang tua/wali.</p>
+    </div>
+    <img class="lp-page-art" src="/static/img/illustrations/classroom-activity.webp" alt="Karya Siswa" />
   </div>
 </section>
 
-<section class="section">
-  <div class="container">
-    {% if items.is_empty() %}
-      <div class="card empty-box"><img src="/static/img/illustrations/classroom-activity.webp" alt="Karya Siswa"><p style="margin:0;color:var(--vx-muted)">Belum ada karya siswa yang diterbitkan.</p></div>
-    {% else %}
-      <div class="grid grid-3">
-        {% for w in items %}
-        <div class="card card-hover">
-          <div class="thumb-ratio"><img src="{{ w.img() }}" alt="{{ w.title }}" class="vector-art" loading="lazy"></div>
-          <div class="card-body">
-            <span class="badge badge-info" style="margin-bottom:0.4rem">{{ w.category }}</span>
-            <h2 style="font-size:0.95rem">{{ w.title }}</h2>
-            <p style="font-size:12.25px;color:var(--vx-muted);margin-bottom:0.45rem">{{ w.description }}</p>
-            <small style="color:var(--vx-heading);font-weight:500">Karya: {{ w.student_attribution }} ({{ w.class_label }})</small>
-          </div>
+<div class="lp-container">
+  {% if items.is_empty() %}
+    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Karya Siswa</h4></div>
+  {% else %}
+    <div class="lp-grid-3">
+      {% for w in items %}
+      <div class="ks-card">
+        <div class="ks-card-media is-illus"><img src="{{ w.img() }}" alt="{{ w.title }}" loading="lazy" /></div>
+        <div class="ks-card-body">
+          <div class="ks-card-meta"><span class="badge b-teal">{{ w.category }}</span></div>
+          <h2 class="ks-card-title">{{ w.title }}</h2>
+          <p class="ks-card-excerpt">{{ w.description }}</p>
+          <div class="ks-card-foot"><span class="fw-600 text-heading">{{ w.student_attribution }}</span><span class="badge b-gray">{{ w.class_label }}</span></div>
         </div>
-        {% endfor %}
       </div>
-    {% endif %}
-  </div>
-</section>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
 {% endblock %}

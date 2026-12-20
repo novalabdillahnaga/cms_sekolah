@@ -1,75 +1,79 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
-<section class="page-banner">
-  <div class="container">
-    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Hubungi Kami</span></div>
-    <h1 class="section-title">Hubungi Kami &amp; Buku Tamu</h1>
-    <p class="section-sub">Sampaikan pertanyaan, saran, atau keperluan informasi kepada {{ profile.school_name }}.</p>
+<section class="lp-page-header">
+  <div class="lp-page-header-inner">
+    <div>
+      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>Kontak</b></div>
+      <h1>Hubungi Kami &amp; Buku Tamu</h1>
+      <p>Sampaikan pertanyaan, saran, atau keperluan informasi resmi kepada {{ profile.school_name }}.</p>
+    </div>
+    <img class="lp-page-art" src="/static/img/illustrations/contact-support.webp" alt="Kontak Sekolah" />
   </div>
 </section>
 
-<section class="section">
-  <div class="container grid grid-sidebar">
-    <div class="card"><div class="card-body" style="padding:1.5rem">
-      <h2 class="card-title" style="margin-bottom:0.35rem">Formulir Pesan Termoderasi</h2>
-      <p style="font-size:12.25px;color:var(--vx-muted);margin-bottom:1rem">Setiap pesan akan ditinjau oleh admin sekolah sebelum ditampilkan pada buku tamu.</p>
+<div class="lp-container">
+  <div class="lp-split-article">
+    <div class="vx-card" style="margin-bottom:0;">
+      <div class="vx-card-head">
+        <div><h2 class="vx-card-title">Formulir Pesan Termoderasi</h2><p class="vx-card-sub">Pesan akan ditinjau admin sebelum ditampilkan pada buku tamu</p></div>
+      </div>
 
-      {% if let Some(ok) = flash_success %}<div class="alert alert-success">{{ ok }}</div>{% endif %}
-      {% if let Some(err) = flash_error %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
+      {% if let Some(ok) = flash_success %}<div class="ks-alert ks-alert-success">{{ ok }}</div>{% endif %}
+      {% if let Some(err) = flash_error %}<div class="ks-alert ks-alert-danger">{{ err }}</div>{% endif %}
 
       <form method="post" action="/kontak">
-        <div style="display:none"><input type="text" name="website_hp" tabindex="-1" autocomplete="off"></div>
-        <div class="grid grid-2">
-          <div class="form-group"><label class="form-label" for="sender_name">Nama Lengkap</label><input id="sender_name" name="sender_name" class="form-control" required minlength="2"></div>
-          <div class="form-group"><label class="form-label" for="sender_contact">Email / WhatsApp (Opsional)</label><input id="sender_contact" name="sender_contact" class="form-control"></div>
+        <div class="hidden"><input type="text" name="website_hp" tabindex="-1" autocomplete="off" /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label for="sender_name">Nama Lengkap *</label><input id="sender_name" name="sender_name" required minlength="2" /></div>
+          <div><label for="sender_contact">Email / WhatsApp (Opsional)</label><input id="sender_contact" name="sender_contact" /></div>
         </div>
-        <div class="form-group"><label class="form-label" for="subject">Perihal</label><input id="subject" name="subject" class="form-control" placeholder="Contoh: Informasi SPMB"></div>
-        <div class="form-group"><label class="form-label" for="message">Pesan</label><textarea id="message" name="message" class="form-textarea" required minlength="10"></textarea></div>
-        <div class="form-group">
-          <label style="display:flex;gap:0.45rem;align-items:flex-start;font-size:12px;color:var(--vx-muted)">
-            <input type="checkbox" name="privacy_consent" value="1" required style="margin-top:0.2rem">
+        <div class="mb-3"><label for="subject">Perihal</label><input id="subject" name="subject" placeholder="Contoh: Informasi SPMB" /></div>
+        <div class="mb-3"><label for="message">Isi Pesan *</label><textarea id="message" name="message" rows="4" required minlength="10"></textarea></div>
+        <div class="mb-3">
+          <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;color:var(--vx-muted);cursor:pointer;">
+            <input type="checkbox" name="privacy_consent" value="1" required class="ks-chk" style="margin-top:2px;" />
             <span>Saya menyetujui pesan ini disimpan dan dimoderasi oleh pihak sekolah untuk keperluan pelayanan informasi.</span>
           </label>
         </div>
         <button type="submit" class="btn btn-primary">Kirim Pesan</button>
       </form>
-    </div></div>
+    </div>
 
-    <aside style="display:grid;gap:1rem">
-      <div class="card"><div class="card-body" style="text-align:center">
-        <img src="/static/img/illustrations/contact-support.webp" alt="Layanan Kontak" style="width:180px;margin:0 auto 0.65rem">
-        <h3 class="card-title" style="margin-bottom:0.45rem">Alamat &amp; Kontak</h3>
-        <p style="font-size:12px;color:var(--vx-muted)">{{ profile.address }}</p>
-        <p style="font-size:12px;margin-bottom:0.25rem">Email: <strong>{{ profile.email }}</strong></p>
-        <p style="font-size:12px;margin-bottom:0.85rem">Telepon: <strong>{{ profile.phone }}</strong></p>
-        <a href="https://wa.me/{{ profile.whatsapp }}" target="_blank" rel="noopener" class="btn btn-success btn-sm" style="width:100%">WhatsApp Layanan</a>
-      </div></div>
+    <aside style="display:flex;flex-direction:column;gap:16px;">
+      <div class="vx-card" style="margin-bottom:0;text-align:center;">
+        <img src="/static/img/illustrations/contact-support.webp" alt="Kontak" style="width:165px;margin:0 auto 10px;" />
+        <h3 class="vx-card-title mb-2">Alamat &amp; Kontak Resmi</h3>
+        <p class="text-muted" style="font-size:12.4px;margin:0 0 8px;">{{ profile.address }}</p>
+        <div style="font-size:12.4px;margin-bottom:4px;">Email: <b>{{ profile.email }}</b></div>
+        <div style="font-size:12.4px;margin-bottom:14px;">Telepon: <b>{{ profile.phone }}</b></div>
+        <a href="https://wa.me/{{ profile.whatsapp }}" target="_blank" rel="noopener" class="btn btn-success btn-sm" style="width:100%;">Chat WhatsApp Layanan</a>
+      </div>
 
       {% if !profile.maps_embed_url.is_empty() %}
-      <div class="card"><div class="card-body" style="padding:0.5rem">
-        <iframe src="{{ profile.maps_embed_url }}" width="100%" height="200" style="border:0;border-radius:6px" loading="lazy"></iframe>
-      </div></div>
+      <div class="vx-card" style="margin-bottom:0;padding:8px;">
+        <iframe src="{{ profile.maps_embed_url }}" width="100%" height="200" style="border:0;border-radius:var(--r-sm);" loading="lazy"></iframe>
+      </div>
       {% endif %}
 
-      <div class="card">
-        <div class="card-header"><h3 class="card-title">Buku Tamu Terpilih</h3></div>
-        <div class="card-body" style="display:grid;gap:0.75rem">
-          {% if approved_messages.is_empty() %}
-            <p style="margin:0;font-size:12px;color:var(--vx-muted)">Belum ada pesan yang ditampilkan.</p>
-          {% else %}
-            {% for m in approved_messages %}
-            <div style="padding-bottom:0.65rem;border-bottom:1px solid var(--vx-border)">
-              <strong style="font-size:12.5px">{{ m.sender_name }}</strong>
-              <p style="font-size:12px;color:var(--vx-muted);margin:0.2rem 0">{{ m.message }}</p>
+      <div class="vx-card" style="margin-bottom:0;">
+        <div class="vx-card-head"><h3 class="vx-card-title">Buku Tamu Terpilih</h3></div>
+        {% if approved_messages.is_empty() %}
+          <p class="text-muted" style="font-size:12.4px;margin:0;">Belum ada pesan yang ditampilkan.</p>
+        {% else %}
+          {% for m in approved_messages %}
+          <div class="ks-list-row">
+            <div style="flex:1;">
+              <div class="fw-600 text-heading" style="font-size:12.8px;">{{ m.sender_name }}</div>
+              <p class="text-muted" style="font-size:12.2px;margin:3px 0 6px;">{{ m.message }}</p>
               {% if !m.admin_reply.is_empty() %}
-                <div style="background:var(--vx-primary-soft);padding:0.45rem 0.65rem;border-radius:6px;font-size:11.75px"><strong>Admin:</strong> {{ m.admin_reply }}</div>
+                <div style="background:var(--vx-primary-soft);padding:7px 10px;border-radius:var(--r-sm);font-size:12px;"><b>Admin:</b> {{ m.admin_reply }}</div>
               {% endif %}
             </div>
-            {% endfor %}
-          {% endif %}
-        </div>
+          </div>
+          {% endfor %}
+        {% endif %}
       </div>
     </aside>
   </div>
-</section>
+</div>
 {% endblock %}

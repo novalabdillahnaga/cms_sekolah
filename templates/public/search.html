@@ -1,34 +1,34 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
-<section class="page-banner">
-  <div class="container">
-    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Pencarian</span></div>
-    <h1 class="section-title">Pencarian Informasi Sekolah</h1>
-    <form method="get" action="/cari" style="display:flex;gap:0.5rem;max-width:560px;margin-top:0.85rem">
-      <input name="q" value="{{ query }}" class="form-control" placeholder="Cari berita, pengumuman, agenda, atau dokumen...">
-      <button type="submit" class="btn btn-primary">Cari</button>
-    </form>
+<section class="lp-page-header">
+  <div class="lp-page-header-inner">
+    <div style="width:100%;max-width:680px;">
+      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>Pencarian</b></div>
+      <h1>Pencarian Informasi KABAR SDUBA</h1>
+      <form method="get" action="/cari" class="verify-input-row mt-3">
+        <input name="q" value="{{ query }}" placeholder="Cari berita, pengumuman, agenda, atau dokumen..." />
+        <button type="submit" class="btn btn-primary">Cari</button>
+      </form>
+    </div>
   </div>
 </section>
 
-<section class="section">
-  <div class="container">
-    {% if !query.is_empty() %}
-      <p style="color:var(--vx-muted);margin-bottom:1rem;font-size:12.5px">Menampilkan {{ results.len() }} hasil untuk <strong>"{{ query }}"</strong></p>
-      {% if results.is_empty() %}
-        <div class="card empty-box"><img src="/static/img/illustrations/spmb-faq.webp" alt="Tidak ditemukan"><p style="margin:0;color:var(--vx-muted)">Tidak ada hasil yang cocok. Coba kata kunci lain.</p></div>
-      {% else %}
-        <div class="grid">
-          {% for r in results %}
-          <div class="card card-hover"><div class="card-body">
-            <span class="badge badge-primary" style="margin-bottom:0.35rem">{{ r.kind }}</span>
-            <h2 style="font-size:0.98rem"><a href="{{ r.url }}">{{ r.title }}</a></h2>
-            <p style="font-size:12.25px;color:var(--vx-muted);margin:0">{{ r.snippet }}</p>
-          </div></div>
-          {% endfor %}
+<div class="lp-container">
+  {% if !query.is_empty() %}
+    <p class="text-muted mb-3">Menampilkan <b>{{ results.len() }}</b> hasil untuk <b>"{{ query }}"</b></p>
+    {% if results.is_empty() %}
+      <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Tidak Ada Hasil Ditemukan</h4><p>Coba gunakan kata kunci yang lebih singkat atau umum.</p></div>
+    {% else %}
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        {% for r in results %}
+        <div class="vx-card" style="margin-bottom:0;">
+          <span class="badge b-indigo mb-2">{{ r.kind }}</span>
+          <h3 style="margin:0 0 4px;font-size:15.5px;"><a href="{{ r.url }}" class="text-heading">{{ r.title }}</a></h3>
+          <p class="text-muted" style="font-size:12.6px;margin:0;">{{ r.snippet }}</p>
         </div>
-      {% endif %}
+        {% endfor %}
+      </div>
     {% endif %}
-  </div>
-</section>
+  {% endif %}
+</div>
 {% endblock %}

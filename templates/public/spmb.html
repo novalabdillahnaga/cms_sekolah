@@ -1,34 +1,37 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
-<section class="page-banner">
-  <div class="container">
-    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>SPMB</span></div>
-    <h1 class="section-title">{{ page.title }}</h1>
-    <p class="section-sub">{{ page.subtitle }}</p>
+<section class="lp-page-header">
+  <div class="lp-page-header-inner">
+    <div>
+      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>SPMB</b></div>
+      <h1>{{ page.title }}</h1>
+      <p>{{ page.subtitle }}</p>
+    </div>
+    <img class="lp-page-art" src="/static/img/illustrations/spmb-faq.webp" alt="SPMB" />
   </div>
 </section>
 
-<section class="section">
-  <div class="container grid grid-sidebar">
-    <article class="card"><div class="card-body" style="padding:1.65rem">
-      <span class="eyebrow">Permendikdasmen No. 3 Tahun 2025</span>
-      <div class="prose">{{ page.content_html|safe }}</div>
-    </div></article>
+<div class="lp-container">
+  <div class="lp-split-article">
+    <article class="vx-card" style="margin-bottom:0;">
+      <span class="sec-tag mb-3">Permendikdasmen No. 3 Tahun 2025</span>
+      <div class="ks-prose">{{ page.content_html|safe }}</div>
+    </article>
 
-    <aside style="display:grid;gap:1rem">
-      <div class="card"><div class="card-body" style="text-align:center">
-        <img src="/static/img/illustrations/spmb-faq.webp" alt="Ilustrasi SPMB" style="width:190px;margin:0 auto 0.75rem">
-        <h3 class="card-title" style="margin-bottom:0.45rem">Layanan Informasi SPMB</h3>
-        <p style="font-size:12.25px;color:var(--vx-muted)">Konsultasikan persyaratan jalur domisili, afirmasi, mutasi, dan jadwal daftar ulang secara langsung.</p>
-        <a href="https://wa.me/{{ profile.whatsapp }}" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;margin-bottom:0.5rem">Chat WhatsApp Panitia</a>
-        <a href="/unduhan" class="btn btn-soft" style="width:100%">Unduh Formulir &amp; Brosur</a>
-      </div></div>
+    <aside style="display:flex;flex-direction:column;gap:16px;">
+      <div class="vx-card" style="margin-bottom:0;text-align:center;">
+        <img src="/static/img/illustrations/spmb-faq.webp" alt="Layanan SPMB" style="width:170px;margin:0 auto 12px;" />
+        <h3 class="vx-card-title mb-2">Konsultasi Panitia SPMB</h3>
+        <p class="text-muted" style="font-size:12.5px;margin:0 0 14px;">Tanyakan jalur domisili, afirmasi, mutasi, serta berkas persyaratan secara langsung.</p>
+        <a href="https://wa.me/{{ profile.whatsapp }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:8px;">Chat WhatsApp Panitia</a>
+        <a href="/unduhan" class="btn btn-label-primary btn-sm" style="width:100%;">Unduh Formulir &amp; Brosur</a>
+      </div>
 
-      <div class="card"><div class="card-body">
-        <h3 class="card-title" style="margin-bottom:0.45rem">Lokasi Pendaftaran</h3>
-        <p style="font-size:12.25px;color:var(--vx-muted);margin:0">{{ profile.address }}</p>
-      </div></div>
+      <div class="vx-card" style="margin-bottom:0;">
+        <h4 style="margin:0 0 6px;font-size:14px;">Lokasi Pendaftaran</h4>
+        <p class="text-muted" style="font-size:12.5px;margin:0;">{{ profile.address }}</p>
+      </div>
     </aside>
   </div>
-</section>
+</div>
 {% endblock %}

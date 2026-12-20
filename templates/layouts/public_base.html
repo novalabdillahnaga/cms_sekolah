@@ -1,24 +1,24 @@
 <!doctype html>
-<html lang="id" data-theme="light">
+<html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ page_title }}</title>
-  <meta name="description" content="{{ meta_description }}">
-  <meta property="og:title" content="{{ page_title }}">
-  <meta property="og:description" content="{{ meta_description }}">
-  <meta property="og:type" content="website">
-  <script>try{var t=localStorage.getItem('sdn2_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="alternate" type="application/rss+xml" title="Berita {{ profile.school_name }}" href="/rss.xml">
-  <link rel="stylesheet" href="/static/css/vuexy.css">
+  <meta name="description" content="{{ meta_description }}" />
+  <meta property="og:title" content="{{ page_title }}" />
+  <meta property="og:description" content="{{ meta_description }}" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="/static/img/favicon-ks.png" />
+  <link rel="alternate" type="application/rss+xml" title="KABAR SDUBA — {{ profile.school_name }}" href="/rss.xml" />
+  <script>try{var t=localStorage.getItem('vx_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="/static/css/style.css?v=2.0" />
+  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.0" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "ElementarySchool",
     "name": "{{ profile.school_name }}",
+    "alternateName": "KABAR SDUBA",
     "url": "{{ site.base_url }}",
     "email": "{{ profile.email }}",
     "telephone": "{{ profile.phone }}",
@@ -32,151 +32,167 @@
   {% block head_extra %}{% endblock %}
 </head>
 <body>
-  <div id="frontDrawerBackdrop" class="vx-drawer-backdrop"></div>
+  <!-- Offcanvas Mobile Drawer -->
+  <div id="lpDrawerBackdrop" class="lp-drawer-backdrop" onclick="togglePublicDrawer(false)"></div>
+  <aside id="lpDrawer" class="lp-drawer" aria-label="Menu Navigasi Seluler">
+    <div class="lp-drawer-head">
+      <a href="/" class="landing-brand" onclick="togglePublicDrawer(false)">
+        <img class="vx-brand-logo-ks" src="/static/img/logo-kabar-sduba.webp" alt="Logo KABAR SDUBA" />
+        <span class="ks-brand-stack">
+          <span class="ks-brand-name">KABAR SDUBA</span>
+          <span class="ks-brand-sub">{{ profile.school_name }}</span>
+        </span>
+      </a>
+      <button type="button" class="vx-icon-btn" onclick="togglePublicDrawer(false)" aria-label="Tutup Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="lp-drawer-body">
+      <a href="/" class="{% if active_nav == "home" %}active{% endif %}">Beranda</a>
+      <div class="lp-drawer-grp">Profil &amp; Akademik</div>
+      <a href="/profil" class="{% if active_nav == "profil" %}active{% endif %}">Profil, Visi &amp; Direktori GTK</a>
+      <a href="/akademik" class="{% if active_nav == "akademik" %}active{% endif %}">Program, Ekskul &amp; Kalender</a>
+      <a href="/karya-siswa">Karya Peserta Didik</a>
+      <div class="lp-drawer-grp">Informasi &amp; Publikasi</div>
+      <a href="/spmb">Panduan SPMB</a>
+      <a href="/berita" class="{% if active_nav == "berita" %}active{% endif %}">Berita &amp; Artikel</a>
+      <a href="/pengumuman">Pengumuman Resmi</a>
+      <a href="/agenda">Agenda Kegiatan</a>
+      <a href="/prestasi" class="{% if active_nav == "prestasi" %}active{% endif %}">Rekam Prestasi</a>
+      <a href="/galeri" class="{% if active_nav == "galeri" %}active{% endif %}">Galeri Dokumentasi</a>
+      <div class="lp-drawer-grp">Layanan &amp; Kontak</div>
+      <a href="/unduhan">Pusat Unduhan</a>
+      <a href="/layanan" class="{% if active_nav == "layanan" %}active{% endif %}">Ekosistem Digital</a>
+      <a href="/kontak" class="{% if active_nav == "kontak" %}active{% endif %}">Kontak &amp; Buku Tamu</a>
+      <a href="/cari">Pencarian Informasi</a>
+    </div>
+    <div class="lp-drawer-foot">
+      <a href="/spmb" class="btn btn-primary btn-sm" style="width:100%;">Info SPMB</a>
+      <a href="/admin" class="btn btn-label-primary btn-sm" style="width:100%;">Portal Pengelola</a>
+    </div>
+  </aside>
 
-  <div class="vx-front-nav-wrap">
-    <header class="vx-front-nav">
-      <div style="display:flex;align-items:center;gap:0.6rem">
-        <button id="mobileMenuToggle" class="mobile-toggle" type="button" aria-label="Buka Menu" aria-expanded="false">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-        </button>
-        <a href="/" class="brand-link">
-          <span class="brand-mark">SD</span>
-          <span class="brand-text">
-            <strong>{{ profile.school_name }}</strong>
-            <span>{{ profile.accreditation }} &middot; NPSN {{ profile.npsn }}</span>
-          </span>
-        </a>
-      </div>
+  <div class="landing-shell">
+    <!-- SIMBA v6.3 Exact Floating Glass Navbar -->
+    <div class="landing-nav-wrap">
+      <nav class="landing-nav">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="vx-icon-btn lp-mobile-btn" onclick="togglePublicDrawer(true)" aria-label="Buka Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <a href="/" class="landing-brand" title="KABAR SDUBA | Kanal Aktivitas, Berita, Agenda, dan Rekam Prestasi SD Negeri 2 Baderan">
+            <img class="vx-brand-logo-ks" src="/static/img/logo-kabar-sduba.webp" alt="Logo KABAR SDUBA" />
+            <span class="ks-brand-stack">
+              <span class="ks-brand-name">KABAR SDUBA</span>
+              <span class="ks-brand-sub">{{ profile.school_name }}</span>
+            </span>
+          </a>
+        </div>
 
-      <nav aria-label="Navigasi Utama">
-        <ul id="publicNavMenu" class="pub-menu">
-          <li class="vx-drawer-close">
-            <strong style="color:var(--vx-heading);font-size:13.5px">{{ profile.school_name }}</strong>
-            <button id="mobileMenuClose" type="button" class="btn-icon" aria-label="Tutup Menu">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <div class="landing-links">
+          <a href="/" class="{% if active_nav == "home" %}active{% endif %}">Beranda</a>
+
+          <div class="lp-nav-dd {% if active_nav == "profil" %}active{% endif %}">
+            <button type="button" class="lp-nav-dd-btn">
+              <span>Profil</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-          </li>
-          <li><a href="/" class="{% if active_nav == "home" %}active{% endif %}">Beranda</a></li>
-
-          <li>
-            <button type="button" data-dropdown-btn class="{% if active_nav == "profil" %}active{% endif %}">
-              Profil
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-            <div class="dropdown-panel">
+            <div class="lp-nav-dd-menu">
               <a href="/profil">Identitas, Sejarah &amp; Visi Misi</a>
               <a href="/profil#sambutan">Sambutan Kepala Sekolah</a>
               <a href="/profil#fasilitas">Sarana &amp; Prasarana</a>
               <a href="/profil#gtk">Direktori Guru &amp; Tendik</a>
             </div>
-          </li>
+          </div>
 
-          <li>
-            <button type="button" data-dropdown-btn class="{% if active_nav == "akademik" %}active{% endif %}">
-              Akademik
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          <div class="lp-nav-dd {% if active_nav == "akademik" %}active{% endif %}">
+            <button type="button" class="lp-nav-dd-btn">
+              <span>Akademik</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div class="dropdown-panel">
+            <div class="lp-nav-dd-menu">
               <a href="/akademik">Program &amp; Pembiasaan</a>
               <a href="/akademik#ekskul">Ekstrakurikuler</a>
               <a href="/akademik#kalender">Kalender Pendidikan</a>
               <a href="/karya-siswa">Karya Siswa</a>
             </div>
-          </li>
+          </div>
 
-          <li>
-            <button type="button" data-dropdown-btn class="{% if active_nav == "informasi" %}active{% endif %}">
-              Informasi
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          <div class="lp-nav-dd {% if active_nav == "informasi" %}active{% endif %}">
+            <button type="button" class="lp-nav-dd-btn">
+              <span>Informasi</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div class="dropdown-panel">
-              <a href="/spmb">SPMB (Murid Baru)</a>
+            <div class="lp-nav-dd-menu">
+              <a href="/spmb">Panduan SPMB</a>
               <a href="/pengumuman">Pengumuman Resmi</a>
               <a href="/agenda">Agenda Kegiatan</a>
               <a href="/unduhan">Pusat Unduhan</a>
             </div>
-          </li>
+          </div>
 
-          <li><a href="/berita" class="{% if active_nav == "berita" %}active{% endif %}">Berita</a></li>
-          <li><a href="/prestasi" class="{% if active_nav == "prestasi" %}active{% endif %}">Prestasi</a></li>
-          <li><a href="/galeri" class="{% if active_nav == "galeri" %}active{% endif %}">Galeri</a></li>
-          <li><a href="/layanan" class="{% if active_nav == "layanan" %}active{% endif %}">Layanan</a></li>
-          <li><a href="/kontak" class="{% if active_nav == "kontak" %}active{% endif %}">Kontak</a></li>
-        </ul>
+          <a href="/berita" class="{% if active_nav == "berita" %}active{% endif %}">Berita</a>
+          <a href="/prestasi" class="{% if active_nav == "prestasi" %}active{% endif %}">Prestasi</a>
+          <a href="/galeri" class="{% if active_nav == "galeri" %}active{% endif %}">Galeri</a>
+          <a href="/layanan" class="{% if active_nav == "layanan" %}active{% endif %}">Layanan</a>
+          <a href="/kontak" class="{% if active_nav == "kontak" %}active{% endif %}">Kontak</a>
+        </div>
+
+        <div class="action-group" style="gap:6px;">
+          <a href="/cari" class="vx-icon-btn" title="Cari Informasi" aria-label="Cari Informasi">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </a>
+          <button type="button" class="vx-icon-btn" onclick="toggleTheme()" title="Mode Terang / Gelap" data-theme-btn>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <a href="/spmb" class="btn btn-primary btn-sm">Info SPMB</a>
+        </div>
       </nav>
+    </div>
 
-      <div class="nav-actions">
-        <a href="/cari" class="btn-icon" title="Pencarian" aria-label="Pencarian">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        </a>
-        <button type="button" class="btn-icon" data-theme-toggle title="Ganti Mode Gelap/Terang" aria-label="Ganti Tema">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        </button>
-        <a href="/spmb" class="btn btn-primary btn-sm">Info SPMB</a>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- SIMBA v6.3 Exact Dark Footer -->
+    <footer class="landing-footer">
+      <div class="landing-footer-inner">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <img src="/static/img/logo-sekolah.png" alt="Logo Sekolah" style="width:38px;height:38px;object-fit:contain;" />
+            <div>
+              <div style="font-weight:700;color:#fff;font-size:15px;">KABAR SDUBA</div>
+              <div style="font-size:11.5px;color:#9ba3c9;">{{ profile.school_name }} &middot; NPSN {{ profile.npsn }}</div>
+            </div>
+          </div>
+          <p style="font-size:12.4px;line-height:1.65;margin:0 0 8px;">Kanal Aktivitas, Berita, Agenda, dan Rekam Prestasi {{ profile.school_name }}. {{ profile.address }}</p>
+          <div style="font-size:12px;color:#9ba3c9;">Email: {{ profile.email }} &middot; Telp: {{ profile.phone }}</div>
+        </div>
+        <div>
+          <h4>Navigasi Portal</h4>
+          <a href="/profil">Profil &amp; Direktori GTK</a>
+          <a href="/akademik">Akademik &amp; Ekstrakurikuler</a>
+          <a href="/berita">Berita &amp; Kegiatan</a>
+          <a href="/prestasi">Rekam Prestasi</a>
+          <a href="/galeri">Galeri &amp; Karya Siswa</a>
+        </div>
+        <div>
+          <h4>Ekosistem &amp; Layanan</h4>
+          <a href="/spmb">Panduan SPMB</a>
+          <a href="/unduhan">Pusat Unduhan Resmi</a>
+          <a href="{{ site.simba_url }}" target="_blank" rel="noopener">{{ site.simba_label }}</a>
+          <a href="{{ site.tryout_url }}" target="_blank" rel="noopener">{{ site.tryout_label }}</a>
+          <a href="/admin">Masuk Portal Pengelola</a>
+        </div>
       </div>
-    </header>
+      <div class="landing-footer-bottom">
+        &copy; 2026 <b>KABAR SDUBA</b> | {{ profile.school_name }} &bull; Kanal Aktivitas, Berita, Agenda, dan Rekam Prestasi &middot; <a href="/rss.xml" style="color:#b8c0ff;">RSS</a> &middot; <a href="/sitemap.xml" style="color:#b8c0ff;">Sitemap</a>
+      </div>
+    </footer>
   </div>
 
-  <main>
-    {% block content %}{% endblock %}
-  </main>
-
-  <footer class="pub-footer">
-    <div class="container">
-      <div class="grid grid-4">
-        <div>
-          <div style="display:flex;align-items:center;gap:0.55rem;margin-bottom:0.75rem">
-            <span class="brand-mark">SD</span>
-            <strong style="color:#fff;font-size:13.5px">{{ profile.school_name }}</strong>
-          </div>
-          <p style="font-size:12px;color:#b8b4cc;margin-bottom:0.65rem">{{ profile.tagline }}</p>
-          <p style="font-size:11.5px;color:#9d99b3;margin:0">{{ profile.address }}</p>
-        </div>
-
-        <div>
-          <h4>Profil &amp; Akademik</h4>
-          <ul class="footer-links">
-            <li><a href="/profil">Profil, Visi &amp; Misi</a></li>
-            <li><a href="/profil#gtk">Direktori Guru &amp; Tendik</a></li>
-            <li><a href="/akademik">Program &amp; Ekstrakurikuler</a></li>
-            <li><a href="/karya-siswa">Karya Peserta Didik</a></li>
-            <li><a href="/prestasi">Arsip Prestasi</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4>Ekosistem Digital</h4>
-          <ul class="footer-links">
-            <li><a href="/spmb">Panduan SPMB</a></li>
-            <li><a href="/layanan">Pusat Layanan Digital</a></li>
-            <li><a href="{{ site.simba_url }}" target="_blank" rel="noopener">{{ site.simba_label }}</a></li>
-            <li><a href="{{ site.tryout_url }}" target="_blank" rel="noopener">{{ site.tryout_label }}</a></li>
-            <li><a href="/unduhan">Pusat Unduhan Dokumen</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4>Layanan Kontak</h4>
-          <ul class="footer-links">
-            <li>Email: {{ profile.email }}</li>
-            <li>Telepon: {{ profile.phone }}</li>
-            <li><a href="https://wa.me/{{ profile.whatsapp }}" target="_blank" rel="noopener">WhatsApp Layanan Resmi</a></li>
-            <li><a href="/kontak">Buku Tamu &amp; Pesan</a></li>
-            <li><a href="/rss.xml">RSS Berita</a> &middot; <a href="/sitemap.xml">Sitemap</a></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div class="footer-bottom-bar">
-      <div class="container footer-bottom-inner">
-        <span>&copy; 2026 {{ profile.school_name }}. Seluruh hak cipta dilindungi.</span>
-        <span>NPSN {{ profile.npsn }} &middot; {{ profile.accreditation }} &middot; <a href="/admin" style="color:#fff;font-weight:600">Portal Admin</a></span>
-      </div>
-    </div>
-  </footer>
-
-  <script src="/static/js/public.js" defer></script>
+  <div id="swalRoot"></div>
+  <script src="/static/js/swalVuexy.js?v=2.0"></script>
+  <script src="/static/js/portal.js?v=2.0"></script>
 </body>
 </html>

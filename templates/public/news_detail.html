@@ -11,35 +11,43 @@
 </script>
 {% endblock %}
 {% block content %}
-<section class="section">
-  <div class="container grid grid-sidebar">
-    <article class="card">
-      <div class="thumb-ratio">
-        <img src="{{ item.cover() }}" alt="{{ item.title }}" class="{% if item.is_vector_cover() %}vector-art{% endif %}">
+<section class="lp-page-header" style="padding-bottom:26px;">
+  <div class="lp-page-header-inner">
+    <div>
+      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <a href="/berita">Berita</a> / <b>Detail</b></div>
+      <h1>{{ item.title }}</h1>
+      <div class="ks-card-meta mt-2">
+        {% if let Some(cat) = item.category_name %}<span class="badge b-indigo">{{ cat }}</span>{% endif %}
+        <span>{{ item.published_at|opt_wib_date }}</span>
+        <span>&middot; Penulis: <b>{{ item.author_name }}</b></span>
       </div>
-      <div class="card-body" style="padding:1.65rem">
-        <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><a href="/berita">Berita</a><span>/</span><span>Detail</span></div>
-        <div class="meta-row">
-          {% if let Some(cat) = item.category_name %}<span class="badge badge-primary">{{ cat }}</span>{% endif %}
-          <span>{{ item.published_at|opt_wib_date }}</span>
-          <span>Penulis: {{ item.author_name }}</span>
-        </div>
-        <h1 class="section-title" style="margin-bottom:0.85rem">{{ item.title }}</h1>
-        <div class="prose">{{ item.content_html|safe }}</div>
+    </div>
+  </div>
+</section>
+
+<div class="lp-container">
+  <div class="lp-split-article">
+    <article class="vx-card" style="margin-bottom:0;padding:0;overflow:hidden;">
+      <div class="ks-card-media {% if item.is_vector_cover() %}is-illus{% endif %}" style="max-height:380px;">
+        <img src="{{ item.cover() }}" alt="{{ item.title }}" />
+      </div>
+      <div style="padding:22px 24px;">
+        <div class="ks-prose">{{ item.content_html|safe }}</div>
+        <div class="mt-4"><a href="/berita" class="btn btn-label-primary btn-sm">&larr; Kembali ke Daftar Berita</a></div>
       </div>
     </article>
 
-    <aside class="card">
-      <div class="card-header"><h3 class="card-title">Berita Lainnya</h3></div>
-      <div class="card-body" style="display:grid;gap:0.8rem">
-        {% for r in recent %}
-        <div style="padding-bottom:0.7rem;border-bottom:1px solid var(--vx-border)">
-          <small style="color:var(--vx-muted);font-size:11.5px">{{ r.published_at|opt_wib_date }}</small>
-          <a href="/berita/{{ r.slug }}" style="display:block;font-weight:600;font-size:12.75px;color:var(--vx-heading);margin-top:0.15rem">{{ r.title }}</a>
+    <aside class="vx-card" style="margin-bottom:0;">
+      <div class="vx-card-head"><h3 class="vx-card-title">Berita Lainnya</h3></div>
+      {% for r in recent %}
+      <div class="ks-list-row">
+        <div>
+          <div class="text-muted" style="font-size:11.2px;">{{ r.published_at|opt_wib_date }}</div>
+          <a href="/berita/{{ r.slug }}" class="fw-600 text-heading" style="font-size:13px;display:block;margin-top:2px;">{{ r.title }}</a>
         </div>
-        {% endfor %}
       </div>
+      {% endfor %}
     </aside>
   </div>
-</section>
+</div>
 {% endblock %}

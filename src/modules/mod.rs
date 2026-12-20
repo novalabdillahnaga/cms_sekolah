@@ -1,3 +1,4 @@
+pub mod tabular_ops;
 pub mod admin;
 pub mod api;
 pub mod auth;
@@ -28,7 +29,7 @@ pub async fn load_site_meta(state: &AppState) -> SiteMeta {
         site_meta_title: map
             .get("site_meta_title")
             .cloned()
-            .unwrap_or_else(|| "SD Negeri 2 Baderan — Portal Resmi Sekolah".into()),
+            .unwrap_or_else(|| "KABAR SDUBA | SD Negeri 2 Baderan".into()),
         site_meta_description: map
             .get("site_meta_description")
             .cloned()

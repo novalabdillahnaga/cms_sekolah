@@ -1,0 +1,550 @@
+// ============================================================================
+// KABAR SDUBA — SIMBA v6.3 UI ENGINE (PUBLIC & ADMIN)
+// Theme Switcher, Sidebar Pin/Drawer, Dropdowns, DataTable 25/50/100,
+// Bulk Selection Bar, Modal Impor Massal (.xlsx/.csv), SVG Charts & WebP Upload
+// ============================================================================
+(function () {
+  const CSRF = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+  // 1. Theme Switcher (SIMBA exact key vx_theme)
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    try { localStorage.setItem('vx_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+    const iconSvg = isDark
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    document.querySelectorAll('[data-theme-btn]').forEach((b) => { b.innerHTML = iconSvg; });
+  }
+  window.toggleTheme = function () {
+    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  };
+  applyTheme((function () { try { return localStorage.getItem('vx_theme') || 'light'; } catch (_) { return 'light'; } })());
+
+  // 2. Password visibility toggle (Login Cover)
+  window.togglePassVisibility = function (id) {
+    const inp = document.getElementById(id || 'loginPass');
+    if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+  };
+
+  // 3. Public Drawer & Dropdowns
+  window.togglePublicDrawer = function (force) {
+    const dr = document.getElementById('lpDrawer');
+    const bd = document.getElementById('lpDrawerBackdrop');
+    if (!dr || !bd) return;
+    const willOpen = typeof force === 'boolean' ? force : !dr.classList.contains('open');
+    dr.classList.toggle('open', willOpen);
+    bd.classList.toggle('open', willOpen);
+    document.body.style.overflow = willOpen ? 'hidden' : '';
+  };
+
+  document.querySelectorAll('.lp-nav-dd-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const dd = btn.closest('.lp-nav-dd');
+      const wasOpen = dd.classList.contains('open');
+      document.querySelectorAll('.lp-nav-dd.open').forEach((el) => el.classList.remove('open'));
+      if (!wasOpen) dd.classList.add('open');
+    });
+  });
+
+  // 4. Admin Sidebar & Navbar Dropdowns (SIMBA exact behavior)
+  window.toggleSidebar = function (force) {
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    if (!sb || !bd) return;
+    const willOpen = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+    sb.classList.toggle('open', willOpen);
+    bd.classList.toggle('open', willOpen);
+  };
+
+  window.toggleCollapseSidebar = function () {
+    const shell = document.getElementById('appView');
+    if (!shell) return;
+    const collapsed = shell.classList.toggle('menu-collapsed');
+    try { localStorage.setItem('vx_menu_collapsed', collapsed ? '1' : '0'); } catch (_) {}
+    const pin = document.getElementById('btnPinSidebar');
+    if (pin) {
+      pin.innerHTML = collapsed
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
+    }
+  };
+  try {
+    if (localStorage.getItem('vx_menu_collapsed') === '1' && window.innerWidth >= 1200) {
+      document.getElementById('appView')?.classList.add('menu-collapsed');
+    }
+  } catch (_) {}
+
+  window.toggleDropdown = function (id, ev) {
+    if (ev) ev.stopPropagation();
+    const target = document.getElementById(id);
+    if (!target) return;
+    const willOpen = !target.classList.contains('open');
+    window.tutupSemuaDropdown();
+    if (willOpen) target.classList.add('open');
+  };
+  window.tutupSemuaDropdown = function () {
+    document.querySelectorAll('.vx-dropdown.open, .lp-nav-dd.open').forEach((el) => el.classList.remove('open'));
+  };
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.vx-nav-right') && !e.target.closest('.lp-nav-dd')) {
+      window.tutupSemuaDropdown();
+    }
+  });
+
+  // Ctrl+/ focuses admin quick search (SIMBA shortcut)
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+      const inp = document.getElementById('globalQuickSearch');
+      if (inp) { e.preventDefault(); inp.focus(); inp.select(); }
+    }
+  });
+
+  // 5. Global Modal (SIMBA #modalWrap)
+  window.bukaModal = function (title, bodyHtml) {
+    const wrap = document.getElementById('modalWrap');
+    const tEl = document.getElementById('modalTitle');
+    const bEl = document.getElementById('modalBody');
+    if (!wrap || !tEl || !bEl) return;
+    tEl.textContent = title || 'Detail';
+    bEl.innerHTML = bodyHtml || '';
+    wrap.classList.add('open');
+  };
+  window.tutupModal = function () {
+    document.getElementById('modalWrap')?.classList.remove('open');
+  };
+
+  // 6. SIMBA Tabs
+  document.querySelectorAll('[data-ks-tabs]').forEach((bar) => {
+    const btns = bar.querySelectorAll('[data-tab-target]');
+    const scope = bar.parentElement;
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.tabTarget;
+        btns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        scope.querySelectorAll(':scope > .ks-tab-pane').forEach((p) => {
+          p.classList.toggle('active', p.id === id);
+        });
+      });
+    });
+  });
+
+  // 7. SIMBA SweetAlert Confirmation Hook on all forms with data-confirm
+  document.querySelectorAll('form[data-confirm]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      if (form.dataset.confirmed === '1') return;
+      e.preventDefault();
+      const msg = form.dataset.confirm || 'Yakin ingin melanjutkan tindakan ini?';
+      const title = form.dataset.confirmTitle || 'Konfirmasi Tindakan';
+      const btnText = form.dataset.confirmBtn || 'Ya, Hapus';
+      let ok = false;
+      if (window.swalConfirm) {
+        ok = await window.swalConfirm({ title, text: msg, icon: 'warning', confirmText: btnText, cancelText: 'Batal', confirmTone: 'danger' });
+      } else {
+        ok = window.confirm(msg);
+      }
+      if (ok) {
+        form.dataset.confirmed = '1';
+        form.submit();
+      }
+    });
+  });
+
+  // Logout confirmation with SweetAlert
+  window.konfirmasiLogout = async function () {
+    const form = document.getElementById('globalLogoutForm');
+    if (!form) return;
+    const ok = window.swalConfirm
+      ? await window.swalConfirm({ title: 'Keluar dari Portal?', text: 'Sesi pengelola Anda akan diakhiri dengan aman.', icon: 'question', confirmText: 'Ya, Sign Out', cancelText: 'Batal', confirmTone: 'danger' })
+      : window.confirm('Keluar dari dashboard?');
+    if (ok) form.submit();
+  };
+
+  // 8. SIMBA DataTable Engine (Search + Filter + Limit 25/50/100 + Pagination + Bulk-Bar Delete)
+  document.querySelectorAll('[data-simba-dt]').forEach((card) => {
+    const entity = card.dataset.bulkEntity || '';
+    const tbody = card.querySelector('tbody');
+    if (!tbody) return;
+    const allRows = Array.from(tbody.querySelectorAll('tr')).filter((r) => !r.classList.contains('vx-empty-row'));
+    const searchInp = card.querySelector('[data-dt-search]');
+    const filterSel = card.querySelector('[data-dt-filter]');
+    const limitSel = card.querySelector('[data-dt-limit]');
+    const infoEl = card.querySelector('[data-dt-info]');
+    const pagEl = card.querySelector('[data-dt-pages]');
+    const bulkBar = card.querySelector('.bulk-bar');
+    const chkAll = card.querySelector('[data-chk-all]');
+    const statCells = document.querySelectorAll(`[data-stat-for="${card.id}"]`);
+
+    let page = 1;
+    let limit = parseInt(limitSel?.value || card.dataset.perPage || '25', 10);
+    const selected = new Set();
+
+    function updateBulkBar() {
+      if (!bulkBar || !entity) return;
+      if (selected.size === 0) {
+        bulkBar.classList.add('hidden');
+        bulkBar.innerHTML = '';
+        return;
+      }
+      bulkBar.classList.remove('hidden');
+      bulkBar.innerHTML = `
+        <div class="bulk-bar-info">
+          <span class="bulk-bar-count">${selected.size}</span>
+          <span><b>${selected.size}</b> data terpilih</span>
+        </div>
+        <div class="action-group" style="gap:6px;">
+          <button type="button" class="btn btn-xs" data-bulk-clear>Batal Pilih</button>
+          <button type="button" class="btn btn-xs btn-danger" data-bulk-del>Hapus Terpilih (${selected.size})</button>
+        </div>`;
+      bulkBar.querySelector('[data-bulk-clear]').onclick = () => {
+        selected.clear();
+        card.querySelectorAll('[data-chk-row]').forEach((c) => { c.checked = false; });
+        if (chkAll) chkAll.checked = false;
+        updateBulkBar();
+      };
+      bulkBar.querySelector('[data-bulk-del]').onclick = async () => {
+        const ids = Array.from(selected);
+        const ok = window.swalConfirm
+          ? await window.swalConfirm({ title: 'Hapus Data Massal?', text: `Anda akan menghapus ${ids.length} baris data secara permanen.`, icon: 'warning', confirmText: `Hapus ${ids.length} Data`, cancelText: 'Batal', confirmTone: 'danger' })
+          : window.confirm(`Hapus ${ids.length} data terpilih?`);
+        if (!ok) return;
+        try {
+          const res = await fetch(`/api/v1/admin/bulk-delete/${entity}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF() },
+            body: JSON.stringify({ ids }),
+          });
+          const json = await res.json();
+          if (!res.ok) throw new Error(json?.error?.message || 'Gagal menghapus data terpilih.');
+          if (window.swalAlert) {
+            await window.swalAlert({ title: 'Berhasil Dihapus', text: `${json.data.deleted} baris data telah dihapus.`, icon: 'success', timer: 1400 });
+          }
+          window.location.reload();
+        } catch (err) {
+          if (window.swalAlert) window.swalAlert({ title: 'Gagal', text: err.message, icon: 'error' });
+          else alert(err.message);
+        }
+      };
+    }
+
+    card.querySelectorAll('[data-chk-row]').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        if (chk.checked) selected.add(chk.value);
+        else selected.delete(chk.value);
+        updateBulkBar();
+      });
+    });
+
+    if (chkAll) {
+      chkAll.addEventListener('change', () => {
+        const visibleChecks = allRows.filter((r) => r.style.display !== 'none').map((r) => r.querySelector('[data-chk-row]')).filter(Boolean);
+        visibleChecks.forEach((c) => {
+          c.checked = chkAll.checked;
+          if (chkAll.checked) selected.add(c.value);
+          else selected.delete(c.value);
+        });
+        updateBulkBar();
+      });
+    }
+
+    function render() {
+      const q = (searchInp?.value || '').trim().toLowerCase();
+      const f = (filterSel?.value || '').trim().toLowerCase();
+      const filtered = allRows.filter((r) => {
+        const txt = r.textContent.toLowerCase();
+        const fAttr = (r.dataset.filterVal || txt).toLowerCase();
+        return (!q || txt.includes(q)) && (!f || fAttr.includes(f));
+      });
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / limit));
+      if (page > totalPages) page = totalPages;
+      const start = (page - 1) * limit;
+      const end = Math.min(start + limit, total);
+
+      allRows.forEach((r) => { r.style.display = 'none'; });
+      filtered.slice(start, end).forEach((r) => { r.style.display = ''; });
+
+      if (infoEl) {
+        infoEl.textContent = total === 0
+          ? 'Menampilkan 0 data'
+          : `Menampilkan ${start + 1}–${end} dari ${total} data`;
+      }
+      if (pagEl) {
+        pagEl.innerHTML = '';
+        const mk = (lbl, target, disabled, active) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pag-btn' + (active ? ' active' : '');
+          b.textContent = lbl;
+          b.disabled = disabled;
+          if (!disabled) b.onclick = () => { page = target; render(); };
+          pagEl.appendChild(b);
+        };
+        mk('‹', page - 1, page <= 1, false);
+        for (let p = 1; p <= totalPages; p++) {
+          if (totalPages > 7 && p > 2 && p < totalPages - 1 && Math.abs(p - page) > 1) continue;
+          mk(String(p), p, false, p === page);
+        }
+        mk('›', page + 1, page >= totalPages, false);
+      }
+    }
+
+    searchInp && searchInp.addEventListener('input', () => { page = 1; render(); });
+    filterSel && filterSel.addEventListener('change', () => { page = 1; render(); });
+    limitSel && limitSel.addEventListener('change', () => { limit = parseInt(limitSel.value, 10) || 25; page = 1; render(); });
+    statCells.forEach((cell) => {
+      cell.addEventListener('click', () => {
+        statCells.forEach((c) => c.classList.remove('active'));
+        cell.classList.add('active');
+        if (filterSel) filterSel.value = cell.dataset.statVal || '';
+        page = 1;
+        render();
+      });
+    });
+
+    render();
+  });
+
+  // 9. SIMBA Modal Impor Massal (.xlsx / .csv)
+  const IMPORT_META = {
+    gtk: {
+      title: 'Impor Massal Direktori GTK',
+      hint: 'Kolom: <b>nama_lengkap</b>, <b>jabatan</b>, <b>bidang_tugas</b>, <b>biodata_singkat</b>, <b>urutan</b>.'
+    },
+    fasilitas: {
+      title: 'Impor Massal Sarana & Prasarana',
+      hint: 'Kolom: <b>nama_fasilitas</b>, <b>kategori</b>, <b>kondisi</b> (Baik/Cukup), <b>deskripsi</b>.'
+    },
+    prestasi: {
+      title: 'Impor Massal Prestasi Sekolah',
+      hint: 'Kolom: <b>judul</b>, <b>peraih</b>, <b>kategori</b> (Peserta Didik/Guru/Sekolah), <b>nama_lomba</b>, <b>tingkat</b>, <b>tahun</b>, <b>peringkat</b>, <b>izin_ortu</b> (verified/pending/not_required), <b>referensi_izin</b>, <b>status</b>. <br><em>Catatan UU PDP: Prestasi Peserta Didik tanpa izin verified otomatis masuk Draf.</em>'
+    },
+    agenda: {
+      title: 'Impor Massal Agenda Kegiatan',
+      hint: 'Kolom: <b>judul</b>, <b>kategori</b>, <b>lokasi</b>, <b>mulai_wib</b> (YYYY-MM-DD HH:MM), <b>selesai_wib</b> (YYYY-MM-DD HH:MM), <b>deskripsi</b>.'
+    },
+    kalender: {
+      title: 'Impor Massal Kalender Pendidikan',
+      hint: 'Kolom: <b>tahun_ajaran</b>, <b>semester</b> (Ganjil/Genap), <b>kegiatan</b>, <b>tanggal_mulai</b> (YYYY-MM-DD), <b>tanggal_selesai</b> (YYYY-MM-DD), <b>catatan</b>.'
+    },
+    pengguna: {
+      title: 'Impor Massal Akun Pengelola',
+      hint: 'Kolom: <b>nama_lengkap</b>, <b>email</b>, <b>role</b> (super_admin/operator/editor/kontributor), <b>password</b> (min 10 karakter; bawaan: Sekolah2026!).'
+    }
+  };
+
+  window.bukaModalImporMassal = function (entity) {
+    const cfg = IMPORT_META[entity];
+    if (!cfg) return;
+    window.bukaModal(cfg.title, `
+      <div style="background:var(--vx-paper-alt);border:1px solid var(--vx-border);border-radius:var(--r-sm);padding:12px 14px;font-size:12.4px;margin-bottom:14px;">
+        <div class="fw-600 text-heading mb-1">Format Kolom yang Didukung (.xlsx &amp; .csv)</div>
+        <div class="text-muted" style="line-height:1.55;">${cfg.hint}</div>
+        <div class="mt-2">
+          <a href="/api/v1/admin/template/${entity}" class="btn btn-xs btn-label-primary">Unduh Template Contoh (.csv)</a>
+        </div>
+      </div>
+
+      <label class="ks-import-drop" for="ksImportFileInput" id="ksImportDrop">
+        <div class="fw-600 text-heading" style="font-size:13.5px;">Pilih atau Seret File Excel (.xlsx) / CSV</div>
+        <div class="text-muted mt-1" style="font-size:11.8px;">Maksimal 500 baris per sekali impor</div>
+        <input type="file" id="ksImportFileInput" accept=".xlsx,.csv,text/csv" class="hidden" />
+      </label>
+
+      <div id="ksImportStatus" class="text-muted mt-2" style="font-size:12px;min-height:18px;"></div>
+      <div class="action-group mt-3" style="justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-sm" onclick="tutupModal()">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" id="ksImportSubmitBtn" disabled>Mulai Impor Data</button>
+      </div>
+    `);
+
+    const fileInp = document.getElementById('ksImportFileInput');
+    const dropEl = document.getElementById('ksImportDrop');
+    const statusEl = document.getElementById('ksImportStatus');
+    const submitBtn = document.getElementById('ksImportSubmitBtn');
+    let parsedCsv = '';
+
+    async function handleFile(file) {
+      if (!file) return;
+      statusEl.textContent = 'Membaca berkas...';
+      submitBtn.disabled = true;
+      try {
+        parsedCsv = await window.readTabularFileAsCsv(file);
+        const lineCount = parsedCsv.split(/\r?\n/).filter((l) => l.trim() !== '').length;
+        if (lineCount < 2) throw new Error('File harus memiliki minimal 1 baris header dan 1 baris data.');
+        statusEl.innerHTML = `<span class="text-success fw-600">Siap diimpor:</span> ${file.name} (${lineCount - 1} baris data terdeteksi)`;
+        submitBtn.disabled = false;
+      } catch (err) {
+        parsedCsv = '';
+        statusEl.innerHTML = `<span class="text-danger">${err.message}</span>`;
+      }
+    }
+
+    fileInp.onchange = () => handleFile(fileInp.files[0]);
+    dropEl.ondragover = (e) => { e.preventDefault(); dropEl.classList.add('dragover'); };
+    dropEl.ondragleave = () => dropEl.classList.remove('dragover');
+    dropEl.ondrop = (e) => {
+      e.preventDefault();
+      dropEl.classList.remove('dragover');
+      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    };
+
+    submitBtn.onclick = async () => {
+      if (!parsedCsv) return;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Memproses...';
+      try {
+        const res = await fetch(`/api/v1/admin/import/${entity}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF() },
+          body: JSON.stringify({ csv_text: parsedCsv }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json?.error?.message || 'Gagal mengimpor data.');
+        window.tutupModal();
+        const noteStr = (json.data.notes || []).length ? json.data.notes.join('\n') : '';
+        if (window.swalAlert) {
+          await window.swalAlert({
+            title: 'Impor Massal Selesai',
+            text: `${json.data.inserted} data berhasil ditambahkan, ${json.data.skipped} baris dilewati.`,
+            detail: noteStr,
+            icon: json.data.inserted > 0 ? 'success' : 'warning',
+          });
+        }
+        window.location.reload();
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Mulai Impor Data';
+        statusEl.innerHTML = `<span class="text-danger">${err.message}</span>`;
+      }
+    };
+  };
+
+  // 10. SIMBA Exact SVG Dashboard Charts (renderGreenAreaSpark, renderVuexyEarnBars, renderVuexyDashedGauge)
+  const sparkEl = document.getElementById('sparkTuntas');
+  if (sparkEl) {
+    const arr = (sparkEl.dataset.series || '2,3,4,3,5,6,5,7,6,8,7,9').split(',').map((n) => Number(n) || 0);
+    const w = 240, h = 76;
+    const maxV = Math.max(3, ...arr);
+    const pts = arr.map((v, i) => [4 + (i / Math.max(1, arr.length - 1)) * (w - 8), h - 8 - (v / maxV) * (h - 18)]);
+    let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const cx = ((pts[i][0] + pts[i + 1][0]) / 2).toFixed(1);
+      d += ` C ${cx} ${pts[i][1].toFixed(1)}, ${cx} ${pts[i + 1][1].toFixed(1)}, ${pts[i + 1][0].toFixed(1)} ${pts[i + 1][1].toFixed(1)}`;
+    }
+    const area = `${d} L ${pts[pts.length - 1][0]} ${h} L ${pts[0][0]} ${h} Z`;
+    sparkEl.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px;display:block;">
+      <defs><linearGradient id="vxGreenGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#28c76f" stop-opacity="0.34"/><stop offset="100%" stop-color="#28c76f" stop-opacity="0.02"/></linearGradient></defs>
+      <path d="${area}" fill="url(#vxGreenGrad)"/>
+      <path d="${d}" fill="none" stroke="#28c76f" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  const earnEl = document.getElementById('chartEarnBars');
+  if (earnEl) {
+    const lbls = (earnEl.dataset.labels || 'Brt,Png,Agd,Prs,Glr,Kry,GTK').split(',');
+    const arr = (earnEl.dataset.series || '3,2,3,3,2,3,4').split(',').map((n) => Number(n) || 0);
+    const w = 300, h = 112;
+    const maxV = Math.max(2, ...arr);
+    let peakIdx = 0;
+    arr.forEach((v, i) => { if (v >= arr[peakIdx]) peakIdx = i; });
+    const step = Math.floor((w - 20) / arr.length);
+    const bars = arr.map((v, i) => {
+      const bh = Math.max(12, (v / maxV) * 76);
+      const x = 14 + i * step;
+      const fill = i === peakIdx ? '#7367f0' : 'rgba(115,103,240,0.20)';
+      return `<rect x="${x}" y="${86 - bh}" width="18" height="${bh}" rx="4" fill="${fill}"><title>${lbls[i]}: ${v}</title></rect>
+              <text x="${x + 9}" y="104" text-anchor="middle" font-size="10" fill="var(--vx-muted)">${lbls[i]}</text>`;
+    }).join('');
+    earnEl.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">${bars}</svg>`;
+  }
+
+  const gaugeEl = document.getElementById('gaugeVuexyTracker');
+  if (gaugeEl) {
+    const pct = Math.min(100, Math.max(0, Number(gaugeEl.dataset.pct || '100')));
+    const r = 68, cx = 92, cy = 92;
+    const circ = 2 * Math.PI * r;
+    const trackLen = circ * 0.75;
+    const fillLen = trackLen * (pct / 100);
+    gaugeEl.innerHTML = `<svg viewBox="0 0 184 166" style="width:184px;height:auto;display:block;">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--vx-paper-alt)" stroke-width="11" stroke-dasharray="${trackLen.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(135 ${cx} ${cy})" stroke-linecap="butt"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#7367f0" stroke-width="11" stroke-dasharray="5 4" opacity="0.22" transform="rotate(135 ${cx} ${cy})"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#7367f0" stroke-width="11" stroke-dasharray="${fillLen.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(135 ${cx} ${cy})" stroke-linecap="round"/>
+      <text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="11.5" fill="var(--vx-muted)">Izin UU PDP</text>
+      <text x="${cx}" y="${cy + 20}" text-anchor="middle" font-size="27" font-weight="700" fill="var(--vx-heading)">${pct}%</text>
+    </svg>`;
+  }
+
+  // 11. Client-Side WebP Image Upload (Hemat CPU/RAM STB HG680P)
+  async function compressImageToWebP(file, maxWidth = 1600, quality = 0.82) {
+    if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') return file;
+    const bitmap = await createImageBitmap(file);
+    const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+    if (!blob) return file;
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, '')}.webp`, { type: 'image/webp' });
+  }
+
+  document.querySelectorAll('[data-webp-upload]').forEach((input) => {
+    input.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const targetEl = document.getElementById(input.dataset.targetInput || '');
+      const statusEl = document.getElementById(input.dataset.statusEl || '');
+      const previewEl = document.getElementById(input.dataset.previewEl || '');
+      try {
+        if (statusEl) statusEl.textContent = 'Mengompresi gambar ke WebP...';
+        const webpFile = await compressImageToWebP(file, 1600, 0.82);
+        const fd = new FormData();
+        fd.append('file', webpFile);
+        fd.append('folder', input.dataset.folder || 'general');
+        if (statusEl) statusEl.textContent = `Mengunggah (${Math.round(webpFile.size / 1024)} KB)...`;
+        const res = await fetch('/api/v1/admin/media/upload', {
+          method: 'POST',
+          headers: { 'X-CSRF-Token': CSRF() },
+          body: fd,
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json?.error?.message || 'Gagal mengunggah gambar.');
+        if (targetEl) targetEl.value = json.data.url;
+        if (previewEl) previewEl.src = json.data.url;
+        if (statusEl) statusEl.textContent = `Berhasil (${Math.round(json.data.size_bytes / 1024)} KB): ${json.data.url}`;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `Gagal: ${err.message}`;
+      }
+    });
+  });
+
+  // 12. Gallery Lightbox
+  document.querySelectorAll('[data-lightbox]').forEach((img) => {
+    img.style.cursor = 'zoom-in';
+    img.addEventListener('click', () => {
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:999;background:rgba(15,18,32,0.88);display:grid;place-items:center;padding:18px;cursor:zoom-out;';
+      const fig = document.createElement('figure');
+      fig.style.cssText = 'margin:0;max-width:920px;text-align:center;';
+      const full = document.createElement('img');
+      full.src = img.dataset.lightbox || img.src;
+      full.alt = img.alt || '';
+      full.style.cssText = 'max-height:80vh;max-width:100%;border-radius:10px;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.45);margin:0 auto;';
+      fig.appendChild(full);
+      if (img.dataset.caption) {
+        const cap = document.createElement('figcaption');
+        cap.textContent = img.dataset.caption;
+        cap.style.cssText = 'color:#eef;margin-top:10px;font-size:13px;';
+        fig.appendChild(cap);
+      }
+      ov.appendChild(fig);
+      ov.onclick = () => ov.remove();
+      document.body.appendChild(ov);
+    });
+  });
+})();

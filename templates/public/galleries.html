@@ -1,33 +1,34 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
-<section class="page-banner">
-  <div class="container">
-    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Galeri</span></div>
-    <h1 class="section-title">Galeri Foto &amp; Kegiatan</h1>
-    <p class="section-sub">Album dokumentasi aktivitas belajar, upacara, ekstrakurikuler, dan karya warga sekolah.</p>
+<section class="lp-page-header">
+  <div class="lp-page-header-inner">
+    <div>
+      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>Galeri</b></div>
+      <h1>Galeri Foto &amp; Kegiatan</h1>
+      <p>Album dokumentasi aktivitas belajar, upacara, ekstrakurikuler, dan kegiatan warga sekolah.</p>
+    </div>
+    <img class="lp-page-art" src="/static/img/illustrations/classroom-activity.webp" alt="Galeri" />
   </div>
 </section>
 
-<section class="section">
-  <div class="container">
-    {% if items.is_empty() %}
-      <div class="card empty-box"><img src="/static/img/illustrations/classroom-activity.webp" alt="Galeri"><p style="margin:0;color:var(--vx-muted)">Belum ada album galeri yang diterbitkan.</p></div>
-    {% else %}
-      <div class="grid grid-3">
-        {% for g in items %}
-        <article class="card card-hover">
-          <a href="/galeri/{{ g.slug }}" class="thumb-ratio">
-            <img src="{{ g.cover() }}" alt="{{ g.title }}" class="{% if g.is_vector_cover() %}vector-art{% endif %}" loading="lazy">
-          </a>
-          <div class="card-body">
-            <span class="badge badge-primary" style="margin-bottom:0.4rem">{{ g.category }}</span>
-            <h2 style="font-size:0.96rem"><a href="/galeri/{{ g.slug }}" style="color:inherit">{{ g.title }}</a></h2>
-            <p style="font-size:12.25px;color:var(--vx-muted);margin:0">{{ g.description }}</p>
-          </div>
-        </article>
-        {% endfor %}
-      </div>
-    {% endif %}
-  </div>
-</section>
+<div class="lp-container">
+  {% if items.is_empty() %}
+    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Album Galeri</h4></div>
+  {% else %}
+    <div class="lp-grid-3">
+      {% for g in items %}
+      <article class="ks-card">
+        <a href="/galeri/{{ g.slug }}" class="ks-card-media {% if g.is_vector_cover() %}is-illus{% endif %}">
+          <img src="{{ g.cover() }}" alt="{{ g.title }}" loading="lazy" />
+        </a>
+        <div class="ks-card-body">
+          <div class="ks-card-meta"><span class="badge b-indigo">{{ g.category }}</span></div>
+          <h2 class="ks-card-title"><a href="/galeri/{{ g.slug }}">{{ g.title }}</a></h2>
+          <p class="ks-card-excerpt">{{ g.description }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
 {% endblock %}

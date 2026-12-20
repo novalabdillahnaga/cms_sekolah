@@ -1,39 +1,51 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div class="card" data-simba-table data-per-page="15">
-  <div class="card-header"><h2 class="card-title">Log Audit Aktivitas Sistem (60 Terakhir)</h2></div>
+<div class="vx-page-banner">
+  <div>
+    <div class="vx-breadcrumb mb-1">Sistem / <b>Audit Trail</b></div>
+    <h2 class="vx-page-title">Log Audit Aktivitas Sistem</h2>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Rekam jejak seluruh perubahan, unggahan media, impor massal, dan ekspor laporan pengelola.</p>
+    <div class="action-group mt-3" style="gap:8px;">
+      <a href="/api/v1/admin/export/audit?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
+      <a href="/api/v1/admin/export/audit?format=csv" class="btn btn-sm">Ekspor CSV</a>
+    </div>
+  </div>
+  <img class="vx-page-banner-art" src="/static/img/illustrations/admin-welcome.webp" alt="Audit Trail" />
+</div>
 
-      <div class="dt-toolbar" style="grid-template-columns:1fr 165px">
-        <div class="dt-search-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" class="form-control dt-search-input" data-dt-search placeholder="Cari operator, aksi, atau ringkasan...">
-        </div>
-        <select class="form-select" data-dt-filter>
-          <option value="">Semua Aksi</option>
-          <option value="LOGIN">LOGIN</option>
-          <option value="CREATE">CREATE</option>
-          <option value="UPDATE">UPDATE</option>
-          <option value="DELETE">DELETE</option>
-          <option value="UPLOAD">UPLOAD</option>
-        </select>
-      </div>
-      <div class="table-wrap"><table class="vx-table">
+<div class="vx-card" id="tblAuditCard" data-simba-dt data-per-page="25">
+  <div class="filter-bar">
+    <div class="filter-group filter-grid-2">
+      <input data-dt-search placeholder="Cari operator, aksi, atau ringkasan..." style="max-width:260px;" />
+      <select data-dt-filter style="max-width:160px;">
+        <option value="">Semua Aksi</option>
+        <option value="LOGIN">LOGIN</option>
+        <option value="CREATE">CREATE</option>
+        <option value="UPDATE">UPDATE</option>
+        <option value="DELETE">DELETE</option>
+        <option value="IMPORT">IMPORT</option>
+        <option value="EXPORT">EXPORT</option>
+        <option value="BULK_DELETE">BULK_DELETE</option>
+      </select>
+      <select data-dt-limit style="max-width:120px;">
+        <option value="25" selected>25 baris</option><option value="50">50 baris</option><option value="100">100 baris</option>
+      </select>
+    </div>
+  </div>
+  <div class="table-wrap"><table class="data-table">
     <thead><tr><th>Waktu (WIB)</th><th>Operator</th><th>Aksi</th><th>Modul</th><th>Ringkasan</th></tr></thead>
     <tbody>
       {% for log in logs %}
-      <tr>
-        <td style="white-space:nowrap;font-size:11.5px">{{ log.created_at|wib_datetime }}</td>
-        <td><strong>{{ log.actor_label }}</strong></td>
-        <td><span class="badge badge-primary">{{ log.action }}</span></td>
-        <td><span class="badge badge-neutral">{{ log.entity_type }}</span></td>
+      <tr data-filter-val="{{ log.action }}">
+        <td style="white-space:nowrap;font-size:11.8px;">{{ log.created_at|wib_datetime }}</td>
+        <td class="fw-600 text-heading">{{ log.actor_label }}</td>
+        <td><span class="badge b-indigo">{{ log.action }}</span></td>
+        <td><span class="badge b-gray">{{ log.entity_type }}</span></td>
         <td>{{ log.summary }}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table></div>
-      <div class="dt-footer">
-        <span data-dt-info></span>
-        <div class="dt-pager" data-dt-pager></div>
-      </div>
+  <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
 </div>
 {% endblock %}

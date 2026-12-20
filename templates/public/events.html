@@ -1,42 +1,45 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
-<section class="page-banner">
-  <div class="container">
-    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Agenda</span></div>
-    <h1 class="section-title">Agenda Kegiatan Sekolah</h1>
-    <p class="section-sub">Seluruh jadwal ditampilkan dalam Waktu Indonesia Barat (WIB).</p>
+<section class="lp-page-header">
+  <div class="lp-page-header-inner">
+    <div>
+      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>Agenda</b></div>
+      <h1>Agenda Kegiatan Sekolah</h1>
+      <p>Seluruh jadwal kegiatan ditampilkan dalam Waktu Indonesia Barat (WIB).</p>
+    </div>
+    <img class="lp-page-art" src="/static/img/illustrations/hero-school.webp" alt="Agenda Sekolah" />
   </div>
 </section>
 
-<section class="section">
-  <div class="container">
-    <h2 style="font-size:1.08rem;margin-bottom:0.85rem">Agenda Mendatang</h2>
-    {% if upcoming.is_empty() %}
-      <div class="card empty-box" style="margin-bottom:1.5rem"><img src="/static/img/illustrations/spmb-faq.webp" alt="Kosong"><p style="margin:0;color:var(--vx-muted)">Belum ada agenda mendatang.</p></div>
-    {% else %}
-      <div class="grid grid-2" style="margin-bottom:2rem">
-        {% for ev in upcoming %}
-        <div class="card card-hover"><div class="card-body">
-          <div class="meta-row"><span class="badge badge-primary">{{ ev.category }}</span><span>{{ ev.start_at|wib_datetime }}</span></div>
-          <h3 style="font-size:0.98rem">{{ ev.title }}</h3>
-          <p style="font-size:12.25px;color:var(--vx-muted);margin-bottom:0.4rem">{{ ev.description }}</p>
-          <small style="color:var(--vx-heading);font-weight:500">Lokasi: {{ ev.location }}</small>
-        </div></div>
-        {% endfor %}
+<div class="lp-container">
+  <h2 class="vx-page-title mb-3">Agenda Mendatang</h2>
+  {% if upcoming.is_empty() %}
+    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Agenda Mendatang</h4></div>
+  {% else %}
+    <div class="lp-grid-2 mb-4">
+      {% for ev in upcoming %}
+      <div class="vx-card" style="margin-bottom:0;">
+        <div class="ks-card-meta mb-2"><span class="badge b-indigo">{{ ev.category }}</span><span>{{ ev.start_at|wib_datetime }}</span></div>
+        <h3 style="margin:0 0 6px;font-size:15.5px;">{{ ev.title }}</h3>
+        <p class="text-muted" style="font-size:12.6px;margin:0 0 8px;">{{ ev.description }}</p>
+        <div class="fw-600 text-heading" style="font-size:12px;">Lokasi: {{ ev.location }}</div>
       </div>
-    {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
 
-    {% if !past.is_empty() %}
-    <h2 style="font-size:1.05rem;margin-bottom:0.75rem">Agenda Terlaksana</h2>
-    <div class="card"><div class="table-wrap"><table class="vx-table">
+  {% if !past.is_empty() %}
+  <div class="vx-card mt-4">
+    <div class="vx-card-head"><h3 class="vx-card-title">Agenda Terlaksana</h3></div>
+    <div class="table-wrap"><table class="data-table">
       <thead><tr><th>Kegiatan</th><th>Kategori</th><th>Waktu (WIB)</th><th>Lokasi</th></tr></thead>
       <tbody>
         {% for ev in past %}
-        <tr><td><strong>{{ ev.title }}</strong></td><td><span class="badge badge-neutral">{{ ev.category }}</span></td><td>{{ ev.start_at|wib_datetime }}</td><td>{{ ev.location }}</td></tr>
+        <tr><td class="fw-600 text-heading">{{ ev.title }}</td><td><span class="badge b-gray">{{ ev.category }}</span></td><td>{{ ev.start_at|wib_datetime }}</td><td>{{ ev.location }}</td></tr>
         {% endfor %}
       </tbody>
-    </table></div></div>
-    {% endif %}
+    </table></div>
   </div>
-</section>
+  {% endif %}
+</div>
 {% endblock %}

@@ -1,43 +1,40 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
-<section class="page-banner">
-  <div class="container">
-    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Prestasi</span></div>
-    <h1 class="section-title">Prestasi Sekolah</h1>
-    <p class="section-sub">Rekam jejak capaian peserta didik, guru, dan lembaga sesuai standar perlindungan data anak (UU PDP).</p>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1.35rem">
-      <a href="/prestasi" class="btn btn-sm {% if selected_category.is_empty() %}btn-primary{% else %}btn-outline{% endif %}">Semua</a>
-      <a href="/prestasi?kategori=Peserta%20Didik" class="btn btn-sm {% if selected_category == "Peserta Didik" %}btn-primary{% else %}btn-outline{% endif %}">Peserta Didik</a>
-      <a href="/prestasi?kategori=Guru" class="btn btn-sm {% if selected_category == "Guru" %}btn-primary{% else %}btn-outline{% endif %}">Guru</a>
-      <a href="/prestasi?kategori=Sekolah" class="btn btn-sm {% if selected_category == "Sekolah" %}btn-primary{% else %}btn-outline{% endif %}">Sekolah</a>
+<section class="lp-page-header">
+  <div class="lp-page-header-inner">
+    <div>
+      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>Prestasi</b></div>
+      <h1>Rekam Prestasi Sekolah</h1>
+      <p>Capaian peserta didik, guru, dan lembaga yang dipublikasikan sesuai standar perlindungan data anak (UU PDP).</p>
     </div>
-
-    {% if items.is_empty() %}
-      <div class="card empty-box"><img src="/static/img/illustrations/achievement-trophy.webp" alt="Prestasi"><p style="margin:0;color:var(--vx-muted)">Belum ada data prestasi pada kategori ini.</p></div>
-    {% else %}
-      <div class="grid grid-3">
-        {% for a in items %}
-        <div class="card card-hover">
-          <div class="thumb-ratio"><img src="{{ a.img() }}" alt="{{ a.title }}" class="vector-art" loading="lazy"></div>
-          <div class="card-body">
-            <div class="meta-row">
-              <span class="badge badge-success">{{ a.result_rank }}</span>
-              <span class="badge badge-info">{{ a.level }}</span>
-              <span>{{ a.year }}</span>
-            </div>
-            <h2 style="font-size:0.95rem">{{ a.title }}</h2>
-            <p style="font-size:12px;color:var(--vx-muted);margin-bottom:0.35rem">{{ a.competition_name }}</p>
-            <small style="color:var(--vx-heading);font-weight:500">Peraih: {{ a.recipient_label }} ({{ a.category }})</small>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-    {% endif %}
+    <img class="lp-page-art" src="/static/img/illustrations/achievement-trophy.webp" alt="Prestasi" />
   </div>
 </section>
+
+<div class="lp-container">
+  <div class="ks-pill-row">
+    <a href="/prestasi" class="ks-pill-link {% if selected_category.is_empty() %}active{% endif %}">Semua</a>
+    <a href="/prestasi?kategori=Peserta%20Didik" class="ks-pill-link {% if selected_category == "Peserta Didik" %}active{% endif %}">Peserta Didik</a>
+    <a href="/prestasi?kategori=Guru" class="ks-pill-link {% if selected_category == "Guru" %}active{% endif %}">Guru</a>
+    <a href="/prestasi?kategori=Sekolah" class="ks-pill-link {% if selected_category == "Sekolah" %}active{% endif %}">Sekolah</a>
+  </div>
+
+  {% if items.is_empty() %}
+    <div class="vx-card ks-empty-box"><img src="/static/img/illustrations/achievement-trophy.webp" alt="Prestasi" /><h4>Belum Ada Data Prestasi</h4></div>
+  {% else %}
+    <div class="lp-grid-3">
+      {% for a in items %}
+      <div class="ks-card">
+        <div class="ks-card-media is-illus"><img src="{{ a.img() }}" alt="{{ a.title }}" loading="lazy" /></div>
+        <div class="ks-card-body">
+          <div class="ks-card-meta"><span class="badge b-green">{{ a.result_rank }}</span><span class="badge b-teal">{{ a.level }}</span><span>{{ a.year }}</span></div>
+          <h2 class="ks-card-title">{{ a.title }}</h2>
+          <p class="ks-card-excerpt">{{ a.competition_name }}</p>
+          <div class="ks-card-foot"><span class="fw-600 text-heading">{{ a.recipient_label }}</span><span class="badge b-gray">{{ a.category }}</span></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
 {% endblock %}

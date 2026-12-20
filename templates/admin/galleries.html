@@ -1,64 +1,69 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div class="grid grid-admin-split">
-  <div class="card" data-simba-table data-per-page="8">
-    <div class="card-header"><h2 class="card-title">Daftar Album Galeri</h2></div>
+<div class="vx-page-banner">
+  <div>
+    <div class="vx-breadcrumb mb-1">Publikasi / <b>Galeri &amp; Album</b></div>
+    <h2 class="vx-page-title">Kelola Galeri Dokumentasi</h2>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Buat album foto kegiatan dengan kompresi WebP otomatis dan penghapusan metadata GPS.</p>
+  </div>
+  <img class="vx-page-banner-art" src="/static/img/illustrations/classroom-activity.webp" alt="Galeri" />
+</div>
 
-      <div class="dt-toolbar" style="grid-template-columns:1fr 165px">
-        <div class="dt-search-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" class="form-control dt-search-input" data-dt-search placeholder="Cari album galeri...">
-        </div>
-        <select class="form-select" data-dt-filter>
-          <option value="">Semua Status</option>
-          <option value="published">Terbit</option>
-          <option value="draft">Draf</option>
-        </select>
+<div class="ks-admin-split">
+  <div class="vx-card" id="tblGalCard" data-simba-dt data-bulk-entity="galeri" data-per-page="25" style="margin-bottom:0;">
+    <div class="filter-bar">
+      <div class="filter-group filter-grid-2">
+        <input data-dt-search placeholder="Cari judul album..." style="max-width:240px;" />
+        <select data-dt-filter style="max-width:150px;"><option value="">Semua Status</option><option value="published">Terbit</option><option value="draft">Draf</option></select>
       </div>
-      <div class="table-wrap"><table class="vx-table">
-      <thead><tr><th>Album</th><th>Kategori</th><th>Status</th><th>Aksi</th></tr></thead>
+    </div>
+    <div class="bulk-bar hidden"></div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th style="width:36px;"><input type="checkbox" class="ks-chk" data-chk-all /></th><th>Album</th><th>Kategori</th><th>Status</th><th>Aksi</th></tr></thead>
       <tbody>
-        {% for g in items %}
-        <tr>
-          <td><strong>{{ g.title }}</strong><br><small style="color:var(--vx-muted)">/galeri/{{ g.slug }}</small></td>
-          <td><span class="badge badge-info">{{ g.category }}</span></td>
-          <td><span class="badge badge-success">{{ g.status }}</span></td>
-          <td style="white-space:nowrap">
-            <a href="/admin/galeri/{{ g.id }}" class="btn btn-soft btn-xs">Kelola Foto</a>
-            <form method="post" action="/admin/galeri/{{ g.id }}/hapus" data-confirm="Hapus album beserta seluruh fotonya?" style="display:inline">
-              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-              <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
-            </form>
-          </td>
-        </tr>
-        {% endfor %}
+        {% if items.is_empty() %}
+          <tr class="vx-empty-row"><td colspan="5" class="ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Album</h4></td></tr>
+        {% else %}
+          {% for g in items %}
+          <tr data-filter-val="{{ g.status }}">
+            <td><input type="checkbox" class="ks-chk" data-chk-row value="{{ g.id }}" /></td>
+            <td><div class="fw-600 text-heading">{{ g.title }}</div><div class="text-muted" style="font-size:11.5px;">/galeri/{{ g.slug }}</div></td>
+            <td><span class="badge b-teal">{{ g.category }}</span></td>
+            <td><span class="badge b-green">{{ g.status }}</span></td>
+            <td style="white-space:nowrap;">
+              <a href="/admin/galeri/{{ g.id }}" class="btn btn-label-primary btn-xs">Kelola Foto</a>
+              <form method="post" action="/admin/galeri/{{ g.id }}/hapus" data-confirm="Hapus album beserta seluruh fotonya?" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        {% endif %}
       </tbody>
     </table></div>
-      <div class="dt-footer">
-        <span data-dt-info></span>
-        <div class="dt-pager" data-dt-pager></div>
-      </div>
+    <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
   </div>
 
-  <div class="card"><div class="card-body">
-    <h3 class="card-title" style="margin-bottom:0.9rem">Buat Album Galeri Baru</h3>
+  <div class="vx-card" style="margin-bottom:0;">
+    <div class="vx-card-head"><h3 class="vx-card-title">Buat Album Baru</h3></div>
     <form method="post" action="/admin/galeri">
-      <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-      <div class="form-group"><label class="form-label">Judul Album</label><input name="title" class="form-control" required></div>
-      <div class="grid grid-2">
-        <div class="form-group"><label class="form-label">Kategori</label><input name="category" class="form-control" value="Kegiatan"></div>
-        <div class="form-group"><label class="form-label">Status</label><select name="status" class="form-select"><option value="published">Terbit</option><option value="draft">Draf</option></select></div>
+      <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+      <div class="mb-3"><label>Judul Album *</label><input name="title" required /></div>
+      <div class="ks-form-grid-2 mb-3">
+        <div><label>Kategori</label><input name="category" value="Kegiatan" /></div>
+        <div><label>Status</label><select name="status"><option value="published">Terbit</option><option value="draft">Draf</option></select></div>
       </div>
-      <div class="form-group">
-        <label class="form-label">Sampul Album (WebP Otomatis)</label>
-        <input id="galCoverInput" name="cover_url" class="form-control" placeholder="Kosong = ilustrasi vektor galeri" style="margin-bottom:0.4rem">
-        <input type="file" accept="image/*" class="form-control" data-webp-upload data-folder="galleries" data-target-input="galCoverInput" data-status-el="galCoverStatus">
-        <div id="galCoverStatus" class="form-hint">Pilih foto sampul; otomatis dikompresi WebP di browser.</div>
+      <div class="mb-3">
+        <label>Sampul Album (WebP Otomatis)</label>
+        <input id="galCoverInput" name="cover_url" placeholder="Kosong = ilustrasi kegiatan" class="mb-2" />
+        <input type="file" accept="image/*" data-webp-upload data-folder="galleries" data-target-input="galCoverInput" data-status-el="galCoverStatus" />
+        <div id="galCoverStatus" class="field-hint">Otomatis dikonversi ke WebP ringan di browser.</div>
       </div>
-      <div class="form-group"><label class="form-label">Embed Video YouTube (Opsional)</label><input name="video_embed_url" class="form-control" placeholder="https://www.youtube.com/embed/..."></div>
-      <div class="form-group"><label class="form-label">Deskripsi Album</label><textarea name="description" class="form-textarea"></textarea></div>
-      <button type="submit" class="btn btn-primary" style="width:100%">Buat Album &amp; Tambah Foto</button>
+      <div class="mb-3"><label>Embed Video YouTube (Opsional)</label><input name="video_embed_url" placeholder="https://www.youtube.com/embed/..." /></div>
+      <div class="mb-3"><label>Deskripsi Album</label><textarea name="description" rows="3"></textarea></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Buat Album &amp; Tambah Foto</button>
     </form>
-  </div></div>
+  </div>
 </div>
 {% endblock %}

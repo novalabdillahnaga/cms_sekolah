@@ -1,55 +1,72 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div class="grid grid-admin-split">
-  <div class="card" data-simba-table data-per-page="8">
-    <div class="card-header"><h2 class="card-title">Daftar Agenda Kegiatan</h2></div>
+<div class="vx-page-banner">
+  <div>
+    <div class="vx-breadcrumb mb-1">Publikasi / <b>Agenda Kegiatan</b></div>
+    <h2 class="vx-page-title">Kelola Agenda Kegiatan</h2>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Jadwalkan kegiatan sekolah zona WIB, impor massal dari Excel/CSV, atau ekspor laporan.</p>
+    <div class="action-group mt-3" style="gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('agenda')">Impor Excel / CSV</button>
+      <a href="/api/v1/admin/export/agenda?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
+      <a href="/api/v1/admin/export/agenda?format=csv" class="btn btn-sm">Ekspor CSV</a>
+    </div>
+  </div>
+  <img class="vx-page-banner-art" src="/static/img/illustrations/hero-school.webp" alt="Agenda Kegiatan" />
+</div>
 
-      <div class="dt-toolbar" style="grid-template-columns:1fr">
-        <div class="dt-search-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" class="form-control dt-search-input" data-dt-search placeholder="Cari kegiatan atau lokasi...">
-        </div>
+<div class="ks-admin-split">
+  <div class="vx-card" id="tblEventsCard" data-simba-dt data-bulk-entity="agenda" data-per-page="25" style="margin-bottom:0;">
+    <div class="filter-bar">
+      <div class="filter-group filter-grid-2">
+        <input data-dt-search placeholder="Cari kegiatan atau lokasi..." style="max-width:250px;" />
+        <select data-dt-limit style="max-width:120px;">
+          <option value="25" selected>25 baris</option><option value="50">50 baris</option><option value="100">100 baris</option>
+        </select>
       </div>
-      <div class="table-wrap"><table class="vx-table">
-      <thead><tr><th>Kegiatan</th><th>Mulai (WIB)</th><th>Lokasi</th><th>Aksi</th></tr></thead>
+    </div>
+    <div class="bulk-bar hidden"></div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th style="width:36px;"><input type="checkbox" class="ks-chk" data-chk-all /></th><th>Kegiatan</th><th>Mulai (WIB)</th><th>Lokasi</th><th>Aksi</th></tr></thead>
       <tbody>
-        {% for ev in items %}
-        <tr>
-          <td><strong>{{ ev.title }}</strong><br><small style="color:var(--vx-muted)">{{ ev.category }}</small></td>
-          <td style="white-space:nowrap">{{ ev.start_at|wib_datetime }}</td>
-          <td>{{ ev.location }}</td>
-          <td>
-            <form method="post" action="/admin/agenda/{{ ev.id }}/hapus" data-confirm="Hapus agenda ini?">
-              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-              <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
-            </form>
-          </td>
-        </tr>
-        {% endfor %}
+        {% if items.is_empty() %}
+          <tr class="vx-empty-row"><td colspan="5" class="ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Agenda</h4></td></tr>
+        {% else %}
+          {% for ev in items %}
+          <tr>
+            <td><input type="checkbox" class="ks-chk" data-chk-row value="{{ ev.id }}" /></td>
+            <td><div class="fw-600 text-heading">{{ ev.title }}</div><div class="text-muted" style="font-size:11.5px;">{{ ev.category }}</div></td>
+            <td style="white-space:nowrap;">{{ ev.start_at|wib_datetime }}</td>
+            <td>{{ ev.location }}</td>
+            <td>
+              <form method="post" action="/admin/agenda/{{ ev.id }}/hapus" data-confirm="Hapus agenda kegiatan ini?">
+                <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        {% endif %}
       </tbody>
     </table></div>
-      <div class="dt-footer">
-        <span data-dt-info></span>
-        <div class="dt-pager" data-dt-pager></div>
-      </div>
+    <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
   </div>
 
-  <div class="card"><div class="card-body">
-    <h3 class="card-title" style="margin-bottom:0.9rem">Tambah Agenda Baru</h3>
+  <div class="vx-card" style="margin-bottom:0;">
+    <div class="vx-card-head"><h3 class="vx-card-title">Tambah Agenda Baru</h3></div>
     <form method="post" action="/admin/agenda">
-      <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-      <div class="form-group"><label class="form-label">Nama Kegiatan</label><input name="title" class="form-control" required></div>
-      <div class="grid grid-2">
-        <div class="form-group"><label class="form-label">Kategori</label><input name="category" class="form-control" value="Kegiatan Sekolah"></div>
-        <div class="form-group"><label class="form-label">Lokasi</label><input name="location" class="form-control" value="SDN 2 Baderan"></div>
+      <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+      <div class="mb-3"><label>Nama Kegiatan *</label><input name="title" required /></div>
+      <div class="ks-form-grid-2 mb-3">
+        <div><label>Kategori</label><input name="category" value="Kegiatan Sekolah" /></div>
+        <div><label>Lokasi</label><input name="location" value="SDN 2 Baderan" /></div>
       </div>
-      <div class="grid grid-2">
-        <div class="form-group"><label class="form-label">Mulai (WIB)</label><input name="start_at" type="datetime-local" class="form-control" required></div>
-        <div class="form-group"><label class="form-label">Selesai (WIB)</label><input name="end_at" type="datetime-local" class="form-control" required></div>
+      <div class="ks-form-grid-2 mb-3">
+        <div><label>Mulai (WIB) *</label><input name="start_at" type="datetime-local" required /></div>
+        <div><label>Selesai (WIB) *</label><input name="end_at" type="datetime-local" required /></div>
       </div>
-      <div class="form-group"><label class="form-label">Deskripsi</label><textarea name="description" class="form-textarea"></textarea></div>
-      <button type="submit" class="btn btn-primary" style="width:100%">Simpan Agenda</button>
+      <div class="mb-3"><label>Deskripsi</label><textarea name="description" rows="3"></textarea></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Agenda</button>
     </form>
-  </div></div>
+  </div>
 </div>
 {% endblock %}

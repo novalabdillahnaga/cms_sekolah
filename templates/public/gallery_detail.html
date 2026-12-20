@@ -1,44 +1,42 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
-<section class="page-banner">
-  <div class="container">
-    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><a href="/galeri">Galeri</a><span>/</span><span>{{ gallery.title }}</span></div>
-    <h1 class="section-title">{{ gallery.title }}</h1>
-    <p class="section-sub">{{ gallery.description }}</p>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <a href="/galeri" class="btn btn-outline btn-sm" style="margin-bottom:1rem">Kembali ke Daftar Album</a>
-
-    {% if !gallery.video_embed_url.is_empty() %}
-    <div class="card" style="margin-bottom:1.5rem">
-      <div class="card-header"><h3 class="card-title">Dokumentasi Video</h3></div>
-      <div class="card-body">
-        <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:8px">
-          <iframe src="{{ gallery.video_embed_url }}" title="{{ gallery.title }}" loading="lazy" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"></iframe>
-        </div>
-      </div>
+<section class="lp-page-header">
+  <div class="lp-page-header-inner">
+    <div>
+      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <a href="/galeri">Galeri</a> / <b>{{ gallery.title }}</b></div>
+      <h1>{{ gallery.title }}</h1>
+      <p>{{ gallery.description }}</p>
     </div>
-    {% endif %}
-
-    {% if images.is_empty() %}
-      <div class="card empty-box"><img src="/static/img/illustrations/classroom-activity.webp" alt="Album"><p style="margin:0;color:var(--vx-muted)">Belum ada foto di dalam album ini.</p></div>
-    {% else %}
-      <div class="grid grid-3 grid-2-mobile">
-        {% for img in images %}
-        <figure class="card card-hover" style="margin:0">
-          <div class="thumb-ratio">
-            <img src="{{ img.image_url }}" alt="{{ img.alt_text }}" data-lightbox="{{ img.image_url }}" data-caption="{{ img.caption }}" loading="lazy">
-          </div>
-          {% if !img.caption.is_empty() %}
-          <figcaption class="card-body" style="padding:0.65rem 0.9rem;font-size:12px;color:var(--vx-muted)">{{ img.caption }}</figcaption>
-          {% endif %}
-        </figure>
-        {% endfor %}
-      </div>
-    {% endif %}
   </div>
 </section>
+
+<div class="lp-container">
+  <div class="mb-3"><a href="/galeri" class="btn btn-label-primary btn-sm">&larr; Kembali ke Daftar Album</a></div>
+
+  {% if !gallery.video_embed_url.is_empty() %}
+  <div class="vx-card">
+    <div class="vx-card-head"><h3 class="vx-card-title">Dokumentasi Video</h3></div>
+    <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:var(--r-sm);">
+      <iframe src="{{ gallery.video_embed_url }}" title="{{ gallery.title }}" loading="lazy" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if images.is_empty() %}
+    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Foto di Album Ini</h4></div>
+  {% else %}
+    <div class="lp-grid-3">
+      {% for img in images %}
+      <figure class="ks-card" style="margin:0;">
+        <div class="ks-card-media">
+          <img src="{{ img.image_url }}" alt="{{ img.alt_text }}" data-lightbox="{{ img.image_url }}" data-caption="{{ img.caption }}" loading="lazy" />
+        </div>
+        {% if !img.caption.is_empty() %}
+        <figcaption style="padding:10px 14px;font-size:12.2px;color:var(--vx-muted);">{{ img.caption }}</figcaption>
+        {% endif %}
+      </figure>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
 {% endblock %}

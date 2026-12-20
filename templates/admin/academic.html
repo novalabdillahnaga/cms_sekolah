@@ -1,28 +1,41 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
+<div class="vx-page-banner">
+  <div>
+    <div class="vx-breadcrumb mb-1">Akademik / <b>Program, Ekskul &amp; Kalender</b></div>
+    <h2 class="vx-page-title">Kelola Akademik &amp; Ekstrakurikuler</h2>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Atur program pembiasaan, ekstrakurikuler, serta impor/ekspor kalender pendidikan semester.</p>
+    <div class="action-group mt-3" style="gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('kalender')">Impor Kalender (Excel/CSV)</button>
+      <a href="/api/v1/admin/export/kalender?format=xls" class="btn btn-label-primary btn-sm">Ekspor Kalender Excel</a>
+    </div>
+  </div>
+  <img class="vx-page-banner-art" src="/static/img/illustrations/classroom-activity.webp" alt="Akademik" />
+</div>
+
 <div>
-  <div class="vx-tabs" data-tab-group>
-    <button type="button" class="vx-tab-btn active" data-tab-target="tabProgram">Program Sekolah</button>
-    <button type="button" class="vx-tab-btn" data-tab-target="tabEkskul">Ekstrakurikuler</button>
-    <button type="button" class="vx-tab-btn" data-tab-target="tabKalender">Kalender Pendidikan</button>
+  <div class="ks-tab-bar" data-ks-tabs>
+    <button type="button" class="ks-tab-btn active" data-tab-target="tabProgram">Program Sekolah ({{ programs.len() }})</button>
+    <button type="button" class="ks-tab-btn" data-tab-target="tabEkskul">Ekstrakurikuler ({{ extracurriculars.len() }})</button>
+    <button type="button" class="ks-tab-btn" data-tab-target="tabKalender">Kalender Pendidikan ({{ calendars.len() }})</button>
   </div>
 
   <!-- Tab 1: Program -->
-  <div id="tabProgram" class="vx-tab-pane active">
-    <div class="grid grid-admin-split">
-      <div class="card">
-        <div class="card-header"><h2 class="card-title">Program Unggulan &amp; Pembiasaan</h2></div>
-        <div class="table-wrap"><table class="vx-table">
+  <div id="tabProgram" class="ks-tab-pane active">
+    <div class="ks-admin-split">
+      <div class="vx-card" style="margin-bottom:0;">
+        <div class="vx-card-head"><h3 class="vx-card-title">Program Unggulan &amp; Pembiasaan</h3></div>
+        <div class="table-wrap"><table class="data-table">
           <thead><tr><th>Program</th><th>Jadwal</th><th>Aksi</th></tr></thead>
           <tbody>
             {% for p in programs %}
             <tr>
-              <td><span class="badge badge-success">{{ p.category }}</span><br><strong>{{ p.title }}</strong><br><small style="color:var(--vx-muted)">{{ p.summary }}</small></td>
+              <td><span class="badge b-green mb-1">{{ p.category }}</span><div class="fw-600 text-heading">{{ p.title }}</div><div class="text-muted" style="font-size:11.8px;">{{ p.summary }}</div></td>
               <td>{{ p.schedule_info }}</td>
               <td>
                 <form method="post" action="/admin/akademik/program/{{ p.id }}/hapus" data-confirm="Hapus program ini?">
-                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-                  <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                  <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
                 </form>
               </td>
             </tr>
@@ -31,38 +44,38 @@
         </table></div>
       </div>
 
-      <div class="card"><div class="card-body">
-        <h3 class="card-title" style="margin-bottom:0.9rem">Tambah Program Sekolah</h3>
+      <div class="vx-card" style="margin-bottom:0;">
+        <div class="vx-card-head"><h3 class="vx-card-title">Tambah Program Sekolah</h3></div>
         <form method="post" action="/admin/akademik/program">
-          <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-          <div class="form-group"><label class="form-label">Nama Program</label><input name="title" class="form-control" required></div>
-          <div class="grid grid-2">
-            <div class="form-group"><label class="form-label">Kategori</label><input name="category" class="form-control" value="Unggulan"></div>
-            <div class="form-group"><label class="form-label">Jadwal</label><input name="schedule_info" class="form-control" placeholder="Senin - Kamis"></div>
+          <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+          <div class="mb-3"><label>Nama Program *</label><input name="title" required /></div>
+          <div class="ks-form-grid-2 mb-3">
+            <div><label>Kategori</label><input name="category" value="Unggulan" /></div>
+            <div><label>Jadwal</label><input name="schedule_info" placeholder="Senin - Kamis" /></div>
           </div>
-          <div class="form-group"><label class="form-label">Ringkasan</label><textarea name="summary" class="form-textarea" required></textarea></div>
-          <button type="submit" class="btn btn-primary" style="width:100%">Simpan Program</button>
+          <div class="mb-3"><label>Ringkasan *</label><textarea name="summary" rows="3" required></textarea></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Program</button>
         </form>
-      </div></div>
+      </div>
     </div>
   </div>
 
   <!-- Tab 2: Ekstrakurikuler -->
-  <div id="tabEkskul" class="vx-tab-pane">
-    <div class="grid grid-admin-split">
-      <div class="card">
-        <div class="card-header"><h2 class="card-title">Daftar Ekstrakurikuler</h2></div>
-        <div class="table-wrap"><table class="vx-table">
+  <div id="tabEkskul" class="ks-tab-pane">
+    <div class="ks-admin-split">
+      <div class="vx-card" style="margin-bottom:0;">
+        <div class="vx-card-head"><h3 class="vx-card-title">Daftar Ekstrakurikuler</h3></div>
+        <div class="table-wrap"><table class="data-table">
           <thead><tr><th>Ekskul</th><th>Pembina &amp; Jadwal</th><th>Aksi</th></tr></thead>
           <tbody>
             {% for ex in extracurriculars %}
             <tr>
-              <td><strong>{{ ex.name }}</strong><br><small style="color:var(--vx-muted)">{{ ex.description }}</small></td>
-              <td>{{ ex.coach_name }}<br><span class="badge badge-info">{{ ex.schedule_text }}</span></td>
+              <td><div class="fw-600 text-heading">{{ ex.name }}</div><div class="text-muted" style="font-size:11.8px;">{{ ex.description }}</div></td>
+              <td>{{ ex.coach_name }}<br><span class="badge b-teal">{{ ex.schedule_text }}</span></td>
               <td>
                 <form method="post" action="/admin/akademik/ekskul/{{ ex.id }}/hapus" data-confirm="Hapus ekstrakurikuler ini?">
-                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-                  <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                  <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
                 </form>
               </td>
             </tr>
@@ -71,63 +84,69 @@
         </table></div>
       </div>
 
-      <div class="card"><div class="card-body">
-        <h3 class="card-title" style="margin-bottom:0.9rem">Tambah Ekstrakurikuler</h3>
+      <div class="vx-card" style="margin-bottom:0;">
+        <div class="vx-card-head"><h3 class="vx-card-title">Tambah Ekstrakurikuler</h3></div>
         <form method="post" action="/admin/akademik/ekskul">
-          <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-          <div class="form-group"><label class="form-label">Nama Ekstrakurikuler</label><input name="name" class="form-control" required></div>
-          <div class="grid grid-2">
-            <div class="form-group"><label class="form-label">Pembina</label><input name="coach_name" class="form-control" required></div>
-            <div class="form-group"><label class="form-label">Jadwal Latihan</label><input name="schedule_text" class="form-control" placeholder="Jumat, 14.00 WIB"></div>
+          <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+          <div class="mb-3"><label>Nama Ekstrakurikuler *</label><input name="name" required /></div>
+          <div class="ks-form-grid-2 mb-3">
+            <div><label>Pembina *</label><input name="coach_name" required /></div>
+            <div><label>Jadwal Latihan</label><input name="schedule_text" placeholder="Jumat, 14.00 WIB" /></div>
           </div>
-          <div class="form-group"><label class="form-label">Deskripsi</label><textarea name="description" class="form-textarea"></textarea></div>
-          <button type="submit" class="btn btn-primary" style="width:100%">Simpan Ekskul</button>
+          <div class="mb-3"><label>Deskripsi</label><textarea name="description" rows="3"></textarea></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Ekskul</button>
         </form>
-      </div></div>
+      </div>
     </div>
   </div>
 
-  <!-- Tab 3: Kalender Pendidikan -->
-  <div id="tabKalender" class="vx-tab-pane">
-    <div class="grid grid-admin-split">
-      <div class="card">
-        <div class="card-header"><h2 class="card-title">Kalender Pendidikan</h2></div>
-        <div class="table-wrap"><table class="vx-table">
-          <thead><tr><th>Kegiatan</th><th>Periode</th><th>Aksi</th></tr></thead>
+  <!-- Tab 3: Kalender Pendidikan (with Bulk Delete + Import/Export) -->
+  <div id="tabKalender" class="ks-tab-pane">
+    <div class="ks-admin-split">
+      <div class="vx-card" id="tblCalCard" data-simba-dt data-bulk-entity="kalender" data-per-page="25" style="margin-bottom:0;">
+        <div class="vx-card-head">
+          <h3 class="vx-card-title">Kalender Pendidikan</h3>
+          <button type="button" class="btn btn-label-primary btn-xs" onclick="bukaModalImporMassal('kalender')">Impor Excel/CSV</button>
+        </div>
+        <div class="bulk-bar hidden"></div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th style="width:36px;"><input type="checkbox" class="ks-chk" data-chk-all /></th><th>Kegiatan</th><th>Periode</th><th>Aksi</th></tr></thead>
           <tbody>
             {% for c in calendars %}
             <tr>
-              <td><span class="badge badge-neutral">{{ c.academic_year }} &middot; {{ c.semester }}</span><br><strong>{{ c.title }}</strong></td>
-              <td style="white-space:nowrap">{{ c.start_date }} s.d. {{ c.end_date }}</td>
+              <td><input type="checkbox" class="ks-chk" data-chk-row value="{{ c.id }}" /></td>
+              <td><span class="badge b-gray mb-1">{{ c.academic_year }} &middot; {{ c.semester }}</span><div class="fw-600 text-heading">{{ c.title }}</div></td>
+              <td style="white-space:nowrap;">{{ c.start_date }} s.d. {{ c.end_date }}</td>
               <td>
                 <form method="post" action="/admin/akademik/kalender/{{ c.id }}/hapus" data-confirm="Hapus jadwal ini?">
-                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-                  <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+                  <button type="submit" class="btn btn-danger btn-xs">Hapus</button>
                 </form>
               </td>
             </tr>
             {% endfor %}
           </tbody>
         </table></div>
+        <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
       </div>
 
-      <div class="card"><div class="card-body">
-        <h3 class="card-title" style="margin-bottom:0.9rem">Tambah Jadwal Kalender</h3>
+      <div class="vx-card" style="margin-bottom:0;">
+        <div class="vx-card-head"><h3 class="vx-card-title">Tambah Jadwal Kalender</h3></div>
         <form method="post" action="/admin/akademik/kalender">
-          <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-          <div class="grid grid-2">
-            <div class="form-group"><label class="form-label">Tahun Ajaran</label><input name="academic_year" class="form-control" value="2026/2027"></div>
-            <div class="form-group"><label class="form-label">Semester</label><select name="semester" class="form-select"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
+          <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+          <div class="ks-form-grid-2 mb-3">
+            <div><label>Tahun Ajaran</label><input name="academic_year" value="2026/2027" /></div>
+            <div><label>Semester</label><select name="semester"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
           </div>
-          <div class="form-group"><label class="form-label">Nama Kegiatan</label><input name="title" class="form-control" required></div>
-          <div class="grid grid-2">
-            <div class="form-group"><label class="form-label">Tanggal Mulai</label><input name="start_date" type="date" class="form-control" required></div>
-            <div class="form-group"><label class="form-label">Tanggal Selesai</label><input name="end_date" type="date" class="form-control" required></div>
+          <div class="mb-3"><label>Nama Kegiatan *</label><input name="title" required /></div>
+          <div class="ks-form-grid-2 mb-3">
+            <div><label>Tanggal Mulai *</label><input name="start_date" type="date" required /></div>
+            <div><label>Tanggal Selesai *</label><input name="end_date" type="date" required /></div>
           </div>
-          <div class="form-group"><label class="form-label">Catatan</label><input name="notes" class="form-control"></div>
-          <button type="submit" class="btn btn-primary" style="width:100%">Simpan Jadwal</button>
+          <div class="mb-3"><label>Catatan</label><input name="notes" /></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Jadwal</button>
         </form>
-      </div></div>
+      </div>
     </div>
   </div>
 </div>

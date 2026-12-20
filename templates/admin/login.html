@@ -1,49 +1,77 @@
 <!doctype html>
-<html lang="id" data-theme="light">
+<html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Masuk Admin | {{ school_name }}</title>
-  <script>try{var t=localStorage.getItem('sdn2_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/vuexy.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk Pengelola | KABAR SDUBA</title>
+  <link rel="icon" type="image/png" href="/static/img/favicon-ks.png" />
+  <script>try{var t=localStorage.getItem('vx_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="/static/css/style.css?v=2.0" />
+  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.0" />
 </head>
-<body class="auth-page">
-  <div class="card auth-card">
-    <div class="card-body" style="padding:1.85rem">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.15rem">
-        <div style="display:flex;align-items:center;gap:0.65rem">
-          <span class="brand-mark">SD</span>
-          <div class="brand-text">
-            <strong>{{ school_name }}</strong>
-            <span>Vuexy CMS Panel</span>
+<body>
+  <div class="auth-cover-shell">
+    <div class="auth-cover-left">
+      <div class="auth-cover-stage">
+        <div class="auth-stage-brand">
+          <img src="/static/img/logo-sekolah.png" alt="Logo Sekolah" style="width:36px;height:36px;object-fit:contain;" />
+          <div>
+            <div class="fw-700 text-heading" style="font-size:14px;line-height:1.2;">{{ school_name }}</div>
+            <div class="text-muted" style="font-size:11px;">KABAR SDUBA &middot; Portal Informasi Sekolah</div>
           </div>
         </div>
-        <img src="/static/img/illustrations/admin-welcome.webp" alt="Admin" style="width:58px">
+
+        <div class="auth-cover-visual">
+          <img class="vx-illus-img" src="/static/img/illustrations/admin-welcome.webp" alt="Portal Pengelola KABAR SDUBA" />
+          <div class="auth-cover-caption">
+            <span class="badge b-indigo">Impor / Ekspor Excel</span>
+            <span class="badge b-green">Perlindungan UU PDP</span>
+            <span class="badge b-teal">Kompresi WebP Otomatis</span>
+          </div>
+        </div>
       </div>
+    </div>
 
-      <h1 style="font-size:1.15rem;margin-bottom:0.2rem">Selamat Datang Kembali</h1>
-      <p style="font-size:12.25px;color:var(--vx-muted);margin-bottom:1.15rem">Masuk menggunakan akun operator atau guru terdaftar.</p>
-
-      {% if let Some(err) = error %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
-
-      <form method="post" action="/admin/login">
-        <div class="form-group">
-          <label class="form-label" for="email">Email</label>
-          <input id="email" name="email" type="email" class="form-control" required autofocus autocomplete="username">
+    <div class="auth-cover-right">
+      <div class="auth-form-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <div style="display:flex;align-items:center;gap:11px;" title="KABAR SDUBA">
+            <img class="vx-brand-logo-ks" src="/static/img/logo-kabar-sduba.webp" alt="Logo KABAR SDUBA" />
+            <span class="vx-brand-text" style="font-size:17px;">KABAR SDUBA</span>
+          </div>
+          <button type="button" class="vx-icon-btn" onclick="toggleTheme()" title="Ganti Tema" data-theme-btn>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="password">Kata Sandi</label>
-          <input id="password" name="password" type="password" class="form-control" required autocomplete="current-password">
+
+        <h2 style="margin:0 0 6px;font-size:21px;">Selamat Datang!</h2>
+        <p class="text-muted" style="margin:0 0 22px;font-size:13px;">Silakan masuk dengan akun Super Admin, Operator, atau Guru terdaftar untuk mengelola portal sekolah.</p>
+
+        {% if let Some(err) = error %}<div class="ks-alert ks-alert-danger">{{ err }}</div>{% endif %}
+
+        <form method="post" action="/admin/login">
+          <div class="mb-3">
+            <label for="email">Email Pengelola</label>
+            <input id="email" name="email" type="email" required autofocus autocomplete="username" placeholder="admin@sdn2baderan.my.id" />
+          </div>
+          <div class="mb-2">
+            <label for="loginPass">Kata Sandi</label>
+            <div class="pass-wrap">
+              <input id="loginPass" name="password" type="password" required autocomplete="current-password" placeholder="············" />
+              <button type="button" class="pass-eye" onclick="togglePassVisibility('loginPass')" title="Tampilkan / Sembunyikan">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary mt-3" style="width:100%;padding:10px;">Masuk ke Dashboard</button>
+        </form>
+
+        <div class="mt-4" style="text-align:center;font-size:12.8px;">
+          <a href="/" class="text-primary fw-500">Kembali ke Halaman Depan</a>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.25rem">Masuk ke Dashboard</button>
-      </form>
-      <div style="text-align:center;margin-top:1rem">
-        <a href="/" style="font-size:12px;color:var(--vx-muted)">Kembali ke Beranda Publik</a>
       </div>
     </div>
   </div>
+  <script src="/static/js/portal.js?v=2.0"></script>
 </body>
 </html>

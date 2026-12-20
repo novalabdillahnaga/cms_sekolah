@@ -1,19 +1,27 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div class="card"><div class="card-body">
-  <h2 class="card-title" style="margin-bottom:0.9rem">Kelola Halaman SPMB (Permendikdasmen No. 3/2025)</h2>
+<div class="vx-page-banner">
+  <div>
+    <div class="vx-breadcrumb mb-1">Layanan / <b>Halaman SPMB</b></div>
+    <h2 class="vx-page-title">Kelola Panduan SPMB</h2>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Perbarui syarat jalur domisili, afirmasi, mutasi, dan jadwal daftar ulang sesuai Permendikdasmen No. 3/2025.</p>
+  </div>
+  <img class="vx-page-banner-art" src="/static/img/illustrations/spmb-faq.webp" alt="SPMB" />
+</div>
+
+<div class="vx-card">
   <form method="post" action="/admin/spmb">
-    <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-    <div class="grid grid-2">
-      <div class="form-group"><label class="form-label">Judul Halaman</label><input name="title" class="form-control" value="{{ page.title }}" required></div>
-      <div class="form-group"><label class="form-label">Meta Title SEO</label><input name="meta_title" class="form-control" value="{{ page.meta_title }}"></div>
+    <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+    <div class="ks-form-grid-2 mb-3">
+      <div><label>Judul Halaman *</label><input name="title" value="{{ page.title }}" required /></div>
+      <div><label>Meta Title SEO</label><input name="meta_title" value="{{ page.meta_title }}" /></div>
     </div>
-    <div class="grid grid-2">
-      <div class="form-group"><label class="form-label">Subjudul</label><input name="subtitle" class="form-control" value="{{ page.subtitle }}"></div>
-      <div class="form-group"><label class="form-label">Meta Description SEO</label><input name="meta_description" class="form-control" value="{{ page.meta_description }}"></div>
+    <div class="ks-form-grid-2 mb-3">
+      <div><label>Subjudul</label><input name="subtitle" value="{{ page.subtitle }}" /></div>
+      <div><label>Meta Description SEO</label><input name="meta_description" value="{{ page.meta_description }}" /></div>
     </div>
-    <div class="form-group"><label class="form-label">Konten Panduan SPMB (HTML)</label><textarea name="content_html" class="form-textarea" style="min-height:280px" required>{{ page.content_html }}</textarea></div>
+    <div class="mb-3"><label>Konten Panduan SPMB (HTML) *</label><textarea name="content_html" rows="12" required>{{ page.content_html }}</textarea></div>
     <button type="submit" class="btn btn-primary">Simpan Perubahan SPMB</button>
   </form>
-</div></div>
+</div>
 {% endblock %}
