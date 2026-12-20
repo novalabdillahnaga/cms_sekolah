@@ -1,8 +1,23 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div class="card">
+<div class="card" data-simba-table data-per-page="15">
   <div class="card-header"><h2 class="card-title">Log Audit Aktivitas Sistem (60 Terakhir)</h2></div>
-  <div class="table-wrap"><table class="vx-table">
+
+      <div class="dt-toolbar" style="grid-template-columns:1fr 165px">
+        <div class="dt-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" class="form-control dt-search-input" data-dt-search placeholder="Cari operator, aksi, atau ringkasan...">
+        </div>
+        <select class="form-select" data-dt-filter>
+          <option value="">Semua Aksi</option>
+          <option value="LOGIN">LOGIN</option>
+          <option value="CREATE">CREATE</option>
+          <option value="UPDATE">UPDATE</option>
+          <option value="DELETE">DELETE</option>
+          <option value="UPLOAD">UPLOAD</option>
+        </select>
+      </div>
+      <div class="table-wrap"><table class="vx-table">
     <thead><tr><th>Waktu (WIB)</th><th>Operator</th><th>Aksi</th><th>Modul</th><th>Ringkasan</th></tr></thead>
     <tbody>
       {% for log in logs %}
@@ -16,5 +31,9 @@
       {% endfor %}
     </tbody>
   </table></div>
+      <div class="dt-footer">
+        <span data-dt-info></span>
+        <div class="dt-pager" data-dt-pager></div>
+      </div>
 </div>
 {% endblock %}

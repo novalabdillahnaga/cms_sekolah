@@ -1,9 +1,22 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
 <div class="grid grid-admin-split">
-  <div class="card">
+  <div class="card" data-simba-table data-per-page="8">
     <div class="card-header"><h2 class="card-title">Daftar Pengumuman</h2></div>
-    <div class="table-wrap"><table class="vx-table">
+
+      <div class="dt-toolbar" style="grid-template-columns:1fr 165px">
+        <div class="dt-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" class="form-control dt-search-input" data-dt-search placeholder="Cari judul pengumuman...">
+        </div>
+        <select class="form-select" data-dt-filter>
+          <option value="">Semua Prioritas</option>
+          <option value="mendesak">Mendesak</option>
+          <option value="penting">Penting</option>
+          <option value="normal">Normal</option>
+        </select>
+      </div>
+      <div class="table-wrap"><table class="vx-table">
       <thead><tr><th>Judul</th><th>Prioritas</th><th>Berlaku s.d.</th><th>Aksi</th></tr></thead>
       <tbody>
         {% for a in items %}
@@ -28,6 +41,10 @@
         {% endfor %}
       </tbody>
     </table></div>
+      <div class="dt-footer">
+        <span data-dt-info></span>
+        <div class="dt-pager" data-dt-pager></div>
+      </div>
   </div>
 
   <div class="card"><div class="card-body">

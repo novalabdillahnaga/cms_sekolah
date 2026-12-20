@@ -16,7 +16,7 @@
     {% if !query.is_empty() %}
       <p style="color:var(--vx-muted);margin-bottom:1rem;font-size:12.5px">Menampilkan {{ results.len() }} hasil untuk <strong>"{{ query }}"</strong></p>
       {% if results.is_empty() %}
-        <div class="card empty-box"><img src="/static/img/vectors/empty-state.svg" alt="Tidak ditemukan"><p style="margin:0;color:var(--vx-muted)">Tidak ada hasil yang cocok. Coba kata kunci lain.</p></div>
+        <div class="card empty-box"><img src="/static/img/illustrations/spmb-faq.webp" alt="Tidak ditemukan"><p style="margin:0;color:var(--vx-muted)">Tidak ada hasil yang cocok. Coba kata kunci lain.</p></div>
       {% else %}
         <div class="grid">
           {% for r in results %}

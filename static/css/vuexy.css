@@ -1,53 +1,82 @@
 /* ============================================================================
-   SDN 2 BADERAN — 100% VUEXY MODERNIST DESIGN SYSTEM (v1.2)
-   Tipografi Modernist: Public Sans + Poppins | Crisp Compact Scale (13.25px)
-   Mobile-First 1-Row 2-Col | Zero Spinner | Flat Vector Ready
+   SDN 2 BADERAN — 100% VUEXY FRONT PAGE + VERTICAL DASHBOARD + SIMBA UI (v1.3)
+   Tipografi: Poppins & Public Sans (13.25px compact modernist)
+   Mode: Light & Dark | Breakpoints: >=1200px, 768-1199px, <=767px
    ============================================================================ */
 
 :root {
   --vx-bg: #f8f7fa;
   --vx-surface: #ffffff;
-  --vx-surface-alt: #f4f3f8;
+  --vx-surface-alt: #f3f2f7;
+  --vx-surface-glass: rgba(255, 255, 255, 0.80);
+  --vx-surface-glass-border: rgba(255, 255, 255, 0.92);
+
   --vx-primary: #7367f0;
   --vx-primary-hover: #685dd8;
-  --vx-primary-soft: rgba(115, 103, 240, 0.12);
+  --vx-primary-soft: rgba(115, 103, 240, 0.14);
   --vx-primary-soft-2: rgba(115, 103, 240, 0.06);
   --vx-primary-grad: linear-gradient(72.47deg, #7367f0 22.16%, rgba(115, 103, 240, 0.78) 76.47%);
+  --vx-hero-card-grad: linear-gradient(118deg, #7367f0 0%, #9187f5 100%);
 
   --vx-success: #28c76f;
-  --vx-success-soft: rgba(40, 199, 111, 0.14);
+  --vx-success-soft: rgba(40, 199, 111, 0.15);
   --vx-info: #00bad1;
-  --vx-info-soft: rgba(0, 186, 209, 0.14);
+  --vx-info-soft: rgba(0, 186, 209, 0.15);
   --vx-warning: #ff9f43;
-  --vx-warning-soft: rgba(255, 159, 67, 0.15);
+  --vx-warning-soft: rgba(255, 159, 67, 0.16);
   --vx-danger: #ea5455;
-  --vx-danger-soft: rgba(234, 84, 85, 0.14);
+  --vx-danger-soft: rgba(234, 84, 85, 0.15);
 
   --vx-heading: #2f2b3d;
-  --vx-text: #5d596c;
-  --vx-muted: #807b8c;
-  --vx-light: #a5a2ad;
-  --vx-border: #ecebf1;
-  --vx-border-strong: #dbdade;
+  --vx-text: #444050;
+  --vx-muted: #6d6b77;
+  --vx-light: #9e9aa8;
+  --vx-border: #e6e6eb;
+  --vx-border-strong: #d5d4de;
 
   --vx-r-xs: 5px;
   --vx-r-sm: 6px;
   --vx-r: 8px;
   --vx-r-lg: 12px;
 
-  --vx-shadow-xs: 0 0.125rem 0.375rem 0 rgba(47, 43, 61, 0.05);
-  --vx-shadow: 0 0.1875rem 0.75rem 0 rgba(47, 43, 61, 0.065);
-  --vx-shadow-md: 0 0.375rem 1.25rem 0 rgba(47, 43, 61, 0.10);
+  --vx-shadow-xs: 0 0.125rem 0.375rem rgba(47, 43, 61, 0.06);
+  --vx-shadow: 0 0.1875rem 0.75rem rgba(47, 43, 61, 0.075);
+  --vx-shadow-md: 0 0.375rem 1.25rem rgba(47, 43, 61, 0.11);
+  --vx-shadow-lg: 0 0.75rem 2.25rem rgba(47, 43, 61, 0.13);
   --vx-ease: 180ms cubic-bezier(0.25, 0.8, 0.25, 1);
-  --vx-sidebar-w: 252px;
+  --vx-sidebar-w: 258px;
+}
+
+[data-theme="dark"] {
+  --vx-bg: #25293c;
+  --vx-surface: #2f3349;
+  --vx-surface-alt: #363b54;
+  --vx-surface-glass: rgba(47, 51, 73, 0.86);
+  --vx-surface-glass-border: rgba(255, 255, 255, 0.08);
+
+  --vx-heading: #e4e6f4;
+  --vx-text: #cfd3ec;
+  --vx-muted: #9b9fb8;
+  --vx-light: #7983bb;
+  --vx-border: #434968;
+  --vx-border-strong: #535a7e;
+
+  --vx-shadow-xs: 0 0.125rem 0.45rem rgba(15, 20, 34, 0.26);
+  --vx-shadow: 0 0.25rem 1rem rgba(15, 20, 34, 0.32);
+  --vx-shadow-md: 0 0.5rem 1.5rem rgba(15, 20, 34, 0.42);
+  --vx-shadow-lg: 0 1rem 2.5rem rgba(15, 20, 34, 0.50);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 
-body {
+html, body {
   margin: 0;
-  font-family: 'Public Sans', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  padding: 0;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: 'Poppins', 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 13.25px;
   line-height: 1.62;
   color: var(--vx-text);
@@ -59,7 +88,7 @@ a { color: var(--vx-primary); text-decoration: none; transition: color var(--vx-
 a:hover { color: var(--vx-primary-hover); }
 
 h1, h2, h3, h4, h5 {
-  font-family: 'Public Sans', 'Poppins', sans-serif;
+  font-family: 'Poppins', 'Public Sans', sans-serif;
   color: var(--vx-heading);
   margin: 0 0 0.5rem;
   font-weight: 600;
@@ -68,34 +97,56 @@ h1, h2, h3, h4, h5 {
 }
 p { margin: 0 0 0.85rem; }
 
-/* Container & Section Rhythm */
-.container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 1.15rem; }
-.section { padding: 3rem 0; }
-.section-alt { background: var(--vx-surface); border-top: 1px solid var(--vx-border); border-bottom: 1px solid var(--vx-border); }
-.section-sm { padding: 2rem 0; }
+/* Containers & Sections */
+.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; }
+.section { padding: 3.5rem 0; }
+.section-alt {
+  background: var(--vx-surface);
+  border-top: 1px solid var(--vx-border);
+  border-bottom: 1px solid var(--vx-border);
+}
+.section-sm { padding: 2.25rem 0; }
 
+.section-heading-center { text-align: center; max-width: 640px; margin: 0 auto 2.25rem; }
 .section-header {
   display: flex; justify-content: space-between; align-items: flex-end;
-  gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+  gap: 1rem; margin-bottom: 1.65rem; flex-wrap: wrap;
 }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 0.35rem;
-  font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
   color: var(--vx-primary); background: var(--vx-primary-soft);
-  padding: 0.24rem 0.62rem; border-radius: var(--vx-r-xs); margin-bottom: 0.5rem;
+  padding: 0.25rem 0.68rem; border-radius: var(--vx-r-xs); margin-bottom: 0.6rem;
 }
-.section-title { font-size: clamp(1.22rem, 1.9vw, 1.52rem); margin-bottom: 0.2rem; }
-.section-sub { font-size: 12.75px; color: var(--vx-muted); margin: 0; max-width: 62ch; }
+.section-title { font-size: clamp(1.25rem, 2.1vw, 1.62rem); margin-bottom: 0.3rem; }
+.section-sub { font-size: 13px; color: var(--vx-muted); margin: 0; }
 
-/* Grid Layouts */
-.grid { display: grid; gap: 1.15rem; }
+/* Vuexy Underline Accent on Keywords */
+.vx-title-accent { position: relative; z-index: 1; display: inline-block; }
+.vx-title-accent::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 8px;
+  background: linear-gradient(90deg, rgba(115, 103, 240, 0.32), rgba(0, 186, 209, 0.26));
+  border-radius: 4px; z-index: -1;
+}
+
+/* 12-Column Responsive Grid System (Vuexy + SIMBA) */
+.vx-grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem; }
+.col-span-12 { grid-column: span 12; }
+.col-span-8 { grid-column: span 8; }
+.col-span-7 { grid-column: span 7; }
+.col-span-6 { grid-column: span 6; }
+.col-span-5 { grid-column: span 5; }
+.col-span-4 { grid-column: span 4; }
+.col-span-3 { grid-column: span 3; }
+
+.grid { display: grid; gap: 1.2rem; }
 .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.grid-sidebar { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+.grid-sidebar { grid-template-columns: minmax(0, 1fr) 330px; align-items: start; }
 .grid-admin-split { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; }
 
-/* Vuexy Smooth Cards */
+/* Cards (Vuexy Signature Elevation) */
 .card {
   background: var(--vx-surface);
   border-radius: var(--vx-r);
@@ -105,101 +156,112 @@ p { margin: 0 0 0.85rem; }
   transition: transform var(--vx-ease), box-shadow var(--vx-ease), border-color var(--vx-ease);
 }
 .card-hover:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: var(--vx-shadow-md);
-  border-color: rgba(115, 103, 240, 0.28);
+  border-color: rgba(115, 103, 240, 0.35);
 }
 .card-header {
-  padding: 0.9rem 1.15rem;
+  padding: 0.95rem 1.2rem;
   border-bottom: 1px solid var(--vx-border);
   display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
 }
-.card-title { font-size: 0.93rem; font-weight: 600; margin: 0; color: var(--vx-heading); }
-.card-body { padding: 1.15rem; }
+.card-title { font-size: 0.95rem; font-weight: 600; margin: 0; color: var(--vx-heading); }
+.card-subtitle { font-size: 11.75px; color: var(--vx-muted); margin: 0.1rem 0 0; }
+.card-body { padding: 1.2rem; }
 
-/* Buttons (Crisp Modernist Sizing) */
+/* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
-  padding: 0.48rem 0.95rem;
+  padding: 0.5rem 1rem;
   font-family: inherit; font-size: 12.5px; font-weight: 500;
   border-radius: var(--vx-r-sm); border: 1px solid transparent;
   cursor: pointer; transition: all var(--vx-ease); line-height: 1.3; white-space: nowrap;
 }
-.btn-xs { padding: 0.28rem 0.6rem; font-size: 11.5px; }
-.btn-sm { padding: 0.36rem 0.76rem; font-size: 12px; }
+.btn-xs { padding: 0.28rem 0.62rem; font-size: 11.5px; }
+.btn-sm { padding: 0.38rem 0.8rem; font-size: 12px; }
+.btn-icon {
+  width: 34px; height: 34px; padding: 0; border-radius: var(--vx-r-sm);
+  background: transparent; border: 1px solid transparent; color: var(--vx-text);
+  display: inline-grid; place-items: center; cursor: pointer; transition: all var(--vx-ease);
+}
+.btn-icon:hover { background: var(--vx-primary-soft); color: var(--vx-primary); }
+
 .btn-primary {
   background: var(--vx-primary); color: #fff;
-  box-shadow: 0 2px 6px rgba(115, 103, 240, 0.32);
+  box-shadow: 0 3px 10px rgba(115, 103, 240, 0.34);
 }
-.btn-primary:hover { background: var(--vx-primary-hover); color: #fff; box-shadow: 0 4px 12px rgba(115, 103, 240, 0.38); }
+.btn-primary:hover { background: var(--vx-primary-hover); color: #fff; box-shadow: 0 5px 14px rgba(115, 103, 240, 0.42); }
 .btn-soft { background: var(--vx-primary-soft); color: var(--vx-primary); }
-.btn-soft:hover { background: rgba(115, 103, 240, 0.2); color: var(--vx-primary-hover); }
-.btn-outline { background: var(--vx-surface); border-color: var(--vx-border-strong); color: var(--vx-text); }
+.btn-soft:hover { background: rgba(115, 103, 240, 0.22); color: var(--vx-primary-hover); }
+.btn-outline { background: transparent; border-color: var(--vx-border-strong); color: var(--vx-text); }
 .btn-outline:hover { border-color: var(--vx-primary); color: var(--vx-primary); background: var(--vx-primary-soft-2); }
 .btn-success { background: var(--vx-success); color: #fff; }
 .btn-success-soft { background: var(--vx-success-soft); color: #1b9651; }
 .btn-warning-soft { background: var(--vx-warning-soft); color: #c4721d; }
 .btn-danger { background: var(--vx-danger); color: #fff; }
 .btn-danger-soft { background: var(--vx-danger-soft); color: var(--vx-danger); }
-.btn-danger-soft:hover { background: rgba(234, 84, 85, 0.22); }
+.btn-danger-soft:hover { background: rgba(234, 84, 85, 0.24); }
 
 /* Badges */
 .badge {
   display: inline-flex; align-items: center; gap: 0.25rem;
-  padding: 0.18rem 0.52rem; font-size: 11px; font-weight: 600;
+  padding: 0.2rem 0.56rem; font-size: 11px; font-weight: 600;
   border-radius: var(--vx-r-xs); line-height: 1.35; letter-spacing: 0.01em;
 }
 .badge-primary { background: var(--vx-primary-soft); color: var(--vx-primary); }
 .badge-success { background: var(--vx-success-soft); color: #1d9a54; }
-.badge-info { background: var(--vx-info-soft); color: #00899c; }
-.badge-warning { background: var(--vx-warning-soft); color: #c4721d; }
-.badge-danger { background: var(--vx-danger-soft); color: #cc3a3b; }
+.badge-info { background: var(--vx-info-soft); color: #0092a6; }
+.badge-warning { background: var(--vx-warning-soft); color: #d67e22; }
+.badge-danger { background: var(--vx-danger-soft); color: #dc4243; }
 .badge-neutral { background: var(--vx-surface-alt); color: var(--vx-muted); }
 
-/* ============================================================================
-   PUBLIC TOPBAR & VUEXY FRONT NAVBAR WITH SMOOTH DROPDOWNS
-   ============================================================================ */
-.pub-topbar {
-  background: var(--vx-heading);
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 11.5px;
-  padding: 0.36rem 0;
+/* Thin Progress Bars (SIMBA + Vuexy Signature) */
+.vx-progress {
+  width: 100%; height: 5px; border-radius: 99px;
+  background: var(--vx-surface-alt); overflow: hidden;
+  display: flex;
 }
-.pub-topbar-inner {
-  display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
-}
-.pub-topbar a { color: rgba(255, 255, 255, 0.9); }
-.pub-topbar a:hover { color: #fff; }
+.vx-progress-bar { height: 100%; border-radius: 99px; transition: width 400ms ease; }
 
-.pub-header {
-  position: sticky; top: 0; z-index: 50;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--vx-border);
-  box-shadow: 0 2px 10px rgba(47, 43, 61, 0.04);
+/* ============================================================================
+   1. VUEXY FLOATING GLASS NAVBAR & OFFCANVAS DRAWER (FRONT PAGES)
+   ============================================================================ */
+.vx-front-nav-wrap {
+  position: sticky; top: 0.75rem; z-index: 80;
+  padding: 0 1.25rem;
+  pointer-events: none;
 }
-.pub-nav-inner {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 0.85rem; height: 62px;
+.vx-front-nav {
+  pointer-events: auto;
+  max-width: 1200px; margin: 0 auto;
+  height: 62px; padding: 0 1.15rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.85rem;
+  background: var(--vx-surface-glass);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 2px solid var(--vx-surface-glass-border);
+  border-radius: var(--vx-r);
+  box-shadow: var(--vx-shadow);
+  transition: background var(--vx-ease), box-shadow var(--vx-ease);
 }
+
 .brand-link { display: flex; align-items: center; gap: 0.6rem; color: var(--vx-heading); flex-shrink: 0; }
 .brand-mark {
   width: 34px; height: 34px; border-radius: var(--vx-r);
   background: var(--vx-primary-grad); color: #fff;
   display: grid; place-items: center; font-weight: 700; font-size: 13px;
-  box-shadow: 0 3px 10px rgba(115, 103, 240, 0.32); flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(115, 103, 240, 0.34); flex-shrink: 0;
 }
 .brand-text strong { display: block; font-size: 13.5px; line-height: 1.2; color: var(--vx-heading); font-weight: 600; }
-.brand-text span { display: block; font-size: 11px; color: var(--vx-muted); }
+.brand-text span { display: block; font-size: 10.75px; color: var(--vx-muted); }
 
 .pub-menu {
-  display: flex; align-items: center; gap: 0.15rem;
+  display: flex; align-items: center; gap: 0.12rem;
   list-style: none; margin: 0; padding: 0;
 }
 .pub-menu > li { position: relative; }
 .pub-menu > li > a, .pub-menu > li > button {
   display: inline-flex; align-items: center; gap: 0.25rem;
-  padding: 0.42rem 0.68rem; font-family: inherit;
+  padding: 0.42rem 0.66rem; font-family: inherit;
   font-size: 12.75px; font-weight: 500; color: var(--vx-text);
   background: transparent; border: none; border-radius: var(--vx-r-sm);
   cursor: pointer; transition: all var(--vx-ease);
@@ -209,14 +271,13 @@ p { margin: 0 0 0.85rem; }
   background: var(--vx-primary-soft); color: var(--vx-primary);
 }
 
-/* Smooth Vuexy Dropdown */
 .dropdown-panel {
-  position: absolute; top: calc(100% + 6px); left: 0;
-  min-width: 210px; padding: 0.45rem;
+  position: absolute; top: calc(100% + 8px); left: 0;
+  min-width: 215px; padding: 0.45rem;
   background: var(--vx-surface); border: 1px solid var(--vx-border);
   border-radius: var(--vx-r); box-shadow: var(--vx-shadow-md);
   opacity: 0; visibility: hidden; transform: translateY(6px);
-  transition: all 160ms ease; z-index: 70;
+  transition: all 160ms ease; z-index: 90;
 }
 .pub-menu > li:hover > .dropdown-panel,
 .pub-menu > li:focus-within > .dropdown-panel,
@@ -224,64 +285,166 @@ p { margin: 0 0 0.85rem; }
   opacity: 1; visibility: visible; transform: translateY(0);
 }
 .dropdown-panel a {
-  display: block; padding: 0.44rem 0.72rem; border-radius: var(--vx-r-xs);
+  display: block; padding: 0.46rem 0.72rem; border-radius: var(--vx-r-xs);
   font-size: 12.5px; font-weight: 500; color: var(--vx-text);
 }
 .dropdown-panel a:hover { background: var(--vx-primary-soft); color: var(--vx-primary); }
 
-.nav-actions { display: flex; align-items: center; gap: 0.45rem; }
+.nav-actions { display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
 .mobile-toggle {
   display: none; background: var(--vx-surface-alt); border: 1px solid var(--vx-border);
-  border-radius: var(--vx-r-sm); width: 36px; height: 36px;
+  border-radius: var(--vx-r-sm); width: 34px; height: 34px;
   cursor: pointer; color: var(--vx-heading); place-items: center;
 }
 
+/* Front Offcanvas Drawer (Mobile & Tablet < 1200px) */
+.vx-drawer-backdrop {
+  position: fixed; inset: 0; z-index: 95;
+  background: rgba(24, 21, 38, 0.48); backdrop-filter: blur(3px);
+  opacity: 0; visibility: hidden; transition: all 200ms ease;
+}
+.vx-drawer-backdrop.open { opacity: 1; visibility: visible; }
+.vx-drawer-close {
+  display: none; align-items: center; justify-content: space-between;
+  padding-bottom: 0.85rem; margin-bottom: 0.65rem;
+  border-bottom: 1px solid var(--vx-border);
+}
+
 /* ============================================================================
-   HERO & PAGE BANNER (VUEXY FRONT STYLE + VECTOR ART)
+   2. VUEXY LANDING HERO, TEAM ARCH CARDS, FUN FACTS & FAQ ACCORDION
    ============================================================================ */
-.hero {
+.vx-landing-hero {
+  position: relative;
+  margin-top: -78px;
+  padding: 7.4rem 0 3.25rem;
   background:
-    radial-gradient(circle at 86% 18%, rgba(115, 103, 240, 0.13), transparent 42%),
-    radial-gradient(circle at 8% 82%, rgba(0, 186, 209, 0.09), transparent 38%),
-    linear-gradient(180deg, #ffffff 0%, #f8f7fa 100%);
+    radial-gradient(55% 50% at 15% 18%, rgba(115, 103, 240, 0.16), transparent 65%),
+    radial-gradient(50% 55% at 86% 20%, rgba(0, 186, 209, 0.14), transparent 65%),
+    radial-gradient(45% 45% at 50% 90%, rgba(40, 199, 111, 0.08), transparent 70%),
+    var(--vx-surface);
+  border-radius: 0 0 3.25rem 3.25rem;
   border-bottom: 1px solid var(--vx-border);
-  padding: 2.6rem 0 2.4rem;
+  text-align: center;
 }
-.hero-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 2rem; align-items: center; }
-.hero-title {
-  font-size: clamp(1.58rem, 2.65vw, 2.18rem);
-  font-weight: 700; letter-spacing: -0.025em; line-height: 1.24;
-  margin-bottom: 0.75rem;
+.vx-hero-gradient-title {
+  font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+  font-weight: 700; line-height: 1.24; letter-spacing: -0.025em;
+  background: linear-gradient(90deg, #7367f0 0%, #00bad1 55%, #28c76f 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  max-width: 22ch; margin: 0 auto 0.75rem;
 }
-.hero-title span { color: var(--vx-primary); }
-.hero-sub { font-size: 13.5px; color: var(--vx-muted); margin-bottom: 1.25rem; max-width: 54ch; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.35rem; }
-.hero-visual {
-  display: flex; align-items: center; justify-content: center;
+[data-theme="dark"] .vx-hero-gradient-title {
+  background: linear-gradient(90deg, #a79ff8 0%, #3ee1f5 55%, #58e396 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.hero-visual img {
-  width: 100%; max-width: 470px; height: auto;
-  filter: drop-shadow(0 12px 24px rgba(47, 43, 61, 0.08));
+.vx-hero-sub {
+  font-size: 13.5px; color: var(--vx-muted); max-width: 58ch;
+  margin: 0 auto 1.35rem;
+}
+.vx-hero-actions {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 0.65rem;
+  margin-bottom: 1.2rem;
+}
+.vx-hero-stage {
+  max-width: 860px; margin: 1.85rem auto 0;
+  background: var(--vx-surface);
+  border: 1px solid var(--vx-border);
+  border-radius: var(--vx-r-lg);
+  padding: 0.9rem;
+  box-shadow: var(--vx-shadow-lg);
+}
+.vx-hero-stage img {
+  width: 100%; max-height: 430px; object-fit: contain; margin: 0 auto;
+  border-radius: var(--vx-r);
 }
 
-/* Floating KPI Strip */
-.kpi-strip {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem;
-  margin-top: 1.65rem;
+/* Vuexy Useful Feature Box */
+.vx-feature-box { text-align: center; padding: 1.35rem 1.15rem; }
+.vx-feature-icon {
+  width: 52px; height: 52px; margin: 0 auto 0.85rem;
+  border-radius: 12px; display: grid; place-items: center;
+  background: var(--vx-primary-soft); color: var(--vx-primary);
 }
-.stat-card { padding: 0.95rem 1.05rem; display: flex; align-items: center; gap: 0.8rem; }
-.stat-icon {
-  width: 38px; height: 38px; border-radius: var(--vx-r-sm);
-  display: grid; place-items: center; flex-shrink: 0;
-}
-.stat-value { font-size: 1.18rem; font-weight: 700; color: var(--vx-heading); line-height: 1.15; }
-.stat-label { font-size: 11.5px; color: var(--vx-muted); }
 
-/* Page Header Banner (Subpages) */
+/* Vuexy "Our Great Team" Arch Cards (GTK) */
+.vx-team-card {
+  background: var(--vx-surface);
+  border: 1px solid var(--vx-border);
+  border-radius: 0.75rem;
+  box-shadow: var(--vx-shadow);
+  text-align: center;
+  margin-top: 2rem;
+  transition: transform var(--vx-ease), box-shadow var(--vx-ease);
+}
+.vx-team-card:hover { transform: translateY(-4px); box-shadow: var(--vx-shadow-md); }
+.vx-team-arch {
+  height: 152px;
+  border-radius: 5rem 1.25rem 0 0;
+  display: flex; align-items: flex-end; justify-content: center;
+  position: relative;
+}
+.vx-team-arch.arch-primary { background: rgba(115, 103, 240, 0.14); }
+.vx-team-arch.arch-info    { background: rgba(0, 186, 209, 0.14); }
+.vx-team-arch.arch-success { background: rgba(40, 199, 111, 0.14); }
+.vx-team-arch.arch-warning { background: rgba(255, 159, 67, 0.16); }
+.vx-team-arch img {
+  height: 176px; width: auto; max-width: 90%; object-fit: contain;
+  transform: translateY(2px);
+}
+.vx-team-body { padding: 1rem 0.9rem 1.15rem; }
+
+/* Vuexy Fun Facts Bordered KPI Cards */
+.vx-fact-card {
+  background: var(--vx-surface);
+  border-radius: var(--vx-r);
+  padding: 1.35rem 0.9rem;
+  text-align: center;
+  box-shadow: var(--vx-shadow-xs);
+  transition: transform var(--vx-ease), box-shadow var(--vx-ease);
+}
+.vx-fact-card:hover { transform: translateY(-3px); box-shadow: var(--vx-shadow-md); }
+.vx-fact-primary { border: 1px solid rgba(115, 103, 240, 0.42); }
+.vx-fact-success { border: 1px solid rgba(40, 199, 111, 0.42); }
+.vx-fact-info    { border: 1px solid rgba(0, 186, 209, 0.42); }
+.vx-fact-warning { border: 1px solid rgba(255, 159, 67, 0.45); }
+.vx-fact-icon {
+  width: 44px; height: 44px; margin: 0 auto 0.65rem;
+  border-radius: var(--vx-r); display: grid; place-items: center;
+}
+.vx-fact-val { font-size: 1.55rem; font-weight: 700; color: var(--vx-heading); line-height: 1.15; }
+.vx-fact-lbl { font-size: 12px; color: var(--vx-muted); margin-top: 0.2rem; }
+
+/* Vuexy FAQ Accordion */
+.vx-accordion { display: grid; gap: 0.65rem; }
+.vx-acc-item {
+  background: var(--vx-surface); border: 1px solid var(--vx-border);
+  border-radius: var(--vx-r); box-shadow: var(--vx-shadow-xs); overflow: hidden;
+}
+.vx-acc-btn {
+  width: 100%; padding: 0.9rem 1.1rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  background: transparent; border: none; font-family: inherit;
+  font-size: 13px; font-weight: 600; color: var(--vx-heading);
+  text-align: left; cursor: pointer;
+}
+.vx-acc-btn svg { flex-shrink: 0; transition: transform 180ms ease; color: var(--vx-muted); }
+.vx-acc-item.open .vx-acc-btn svg { transform: rotate(180deg); color: var(--vx-primary); }
+.vx-acc-body {
+  display: none; padding: 0 1.1rem 0.95rem;
+  font-size: 12.75px; color: var(--vx-muted); line-height: 1.65;
+}
+.vx-acc-item.open .vx-acc-body { display: block; }
+
+/* Page Banner (Subpages) */
 .page-banner {
-  background: linear-gradient(125deg, rgba(115, 103, 240, 0.08) 0%, rgba(0, 186, 209, 0.06) 100%);
+  margin-top: -78px;
+  padding: 6.8rem 0 2rem;
+  background:
+    radial-gradient(50% 60% at 15% 25%, rgba(115, 103, 240, 0.12), transparent 65%),
+    radial-gradient(45% 60% at 88% 25%, rgba(0, 186, 209, 0.10), transparent 65%),
+    var(--vx-surface);
   border-bottom: 1px solid var(--vx-border);
-  padding: 1.65rem 0;
+  border-radius: 0 0 2rem 2rem;
 }
 .breadcrumb {
   display: flex; align-items: center; gap: 0.4rem; font-size: 11.5px;
@@ -290,50 +453,132 @@ p { margin: 0 0 0.85rem; }
 .breadcrumb a { color: var(--vx-muted); }
 .breadcrumb a:hover { color: var(--vx-primary); }
 
-/* Media & Vector Aspect Containers */
+/* Media Cards & Illustrations */
 .thumb-ratio {
   aspect-ratio: 16 / 10; background: var(--vx-surface-alt);
   overflow: hidden; position: relative;
   display: flex; align-items: center; justify-content: center;
 }
 .thumb-ratio img { width: 100%; height: 100%; object-fit: cover; transition: transform 300ms ease; }
-.thumb-ratio img.vector-art { object-fit: contain; padding: 0.5rem; }
+.thumb-ratio img.vector-art { object-fit: contain; padding: 0.65rem; }
 .card-hover:hover .thumb-ratio img { transform: scale(1.03); }
 
 .avatar-box {
   width: 68px; height: 68px; border-radius: var(--vx-r);
   overflow: hidden; background: var(--vx-primary-soft-2);
   border: 1px solid var(--vx-border); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
 }
-.avatar-box img { width: 100%; height: 100%; object-fit: cover; }
-.avatar-lg { width: 96px; height: 96px; border-radius: var(--vx-r-lg); }
+.avatar-box img { width: 100%; height: 100%; object-fit: contain; }
+.avatar-lg { width: 108px; height: 108px; border-radius: var(--vx-r-lg); }
 
 .meta-row {
   display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
   font-size: 11.5px; color: var(--vx-muted); margin-bottom: 0.4rem;
 }
 
-/* Tabs (Vuexy Pill Tabs) */
+/* ============================================================================
+   3. VUEXY ROUNDED-TOP FOOTER + SOFT PASTEL BLUE BOTTOM BAR (SIMBA SIGNATURE)
+   ============================================================================ */
+.pub-footer {
+  background: #28243d; color: #cfcde4;
+  border-radius: 3rem 3rem 0 0;
+  margin-top: 3rem; padding: 3.25rem 0 0; font-size: 12.5px;
+  overflow: hidden;
+}
+.pub-footer h4 { color: #ffffff; font-size: 13px; margin-bottom: 0.8rem; font-weight: 600; }
+.pub-footer a { color: #cfcde4; font-size: 12.25px; }
+.pub-footer a:hover { color: #ffffff; }
+.footer-links { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+.footer-bottom-bar {
+  margin-top: 2.25rem;
+  background: linear-gradient(90deg, rgba(115, 103, 240, 0.22), rgba(0, 186, 209, 0.18));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.95rem 0;
+  font-size: 11.75px; color: #d8dcff;
+}
+.footer-bottom-inner {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem;
+}
+
+/* ============================================================================
+   4. SIMBA-STYLE DATA TABLES, TOOLBAR FILTERS, PAGINATION & TABS
+   ============================================================================ */
 .vx-tabs {
   display: flex; gap: 0.35rem; flex-wrap: wrap;
-  margin-bottom: 1.15rem; padding: 0.3rem;
+  margin-bottom: 1.15rem; padding: 0.32rem;
   background: var(--vx-surface); border: 1px solid var(--vx-border);
   border-radius: var(--vx-r); width: fit-content; max-width: 100%;
+  box-shadow: var(--vx-shadow-xs);
 }
 .vx-tab-btn {
-  padding: 0.42rem 0.9rem; font-family: inherit; font-size: 12.5px; font-weight: 500;
+  padding: 0.44rem 0.92rem; font-family: inherit; font-size: 12.5px; font-weight: 500;
   color: var(--vx-text); background: transparent; border: none;
   border-radius: var(--vx-r-sm); cursor: pointer; transition: all var(--vx-ease);
 }
 .vx-tab-btn:hover { color: var(--vx-primary); }
 .vx-tab-btn.active {
   background: var(--vx-primary); color: #fff;
-  box-shadow: 0 2px 6px rgba(115, 103, 240, 0.3);
+  box-shadow: 0 2px 7px rgba(115, 103, 240, 0.32);
 }
 .vx-tab-pane { display: none; }
 .vx-tab-pane.active { display: block; }
 
-/* Forms & Inputs (Compact Crisp Vuexy) */
+/* SIMBA Table Filter Toolbar (Symmetric 2-col on Mobile!) */
+.dt-toolbar {
+  padding: 0.85rem 1.2rem;
+  border-bottom: 1px solid var(--vx-border);
+  display: grid; grid-template-columns: minmax(0, 1fr) 180px auto;
+  gap: 0.65rem; align-items: center;
+}
+.dt-search-wrap { position: relative; }
+.dt-search-wrap svg {
+  position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%);
+  width: 15px; height: 15px; color: var(--vx-light); pointer-events: none;
+}
+.dt-search-input { padding-left: 2.1rem !important; }
+
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.vx-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.vx-table th {
+  text-align: left; padding: 0.75rem 1rem;
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--vx-muted); background: var(--vx-surface-alt);
+  border-bottom: 1px solid var(--vx-border); white-space: nowrap;
+}
+.vx-table td {
+  padding: 0.78rem 1rem; border-bottom: 1px solid var(--vx-border); vertical-align: middle;
+}
+.vx-table tr:last-child td { border-bottom: none; }
+.vx-table tbody tr:hover { background: var(--vx-primary-soft-2); }
+
+.dt-footer {
+  padding: 0.75rem 1.2rem;
+  border-top: 1px solid var(--vx-border);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 0.75rem; flex-wrap: wrap; font-size: 12px; color: var(--vx-muted);
+}
+.dt-pager { display: flex; gap: 0.3rem; align-items: center; }
+.dt-page-btn {
+  min-width: 30px; height: 30px; padding: 0 0.55rem;
+  border-radius: var(--vx-r-xs); border: 1px solid var(--vx-border);
+  background: var(--vx-surface); color: var(--vx-text);
+  font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+  transition: all var(--vx-ease);
+}
+.dt-page-btn:hover:not(:disabled), .dt-page-btn.active {
+  background: var(--vx-primary); color: #fff; border-color: var(--vx-primary);
+}
+.dt-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.pagination { display: flex; gap: 0.35rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+.page-link {
+  padding: 0.38rem 0.75rem; border-radius: var(--vx-r-sm); font-size: 12px; font-weight: 500;
+  background: var(--vx-surface); border: 1px solid var(--vx-border); color: var(--vx-text);
+}
+.page-link.active, .page-link:hover { background: var(--vx-primary); color: #fff; border-color: var(--vx-primary); }
+
+/* Forms & Inputs */
 .form-group { margin-bottom: 0.85rem; }
 .form-label { display: block; font-size: 12px; font-weight: 500; color: var(--vx-heading); margin-bottom: 0.3rem; }
 .form-control, .form-select, .form-textarea {
@@ -346,88 +591,50 @@ p { margin: 0 0 0.85rem; }
   outline: none; border-color: var(--vx-primary);
   box-shadow: 0 0 0 3px var(--vx-primary-soft);
 }
-.form-textarea { min-height: 96px; resize: vertical; line-height: 1.55; }
-.form-hint { font-size: 11px; color: var(--vx-muted); margin-top: 0.2rem; }
+.form-textarea { min-height: 92px; resize: vertical; line-height: 1.55; }
+.form-hint { font-size: 11px; color: var(--vx-muted); margin-top: 0.22rem; }
 
-/* Tables */
-.table-wrap { width: 100%; overflow-x: auto; }
-.vx-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-.vx-table th {
-  text-align: left; padding: 0.7rem 0.9rem;
-  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
-  color: var(--vx-muted); background: var(--vx-surface-alt);
-  border-bottom: 1px solid var(--vx-border); white-space: nowrap;
-}
-.vx-table td {
-  padding: 0.72rem 0.9rem; border-bottom: 1px solid var(--vx-border); vertical-align: middle;
-}
-.vx-table tr:last-child td { border-bottom: none; }
-.vx-table tbody tr:hover { background: var(--vx-primary-soft-2); }
+/* Alerts & Prose */
+.alert { padding: 0.75rem 1rem; border-radius: var(--vx-r-sm); font-size: 12.5px; margin-bottom: 1rem; border: 1px solid transparent; }
+.alert-success { background: var(--vx-success-soft); color: #198749; border-color: rgba(40,199,111,0.25); }
+.alert-danger { background: var(--vx-danger-soft); color: #c43637; border-color: rgba(234,84,85,0.25); }
+.alert-info { background: var(--vx-info-soft); color: #008293; border-color: rgba(0,186,209,0.25); }
+.alert-warning { background: var(--vx-warning-soft); color: #b56516; border-color: rgba(255,159,67,0.28); }
 
-/* Pagination */
-.pagination { display: flex; gap: 0.35rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
-.page-link {
-  padding: 0.36rem 0.72rem; border-radius: var(--vx-r-sm); font-size: 12px; font-weight: 500;
-  background: var(--vx-surface); border: 1px solid var(--vx-border); color: var(--vx-text);
-}
-.page-link.active, .page-link:hover { background: var(--vx-primary); color: #fff; border-color: var(--vx-primary); }
-
-/* Alerts */
-.alert { padding: 0.72rem 0.95rem; border-radius: var(--vx-r-sm); font-size: 12.5px; margin-bottom: 1rem; border: 1px solid transparent; }
-.alert-success { background: var(--vx-success-soft); color: #197b43; border-color: rgba(40,199,111,0.22); }
-.alert-danger { background: var(--vx-danger-soft); color: #a92d2e; border-color: rgba(234,84,85,0.22); }
-.alert-info { background: var(--vx-info-soft); color: #007382; border-color: rgba(0,186,209,0.22); }
-.alert-warning { background: var(--vx-warning-soft); color: #9c5914; border-color: rgba(255,159,67,0.25); }
-
-/* Prose */
 .prose { color: var(--vx-text); font-size: 13.5px; line-height: 1.75; }
 .prose h2, .prose h3 { margin-top: 1.25rem; margin-bottom: 0.5rem; font-size: 1.05rem; }
 .prose ul, .prose ol { padding-left: 1.25rem; margin-bottom: 0.85rem; }
 .prose li { margin-bottom: 0.3rem; }
 
-/* Empty State Box */
-.empty-box { text-align: center; padding: 2rem 1.25rem; }
-.empty-box img { width: 150px; margin: 0 auto 0.75rem; }
-
-/* Public Footer (Vuexy Dark Slate) */
-.pub-footer { background: #28243d; color: #c7c4d6; padding: 2.6rem 0 1.3rem; margin-top: 2.5rem; font-size: 12.5px; }
-.pub-footer h4 { color: #ffffff; font-size: 13px; margin-bottom: 0.75rem; font-weight: 600; }
-.pub-footer a { color: #c7c4d6; font-size: 12.25px; }
-.pub-footer a:hover { color: #ffffff; }
-.footer-links { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.38rem; }
-.footer-bottom {
-  margin-top: 1.8rem; padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem;
-  font-size: 11.5px; color: #9d99b3;
-}
+.empty-box { text-align: center; padding: 2.25rem 1.25rem; }
+.empty-box img { width: 170px; margin: 0 auto 0.85rem; }
 
 /* ============================================================================
-   100% VUEXY ADMIN LAYOUT (Iconic Sidebar + Floating Topbar + Welcome Card)
+   5. 100% VUEXY VERTICAL MENU DASHBOARD (Analytics Hero + Trackers + Sidebar)
    ============================================================================ */
 .admin-shell { display: flex; min-height: 100vh; }
 .admin-sidebar {
   width: var(--vx-sidebar-w);
   background: var(--vx-surface);
-  box-shadow: 0 0.125rem 0.625rem rgba(47, 43, 61, 0.06);
+  box-shadow: var(--vx-shadow);
   border-right: 1px solid var(--vx-border);
-  position: fixed; top: 0; bottom: 0; left: 0; z-index: 60;
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 65;
   display: flex; flex-direction: column;
-  transition: transform var(--vx-ease);
+  transition: transform 220ms ease, width 220ms ease;
 }
 .sidebar-brand {
-  height: 60px; padding: 0 1.1rem;
+  height: 62px; padding: 0 1.1rem;
   display: flex; align-items: center; justify-content: space-between;
-  border-bottom: 1px solid var(--vx-border);
+  border-bottom: 1px solid var(--vx-border); flex-shrink: 0;
 }
-.sidebar-nav { flex: 1; overflow-y: auto; padding: 0.65rem 0.7rem 1.5rem; }
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 0.65rem 0.75rem 1rem; }
 .nav-section-label {
   font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
-  color: var(--vx-light); padding: 0.85rem 0.65rem 0.3rem;
+  color: var(--vx-light); padding: 0.85rem 0.65rem 0.32rem;
 }
 .sidebar-link {
-  display: flex; align-items: center; gap: 0.6rem;
-  padding: 0.48rem 0.78rem; margin-bottom: 0.18rem;
+  display: flex; align-items: center; gap: 0.65rem;
+  padding: 0.5rem 0.8rem; margin-bottom: 0.2rem;
   border-radius: var(--vx-r-sm); font-size: 12.75px; font-weight: 500;
   color: var(--vx-text); transition: all var(--vx-ease);
 }
@@ -435,86 +642,186 @@ p { margin: 0 0 0.85rem; }
 .sidebar-link:hover { background: var(--vx-surface-alt); color: var(--vx-heading); }
 .sidebar-link.active {
   background: var(--vx-primary-grad); color: #fff;
-  box-shadow: 0 2px 8px rgba(115, 103, 240, 0.36);
+  box-shadow: 0 3px 10px rgba(115, 103, 240, 0.38);
 }
 .sidebar-link.active svg { opacity: 1; }
 
-.admin-main { flex: 1; margin-left: var(--vx-sidebar-w); min-width: 0; display: flex; flex-direction: column; }
-.admin-topbar {
-  position: sticky; top: 10px; z-index: 40;
-  margin: 10px 1.25rem 0; padding: 0.55rem 1rem;
-  background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
-  border-radius: var(--vx-r); box-shadow: var(--vx-shadow); border: 1px solid var(--vx-border);
-  display: flex; align-items: center; justify-content: space-between; gap: 0.85rem;
-}
-.admin-content { padding: 1.2rem 1.25rem 2rem; flex: 1; }
-.sidebar-backdrop {
-  display: none; position: fixed; inset: 0; background: rgba(47, 43, 61, 0.38);
-  z-index: 55; backdrop-filter: blur(2px);
+/* Integrated Sidebar Account Card (SIMBA Signature) */
+.sidebar-account-card {
+  margin: 0.65rem 0.75rem 0.85rem;
+  padding: 0.7rem 0.8rem;
+  background: var(--vx-surface-alt);
+  border: 1px solid var(--vx-border);
+  border-radius: var(--vx-r);
+  display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0;
 }
 .user-avatar-chip {
-  width: 32px; height: 32px; border-radius: 50%;
-  background: var(--vx-primary-soft); color: var(--vx-primary);
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--vx-primary-grad); color: #fff;
   font-weight: 700; font-size: 12px; display: grid; place-items: center; flex-shrink: 0;
 }
 
-/* Vuexy Congratulations / Welcome Banner in Admin Dashboard */
-.vx-welcome-card {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: 1.2rem 1.35rem;
-  background: linear-gradient(125deg, #ffffff 60%, rgba(115, 103, 240, 0.08) 100%);
+.admin-main { flex: 1; margin-left: var(--vx-sidebar-w); min-width: 0; display: flex; flex-direction: column; transition: margin-left 220ms ease; }
+.admin-shell.sidebar-collapsed .admin-sidebar { transform: translateX(-100%); }
+.admin-shell.sidebar-collapsed .admin-main { margin-left: 0; }
+
+.admin-topbar {
+  position: sticky; top: 12px; z-index: 45;
+  margin: 12px 1.35rem 0; padding: 0.58rem 1.05rem;
+  background: var(--vx-surface-glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--vx-r); box-shadow: var(--vx-shadow); border: 1px solid var(--vx-border);
+  display: flex; align-items: center; justify-content: space-between; gap: 0.85rem;
 }
-.vx-welcome-card img { width: 138px; flex-shrink: 0; }
+.admin-content { padding: 1.25rem 1.35rem 2.25rem; flex: 1; }
+.sidebar-backdrop {
+  position: fixed; inset: 0; background: rgba(24, 21, 38, 0.45);
+  z-index: 60; backdrop-filter: blur(2px);
+  opacity: 0; visibility: hidden; transition: all 200ms ease;
+}
+.sidebar-backdrop.open { opacity: 1; visibility: visible; }
+
+/* Vuexy Purple Analytics Hero Card (Matching vertical-menu-template/index.html) */
+.vx-analytics-hero {
+  background: var(--vx-hero-card-grad);
+  color: #ffffff;
+  border-radius: var(--vx-r);
+  padding: 1.35rem 1.45rem;
+  box-shadow: 0 0.35rem 1.2rem rgba(115, 103, 240, 0.32);
+  display: grid; grid-template-columns: minmax(0, 1fr) 185px;
+  align-items: center; gap: 1rem;
+  height: 100%;
+}
+.vx-analytics-hero h2 { color: #fff; font-size: 1.15rem; margin-bottom: 0.15rem; }
+.vx-analytics-hero p { color: rgba(255, 255, 255, 0.86); font-size: 12px; margin-bottom: 1rem; }
+.vx-analytics-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+.vx-analytics-pill {
+  background: rgba(47, 43, 61, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--vx-r-sm);
+  padding: 0.45rem 0.65rem;
+  display: flex; align-items: center; gap: 0.55rem;
+}
+.vx-analytics-pill strong {
+  display: inline-grid; place-items: center; min-width: 34px; height: 26px; padding: 0 6px;
+  border-radius: 5px; background: rgba(47, 43, 61, 0.32);
+  color: #fff; font-size: 12.5px; font-weight: 700;
+}
+.vx-analytics-pill span { font-size: 11.75px; color: rgba(255, 255, 255, 0.94); }
+.vx-analytics-hero img { width: 100%; max-width: 185px; margin: 0 auto; filter: drop-shadow(0 8px 18px rgba(32, 24, 92, 0.25)); }
+
+.stat-card { padding: 1rem 1.1rem; display: flex; align-items: center; gap: 0.85rem; }
+.stat-icon {
+  width: 40px; height: 40px; border-radius: var(--vx-r-sm);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.stat-value { font-size: 1.25rem; font-weight: 700; color: var(--vx-heading); line-height: 1.15; }
+.stat-label { font-size: 11.5px; color: var(--vx-muted); }
+
+/* Vuexy SweetAlert Modal (SIMBA Signature — Zero External CDN!) */
+.vx-swal-backdrop {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(20, 18, 34, 0.55); backdrop-filter: blur(4px);
+  display: grid; place-items: center; padding: 1rem;
+  animation: vxFadeIn 160ms ease;
+}
+.vx-swal-box {
+  width: 100%; max-width: 390px;
+  background: var(--vx-surface); border: 1px solid var(--vx-border);
+  border-radius: var(--vx-r-lg); box-shadow: var(--vx-shadow-lg);
+  padding: 1.75rem 1.5rem 1.4rem; text-align: center;
+  animation: vxPopIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vx-swal-icon {
+  width: 58px; height: 58px; border-radius: 50%; margin: 0 auto 0.9rem;
+  display: grid; place-items: center;
+}
+.vx-swal-title { font-size: 1.05rem; font-weight: 600; color: var(--vx-heading); margin-bottom: 0.35rem; }
+.vx-swal-text { font-size: 12.75px; color: var(--vx-muted); margin-bottom: 1.25rem; }
+.vx-swal-actions { display: flex; justify-content: center; gap: 0.6rem; }
+
+@keyframes vxFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vxPopIn { from { opacity: 0; transform: scale(0.92) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 
 /* Auth Page */
 .auth-page {
   min-height: 100vh; display: grid; place-items: center; padding: 1.25rem;
-  background: radial-gradient(circle at 20% 20%, rgba(115, 103, 240, 0.14), transparent 45%),
-              radial-gradient(circle at 80% 80%, rgba(40, 199, 111, 0.10), transparent 42%),
+  background: radial-gradient(circle at 20% 20%, rgba(115, 103, 240, 0.16), transparent 45%),
+              radial-gradient(circle at 80% 80%, rgba(0, 186, 209, 0.12), transparent 42%),
               var(--vx-bg);
 }
 .auth-card { width: 100%; max-width: 410px; }
 
-/* Responsive (1-Row 2-Col Mobile Grids) */
-@media (max-width: 1024px) {
-  .grid-4, .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid-sidebar, .grid-admin-split, .hero-grid { grid-template-columns: 1fr; }
-  .hero-visual { order: -1; }
-  .hero-visual img { max-width: 340px; }
+/* ============================================================================
+   6. BULLETPROOF 4-TIER RESPONSIVE SYSTEM (Laptop, Tablet, Smartphone)
+   ============================================================================ */
 
+/* Tablet Landscape & Compact Laptop (< 1200px) */
+@media (max-width: 1199.98px) {
+  .mobile-toggle { display: grid; }
   .pub-menu {
-    display: none; position: absolute; top: 62px; left: 0; right: 0;
-    background: var(--vx-surface); border-bottom: 1px solid var(--vx-border);
-    box-shadow: var(--vx-shadow-md); flex-direction: column; align-items: stretch;
-    padding: 0.65rem 1.15rem 1rem; max-height: 75vh; overflow-y: auto;
+    position: fixed; top: 0; bottom: 0; left: 0; width: 285px; max-width: 84vw;
+    z-index: 100; background: var(--vx-surface);
+    border-right: 1px solid var(--vx-border); box-shadow: var(--vx-shadow-lg);
+    flex-direction: column; align-items: stretch;
+    padding: 1rem 1rem 2rem; overflow-y: auto;
+    transform: translateX(-105%); transition: transform 220ms ease;
   }
-  .pub-menu.open { display: flex; }
-  .pub-menu > li > a, .pub-menu > li > button { width: 100%; justify-content: space-between; }
+  .pub-menu.open { transform: translateX(0); }
+  .vx-drawer-close { display: flex; }
+  .pub-menu > li > a, .pub-menu > li > button { width: 100%; justify-content: space-between; padding: 0.56rem 0.75rem; }
   .dropdown-panel {
     position: static; box-shadow: none; border: none; border-left: 2px solid var(--vx-primary-soft);
     margin: 0.15rem 0 0.35rem 0.75rem; padding: 0.2rem 0 0.2rem 0.5rem;
     display: none; opacity: 1; visibility: visible; transform: none;
   }
   .pub-menu > li.dd-open > .dropdown-panel { display: block; }
-  .mobile-toggle { display: grid; }
 
-  .admin-sidebar { transform: translateX(-100%); }
+  .admin-sidebar { transform: translateX(-100%); width: 268px; }
   .admin-sidebar.open { transform: translateX(0); }
-  .sidebar-backdrop.open { display: block; }
   .admin-main { margin-left: 0; }
-  .admin-topbar { margin: 8px 0.85rem 0; }
-  .admin-content { padding: 0.9rem 0.85rem 1.5rem; }
+  .admin-topbar { margin: 10px 1rem 0; }
+  .admin-content { padding: 1.1rem 1rem 2rem; }
+
+  .col-span-8, .col-span-7, .col-span-6, .col-span-5 { grid-column: span 12; }
+  .col-span-4 { grid-column: span 6; }
+  .col-span-3 { grid-column: span 6; }
+  .grid-sidebar, .grid-admin-split { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 640px) {
+/* Tablet Portrait (768px - 991px) */
+@media (max-width: 991.98px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vx-landing-hero { border-radius: 0 0 2rem 2rem; padding: 6.4rem 0 2.5rem; }
+  .pub-footer { border-radius: 2rem 2rem 0 0; }
+  .dt-toolbar { grid-template-columns: 1fr 1fr; }
+  .dt-toolbar > :nth-child(3) { grid-column: span 2; }
+}
+
+/* Smartphone (<= 767px) */
+@media (max-width: 767.98px) {
   body { font-size: 13px; }
-  .section { padding: 2rem 0; }
-  .pub-topbar { display: none; }
+  .container { padding: 0 0.9rem; }
+  .section { padding: 2.25rem 0; }
+  .vx-front-nav-wrap { top: 0.5rem; padding: 0 0.65rem; }
+  .vx-front-nav { height: 56px; padding: 0 0.85rem; }
+  .brand-text span { display: none; }
+  .vx-landing-hero { border-radius: 0 0 1.5rem 1.5rem; padding: 5.8rem 0 2rem; }
+  .page-banner { padding: 5.5rem 0 1.5rem; border-radius: 0 0 1.5rem 1.5rem; }
+  .pub-footer { border-radius: 1.5rem 1.5rem 0 0; padding-top: 2.25rem; }
+
+  .col-span-4 { grid-column: span 12; }
+  .col-span-3 { grid-column: span 6; } /* 1-row 2-col symmetric on mobile! */
   .grid-3 { grid-template-columns: 1fr; }
   .grid-2-mobile { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.7rem; }
   .grid-2:not(.grid-2-mobile) { grid-template-columns: 1fr; }
-  .stat-card { padding: 0.8rem; flex-direction: column; align-items: flex-start; gap: 0.45rem; }
-  .vx-welcome-card { flex-direction: column-reverse; text-align: center; }
-  .vx-welcome-card img { width: 115px; }
+
+  .vx-analytics-hero { grid-template-columns: 1fr; }
+  .vx-analytics-hero img { max-width: 170px; order: -1; }
+  .stat-card { padding: 0.85rem; flex-direction: column; align-items: flex-start; gap: 0.45rem; }
+  .dt-toolbar { grid-template-columns: 1fr 1fr; padding: 0.75rem 0.9rem; gap: 0.5rem; }
+  .vx-table { min-width: 580px; }
+  .admin-topbar { margin: 8px 0.75rem 0; padding: 0.5rem 0.75rem; }
+  .admin-content { padding: 0.9rem 0.75rem 1.75rem; }
+  .card-body { padding: 0.95rem; }
 }

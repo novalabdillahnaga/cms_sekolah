@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Masuk Admin | {{ school_name }}</title>
+  <script>try{var t=localStorage.getItem('sdn2_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -11,17 +12,20 @@
 </head>
 <body class="auth-page">
   <div class="card auth-card">
-    <div class="card-body" style="padding:1.75rem">
-      <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:1.15rem">
-        <span class="brand-mark">SD</span>
-        <div class="brand-text">
-          <strong>{{ school_name }}</strong>
-          <span>Vuexy CMS Panel</span>
+    <div class="card-body" style="padding:1.85rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.15rem">
+        <div style="display:flex;align-items:center;gap:0.65rem">
+          <span class="brand-mark">SD</span>
+          <div class="brand-text">
+            <strong>{{ school_name }}</strong>
+            <span>Vuexy CMS Panel</span>
+          </div>
         </div>
+        <img src="/static/img/illustrations/admin-welcome.webp" alt="Admin" style="width:58px">
       </div>
 
-      <h1 style="font-size:1.12rem;margin-bottom:0.2rem">Selamat Datang Kembali</h1>
-      <p style="font-size:12.25px;color:var(--vx-muted);margin-bottom:1.1rem">Masuk menggunakan akun operator atau guru terdaftar.</p>
+      <h1 style="font-size:1.15rem;margin-bottom:0.2rem">Selamat Datang Kembali</h1>
+      <p style="font-size:12.25px;color:var(--vx-muted);margin-bottom:1.15rem">Masuk menggunakan akun operator atau guru terdaftar.</p>
 
       {% if let Some(err) = error %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
 
@@ -36,7 +40,7 @@
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.25rem">Masuk ke Dashboard</button>
       </form>
-      <div style="text-align:center;margin-top:0.95rem">
+      <div style="text-align:center;margin-top:1rem">
         <a href="/" style="font-size:12px;color:var(--vx-muted)">Kembali ke Beranda Publik</a>
       </div>
     </div>

@@ -44,6 +44,14 @@ pub async fn dashboard(State(state): State<AppState>, jar: CookieJar) -> Result<
     let (total_galleries,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM galleries").fetch_one(&state.db).await?;
     let (total_achievements,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM achievements").fetch_one(&state.db).await?;
     let (total_works,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM student_works").fetch_one(&state.db).await?;
+    let (total_announcements,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM announcements WHERE status = 'published'").fetch_one(&state.db).await?;
+    let (total_events,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM events WHERE status = 'published'").fetch_one(&state.db).await?;
+    let (total_users,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM users WHERE is_active = TRUE").fetch_one(&state.db).await?;
+    let (verified_items,): (i64,) = sqlx::query_as("SELECT (SELECT COUNT(*) FROM achievements WHERE consent_status IN ('verified','not_required')) + (SELECT COUNT(*) FROM student_works WHERE consent_status = 'verified')").fetch_one(&state.db).await?;
+    let total_news_all = news_published + news_draft;
+    let publish_pct = if total_news_all > 0 { (news_published * 100) / total_news_all } else { 100 };
+    let total_child_items = total_achievements + total_works;
+    let compliance_pct = if total_child_items > 0 { (verified_items * 100) / total_child_items } else { 100 };
 
     let recent_audits: Vec<AuditLogRow> = sqlx::query_as(
         "SELECT id, actor_label, action, entity_type, summary, created_at FROM audit_logs ORDER BY created_at DESC LIMIT 8"
@@ -69,6 +77,11 @@ pub async fn dashboard(State(state): State<AppState>, jar: CookieJar) -> Result<
         total_galleries,
         total_achievements,
         total_works,
+        total_announcements,
+        total_events,
+        total_users,
+        publish_pct,
+        compliance_pct,
         last_backup_at: site.last_backup_at,
         recent_audits,
         upcoming_events,

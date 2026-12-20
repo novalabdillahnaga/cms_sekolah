@@ -72,13 +72,15 @@
       </div>
     </div>
     {% if teachers.is_empty() %}
-      <div class="card empty-box"><img src="/static/img/vectors/empty-state.svg" alt="Kosong"><p style="margin:0;color:var(--vx-muted)">Data direktori guru dan tenaga kependidikan sedang diperbarui.</p></div>
+      <div class="card empty-box"><img src="/static/img/illustrations/spmb-faq.webp" alt="Kosong"><p style="margin:0;color:var(--vx-muted)">Data direktori guru dan tenaga kependidikan sedang diperbarui.</p></div>
     {% else %}
       <div class="grid grid-4 grid-2-mobile">
         {% for t in teachers %}
-        <div class="card card-hover">
-          <div class="card-body" style="text-align:center">
-            <div class="avatar-box" style="margin:0 auto 0.65rem"><img src="{{ t.avatar() }}" alt="{{ t.full_name }}"></div>
+        <div class="vx-team-card">
+          <div class="vx-team-arch {% if loop.index0 % 4 == 0 %}arch-primary{% else if loop.index0 % 4 == 1 %}arch-info{% else if loop.index0 % 4 == 2 %}arch-success{% else %}arch-warning{% endif %}">
+            <img src="{{ t.avatar() }}" alt="{{ t.full_name }}" loading="lazy">
+          </div>
+          <div class="vx-team-body">
             <strong style="display:block;font-size:13px;color:var(--vx-heading)">{{ t.full_name }}</strong>
             <span class="badge badge-primary" style="margin:0.3rem 0">{{ t.position }}</span>
             <p style="font-size:11.75px;color:var(--vx-muted);margin:0">{{ t.subject_or_duty }}</p>

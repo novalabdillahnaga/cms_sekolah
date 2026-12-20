@@ -1,12 +1,26 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div class="card">
+<div class="card" data-simba-table data-per-page="8">
   <div class="card-header"><h2 class="card-title">Moderasi Buku Tamu &amp; Pesan Masuk</h2></div>
-  <div class="table-wrap"><table class="vx-table">
+
+      <div class="dt-toolbar" style="grid-template-columns:1fr 165px">
+        <div class="dt-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" class="form-control dt-search-input" data-dt-search placeholder="Cari pengirim atau isi pesan...">
+        </div>
+        <select class="form-select" data-dt-filter>
+          <option value="">Semua Status</option>
+          <option value="pending">Menunggu</option>
+          <option value="approved">Disetujui</option>
+          <option value="archived">Arsip</option>
+          <option value="spam">Spam</option>
+        </select>
+      </div>
+      <div class="table-wrap"><table class="vx-table">
     <thead><tr><th>Pengirim</th><th>Pesan</th><th>Status</th><th>Tindakan &amp; Balasan</th></tr></thead>
     <tbody>
       {% if items.is_empty() %}
-        <tr><td colspan="4" style="text-align:center;color:var(--vx-muted);padding:1.5rem">Belum ada pesan masuk.</td></tr>
+        <tr data-empty-row="1"><td colspan="4" style="text-align:center;color:var(--vx-muted);padding:1.5rem">Belum ada pesan masuk.</td></tr>
       {% else %}
         {% for m in items %}
         <tr>
@@ -36,5 +50,9 @@
       {% endif %}
     </tbody>
   </table></div>
+      <div class="dt-footer">
+        <span data-dt-info></span>
+        <div class="dt-pager" data-dt-pager></div>
+      </div>
 </div>
 {% endblock %}

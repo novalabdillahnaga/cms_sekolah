@@ -71,6 +71,7 @@ pub struct HomeTemplate {
     pub programs: Vec<Program>,
     pub galleries: Vec<Gallery>,
     pub student_works: Vec<StudentWork>,
+    pub teachers: Vec<Teacher>,
 }
 
 #[derive(Template)]
@@ -276,6 +277,11 @@ pub struct AdminDashboardTemplate {
     pub total_galleries: i64,
     pub total_achievements: i64,
     pub total_works: i64,
+    pub total_announcements: i64,
+    pub total_events: i64,
+    pub total_users: i64,
+    pub publish_pct: i64,
+    pub compliance_pct: i64,
     pub last_backup_at: String,
     pub recent_audits: Vec<AuditLogRow>,
     pub upcoming_events: Vec<EventItem>,

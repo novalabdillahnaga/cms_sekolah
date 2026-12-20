@@ -1,9 +1,16 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
 <div class="grid grid-admin-split">
-  <div class="card">
+  <div class="card" data-simba-table data-per-page="8">
     <div class="card-header"><h2 class="card-title">Dokumen Publik (X-Accel-Redirect)</h2></div>
-    <div class="table-wrap"><table class="vx-table">
+
+      <div class="dt-toolbar" style="grid-template-columns:1fr">
+        <div class="dt-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" class="form-control dt-search-input" data-dt-search placeholder="Cari nama dokumen PDF...">
+        </div>
+      </div>
+      <div class="table-wrap"><table class="vx-table">
       <thead><tr><th>Judul</th><th>Tahun</th><th>Ukuran</th><th>Unduh</th><th>Aksi</th></tr></thead>
       <tbody>
         {% for d in items %}
@@ -22,6 +29,10 @@
         {% endfor %}
       </tbody>
     </table></div>
+      <div class="dt-footer">
+        <span data-dt-info></span>
+        <div class="dt-pager" data-dt-pager></div>
+      </div>
   </div>
 
   <div class="card"><div class="card-body">

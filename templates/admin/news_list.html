@@ -1,16 +1,30 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
 <div class="grid grid-sidebar">
-  <div class="card">
+  <div class="card" data-simba-table data-per-page="10">
     <div class="card-header">
       <h2 class="card-title">Daftar Berita &amp; Artikel</h2>
       <a href="/admin/berita/baru" class="btn btn-primary btn-sm">Tulis Berita Baru</a>
     </div>
-    <div class="table-wrap"><table class="vx-table">
+
+      <div class="dt-toolbar" style="grid-template-columns:1fr 165px">
+        <div class="dt-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" class="form-control dt-search-input" data-dt-search placeholder="Cari judul atau slug berita...">
+        </div>
+        <select class="form-select" data-dt-filter>
+          <option value="">Semua Status</option>
+          <option value="published">Terbit</option>
+          <option value="draft">Draf</option>
+          <option value="review">Review</option>
+          <option value="archived">Arsip</option>
+        </select>
+      </div>
+      <div class="table-wrap"><table class="vx-table">
       <thead><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Terbit</th><th>Aksi</th></tr></thead>
       <tbody>
         {% if items.is_empty() %}
-          <tr><td colspan="5" style="text-align:center;color:var(--vx-muted);padding:1.5rem">Belum ada berita.</td></tr>
+          <tr data-empty-row="1"><td colspan="5" style="text-align:center;color:var(--vx-muted);padding:1.5rem">Belum ada berita.</td></tr>
         {% else %}
           {% for item in items %}
           <tr>
@@ -30,6 +44,10 @@
         {% endif %}
       </tbody>
     </table></div>
+      <div class="dt-footer">
+        <span data-dt-info></span>
+        <div class="dt-pager" data-dt-pager></div>
+      </div>
   </div>
 
   <div class="card">

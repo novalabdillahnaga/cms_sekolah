@@ -64,17 +64,19 @@ pub struct SchoolProfile {
 
 impl SchoolProfile {
     pub fn hero_img(&self) -> &str {
-        if self.hero_image_url.trim().is_empty() {
-            "/static/img/vectors/hero-school.svg"
+        let s = self.hero_image_url.trim();
+        if s.is_empty() || s.starts_with("/static/img/vectors/") {
+            "/static/img/illustrations/hero-school.webp"
         } else {
-            self.hero_image_url.as_str()
+            s
         }
     }
     pub fn principal_img(&self) -> &str {
-        if self.principal_photo_url.trim().is_empty() {
-            "/static/img/vectors/principal-avatar.svg"
+        let s = self.principal_photo_url.trim();
+        if s.is_empty() || s.starts_with("/static/img/vectors/") {
+            "/static/img/illustrations/principal-avatar.webp"
         } else {
-            self.principal_photo_url.as_str()
+            s
         }
     }
 }
@@ -93,10 +95,11 @@ pub struct Teacher {
 
 impl Teacher {
     pub fn avatar(&self) -> &str {
-        if self.photo_url.trim().is_empty() {
-            "/static/img/vectors/teacher-male.svg"
+        let s = self.photo_url.trim();
+        if s.is_empty() || s.starts_with("/static/img/vectors/") {
+            "/static/img/illustrations/principal-avatar.webp"
         } else {
-            self.photo_url.as_str()
+            s
         }
     }
 }
@@ -114,10 +117,11 @@ pub struct Facility {
 
 impl Facility {
     pub fn img(&self) -> &str {
-        if self.photo_url.trim().is_empty() {
-            "/static/img/vectors/facility-school.svg"
+        let s = self.photo_url.trim();
+        if s.is_empty() || s.starts_with("/static/img/vectors/") {
+            "/static/img/illustrations/facility-school.webp"
         } else {
-            self.photo_url.as_str()
+            s
         }
     }
 }
@@ -157,10 +161,11 @@ pub struct Extracurricular {
 
 impl Extracurricular {
     pub fn img(&self) -> &str {
-        if self.photo_url.trim().is_empty() {
-            "/static/img/vectors/gallery-kids.svg"
+        let s = self.photo_url.trim();
+        if s.is_empty() || s.starts_with("/static/img/vectors/") {
+            "/static/img/illustrations/classroom-activity.webp"
         } else {
-            self.photo_url.as_str()
+            s
         }
     }
 }
@@ -204,14 +209,15 @@ pub struct NewsItem {
 
 impl NewsItem {
     pub fn cover(&self) -> &str {
-        if self.cover_url.trim().is_empty() {
-            "/static/img/vectors/news-activity.svg"
+        let s = self.cover_url.trim();
+        if s.is_empty() || s.starts_with("/static/img/vectors/") {
+            "/static/img/illustrations/classroom-activity.webp"
         } else {
-            self.cover_url.as_str()
+            s
         }
     }
     pub fn is_vector_cover(&self) -> bool {
-        self.cover().ends_with(".svg")
+        self.cover().starts_with("/static/img/illustrations/")
     }
     pub fn has_category(&self, id: impl std::borrow::Borrow<Uuid>) -> bool {
         self.category_id.as_ref() == Some(id.borrow())
@@ -266,14 +272,15 @@ pub struct Gallery {
 
 impl Gallery {
     pub fn cover(&self) -> &str {
-        if self.cover_url.trim().is_empty() {
-            "/static/img/vectors/gallery-kids.svg"
+        let s = self.cover_url.trim();
+        if s.is_empty() || s.starts_with("/static/img/vectors/") {
+            "/static/img/illustrations/classroom-activity.webp"
         } else {
-            self.cover_url.as_str()
+            s
         }
     }
     pub fn is_vector_cover(&self) -> bool {
-        self.cover().ends_with(".svg")
+        self.cover().starts_with("/static/img/illustrations/")
     }
 }
 
@@ -308,10 +315,11 @@ pub struct Achievement {
 
 impl Achievement {
     pub fn img(&self) -> &str {
-        if self.photo_url.trim().is_empty() {
-            "/static/img/vectors/achievement-trophy.svg"
+        let s = self.photo_url.trim();
+        if s.is_empty() || s.starts_with("/static/img/vectors/") {
+            "/static/img/illustrations/achievement-trophy.webp"
         } else {
-            self.photo_url.as_str()
+            s
         }
     }
 }
@@ -332,10 +340,11 @@ pub struct StudentWork {
 
 impl StudentWork {
     pub fn img(&self) -> &str {
-        if self.media_url.trim().is_empty() {
-            "/static/img/vectors/student-work.svg"
+        let s = self.media_url.trim();
+        if s.is_empty() || s.starts_with("/static/img/vectors/") {
+            "/static/img/illustrations/classroom-activity.webp"
         } else {
-            self.media_url.as_str()
+            s
         }
     }
 }

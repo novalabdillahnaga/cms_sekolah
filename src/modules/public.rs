@@ -112,6 +112,12 @@ pub async fn home(State(state): State<AppState>) -> Result<impl IntoResponse, Ap
     .fetch_all(&state.db)
     .await?;
 
+    let teachers: Vec<Teacher> = sqlx::query_as(
+        "SELECT id, full_name, position, subject_or_duty, bio_short, photo_url, sort_order, is_published FROM teachers WHERE is_published = TRUE ORDER BY sort_order ASC, full_name ASC LIMIT 4"
+    )
+    .fetch_all(&state.db)
+    .await?;
+
     Ok(HtmlTemplate(HomeTemplate {
         active_nav: "home",
         page_title: site.site_meta_title.clone(),
@@ -125,6 +131,7 @@ pub async fn home(State(state): State<AppState>) -> Result<impl IntoResponse, Ap
         programs,
         galleries,
         student_works,
+        teachers,
     }))
 }
 
