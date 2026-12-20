@@ -977,3 +977,391 @@ a.vx-nav-item { text-decoration: none; }
   .ks-share-btn { min-height: 30px !important; padding: 4.5px 9px !important; font-size: 11px !important; }
   .ks-share-btn svg { width: 14px; height: 14px; }
 }
+
+
+/* ============================================================================
+   KABAR SDUBA v2.4 PRECISION REFINEMENTS
+   1. Balanced Dashboard Typography & Non-Broken Mobile 1-Col Layout
+   2. Microsoft Word-Style Icon-Only Rich Text Toolbar
+   3. Unified Smooth Modern Heights for ALL Buttons, Inputs & Selects
+   5. Harmonized Smooth Modern SweetAlert Styling
+   ============================================================================ */
+
+/* POINT 3: Unified Control Heights (Buttons, Inputs, Selects, Tabs, Pills) */
+:root {
+  --ks-ctrl-h: 36px;
+  --ks-ctrl-h-sm: 32px;
+  --ks-ctrl-h-xs: 26px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="file"]),
+select {
+  height: var(--ks-ctrl-h);
+  min-height: var(--ks-ctrl-h);
+  padding: 0 11px;
+  font-size: 12.4px;
+  line-height: 1.25;
+  box-sizing: border-box;
+}
+input[type="file"] {
+  height: var(--ks-ctrl-h);
+  min-height: var(--ks-ctrl-h);
+  padding: 5px 9px;
+  font-size: 12px;
+  line-height: 1.25;
+  box-sizing: border-box;
+}
+.vx-search-bar input {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 4px !important;
+}
+.btn {
+  height: var(--ks-ctrl-h);
+  min-height: var(--ks-ctrl-h);
+  padding: 0 15px;
+  font-size: 12.2px;
+  line-height: 1;
+  box-sizing: border-box;
+}
+.btn-sm {
+  height: var(--ks-ctrl-h-sm);
+  min-height: var(--ks-ctrl-h-sm);
+  padding: 0 12px;
+  font-size: 11.6px;
+  line-height: 1;
+}
+.btn-xs {
+  height: var(--ks-ctrl-h-xs);
+  min-height: var(--ks-ctrl-h-xs);
+  padding: 0 9px;
+  font-size: 10.8px;
+  line-height: 1;
+}
+
+/* Filter bars & toolbars: exact identical height (32px) across inputs, selects, buttons */
+.filter-bar input:not([type="checkbox"]):not([type="radio"]),
+.filter-bar select,
+.filter-bar .btn {
+  height: var(--ks-ctrl-h-sm) !important;
+  min-height: var(--ks-ctrl-h-sm) !important;
+  font-size: 11.8px;
+}
+.verify-input-row input,
+.verify-scan-btn,
+.verify-submit-btn {
+  height: var(--ks-ctrl-h) !important;
+  min-height: var(--ks-ctrl-h) !important;
+}
+.ks-tab-btn,
+.ks-pill-link,
+.ks-share-btn {
+  height: var(--ks-ctrl-h-sm);
+  min-height: var(--ks-ctrl-h-sm);
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1;
+}
+.pag-btn {
+  height: var(--ks-ctrl-h-xs);
+  min-height: var(--ks-ctrl-h-xs);
+}
+
+/* POINT 1: Balanced Dashboard Card Typography (Desktop & Tablet) */
+.ks-dash-card {
+  margin-bottom: 0 !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ks-dash-toprow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ks-dash-meta { font-size: 12px; color: var(--vx-muted); }
+.ks-dash-kpi { font-size: 21px; font-weight: 700; color: var(--vx-heading); line-height: 1.2; }
+.ks-dash-kpi-lg { font-size: 24px; font-weight: 700; color: var(--vx-heading); line-height: 1.15; }
+.ks-dash-subkpi { font-size: 16px; font-weight: 700; color: var(--vx-heading); line-height: 1.2; }
+.ks-dash-sub { font-size: 11.4px; color: var(--vx-muted); line-height: 1.4; }
+.ks-dash-item-title { font-size: 12.4px; font-weight: 600; color: var(--vx-heading); line-height: 1.3; }
+.ks-dash-lbl-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--vx-body); }
+.ks-ico-mini { width: 24px !important; height: 24px !important; border-radius: 5px !important; }
+.ks-earn-cell { min-width: 0; }
+
+/* POINT 2: Microsoft Word-Style Icon-Only Rich Text Editor Bar */
+.ks-rte-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  background: var(--vx-paper-alt);
+  border-bottom: 1px solid var(--vx-border);
+  flex-wrap: nowrap;
+}
+.ks-rte-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: nowrap;
+}
+.ks-rte-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--vx-border-input);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+.ks-rte-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--vx-heading);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.ks-rte-btn svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+.ks-rte-btn:hover,
+.ks-rte-btn.active {
+  background: var(--vx-primary-soft);
+  color: var(--vx-primary);
+  border-color: rgba(115, 103, 240, 0.28);
+}
+
+/* POINT 5: Harmonized Smooth Modern SweetAlert Design */
+.vx-swal-backdrop {
+  background: rgba(24, 22, 42, 0.46) !important;
+  backdrop-filter: blur(4px) !important;
+  padding: 16px !important;
+}
+.vx-swal-card {
+  max-width: 372px !important;
+  border-radius: var(--r-md) !important;
+  padding: 22px 20px 18px !important;
+  box-shadow: var(--vx-pop-shadow) !important;
+  border: 1px solid var(--vx-border) !important;
+}
+.vx-swal-icon {
+  width: 50px !important;
+  height: 50px !important;
+  margin: 0 auto 12px !important;
+}
+.vx-swal-icon svg {
+  width: 44px !important;
+  height: 44px !important;
+}
+.vx-swal-title {
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  margin: 0 0 5px !important;
+  color: var(--vx-heading) !important;
+}
+.vx-swal-text {
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  color: var(--vx-body) !important;
+}
+.vx-swal-detail {
+  font-size: 11.4px !important;
+  border-radius: var(--r-sm) !important;
+  padding: 7px 10px !important;
+}
+.vx-swal-actions {
+  margin-top: 16px !important;
+  gap: 8px !important;
+}
+.vx-swal-btn {
+  height: var(--ks-ctrl-h-sm) !important;
+  min-height: var(--ks-ctrl-h-sm) !important;
+  min-width: 92px !important;
+  padding: 0 14px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  border-radius: var(--r-sm) !important;
+}
+
+/* ============================================================================
+   SMARTPHONE OVERRIDES (<= 767.98px) — POINTS 1, 2, 3, 5
+   ============================================================================ */
+@media (max-width: 767.98px) {
+  :root {
+    --ks-ctrl-h: 34px;
+    --ks-ctrl-h-sm: 32px;
+    --ks-ctrl-h-xs: 26px;
+  }
+
+  /* Point 3: Identical Crisp Control Heights on Smartphone */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="file"]),
+  select {
+    height: var(--ks-ctrl-h) !important;
+    min-height: var(--ks-ctrl-h) !important;
+    padding: 0 9px !important;
+    font-size: 11.6px !important;
+  }
+  input[type="file"] {
+    height: var(--ks-ctrl-h) !important;
+    min-height: var(--ks-ctrl-h) !important;
+    padding: 5px 8px !important;
+    font-size: 11.2px !important;
+  }
+  .btn {
+    height: var(--ks-ctrl-h) !important;
+    min-height: var(--ks-ctrl-h) !important;
+    padding: 0 11px !important;
+    font-size: 11.4px !important;
+  }
+  .btn-sm {
+    height: var(--ks-ctrl-h-sm) !important;
+    min-height: var(--ks-ctrl-h-sm) !important;
+    padding: 0 10px !important;
+    font-size: 11px !important;
+  }
+  .btn-xs {
+    height: var(--ks-ctrl-h-xs) !important;
+    min-height: var(--ks-ctrl-h-xs) !important;
+    padding: 0 8px !important;
+    font-size: 10.4px !important;
+  }
+  .filter-bar input:not([type="checkbox"]):not([type="radio"]),
+  .filter-bar select,
+  .filter-bar .btn {
+    height: var(--ks-ctrl-h-sm) !important;
+    min-height: var(--ks-ctrl-h-sm) !important;
+    font-size: 11.2px !important;
+  }
+  .lp-nav-spmb-btn {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 10px !important;
+    font-size: 11px !important;
+  }
+  .ks-tab-btn,
+  .ks-pill-link,
+  .ks-share-btn {
+    height: var(--ks-ctrl-h-sm) !important;
+    min-height: var(--ks-ctrl-h-sm) !important;
+    font-size: 11px !important;
+  }
+
+  /* Point 1: Clean 1-Column Dashboard Cards + Balanced Typography on Smartphone */
+  .vx-dash-r1,
+  .vx-dash-r2,
+  .vx-dash-r3 {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    margin-bottom: 12px !important;
+  }
+  .vx-dash-r1 > :first-child {
+    grid-column: auto !important;
+  }
+  .vx-dash-r1 > .vx-card {
+    padding: 14px !important;
+  }
+  .vx-hero-card {
+    padding: 15px !important;
+  }
+  .vx-hero-card h3 {
+    font-size: 14.5px !important;
+  }
+  .vx-hero-sub {
+    font-size: 11px !important;
+    margin-bottom: 12px !important;
+  }
+  .vx-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px 10px !important;
+  }
+  .vx-hero-pill {
+    min-width: 34px !important;
+    height: 24px !important;
+    font-size: 11.5px !important;
+  }
+  .vx-hero-lbl {
+    font-size: 11px !important;
+  }
+
+  .ks-dash-meta { font-size: 11px !important; }
+  .ks-dash-kpi { font-size: 18px !important; }
+  .ks-dash-kpi-lg { font-size: 20px !important; }
+  .ks-dash-subkpi { font-size: 14.5px !important; }
+  .ks-dash-sub { font-size: 10.6px !important; }
+  .ks-dash-item-title { font-size: 11.5px !important; }
+  .ks-dash-lbl-row { font-size: 11px !important; gap: 5px !important; }
+
+  .vx-earn-top {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  .vx-earn-box {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    padding: 10px !important;
+  }
+  .ks-earn-cell .ks-dash-lbl-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px !important;
+  }
+  .ks-earn-cell .ks-dash-item-title {
+    font-size: 10.5px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .ks-earn-cell .ks-dash-subkpi {
+    font-size: 15px !important;
+    margin-top: 4px !important;
+  }
+  .vx-tracker-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+  #gaugeVuexyTracker svg {
+    width: 148px !important;
+  }
+
+  /* Point 2: Neat Single-Row Word-Style Icon Bar on Smartphone */
+  .ks-rte-bar {
+    padding: 4px 6px !important;
+    gap: 4px !important;
+  }
+  .ks-rte-btn {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  .ks-rte-sep {
+    height: 16px !important;
+    margin: 0 3px !important;
+  }
+
+  /* Point 5: Smooth Compact SweetAlert on Smartphone */
+  .vx-swal-card {
+    max-width: 340px !important;
+    padding: 18px 16px 16px !important;
+  }
+  .vx-swal-icon {
+    width: 46px !important;
+    height: 46px !important;
+    margin-bottom: 10px !important;
+  }
+  .vx-swal-icon svg {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .vx-swal-title { font-size: 13.8px !important; }
+  .vx-swal-text { font-size: 11.4px !important; }
+}

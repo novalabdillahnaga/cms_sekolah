@@ -147,7 +147,7 @@ pub async fn login_submit(
     cookie.set_secure(state.config.cookie_secure);
     cookie.set_max_age(time::Duration::hours(state.config.session_ttl_hours));
 
-    Ok((jar.add(cookie), Redirect::to("/admin")).into_response())
+    Ok((jar.add(cookie), Redirect::to("/admin?ok=login")).into_response())
 }
 
 pub async fn logout_submit(
@@ -179,5 +179,5 @@ pub async fn logout_submit(
 
     let mut remove_cookie = Cookie::new(SESSION_COOKIE_NAME, "");
     remove_cookie.set_path("/");
-    Ok((jar.remove(remove_cookie), Redirect::to("/admin/login")).into_response())
+    Ok((jar.remove(remove_cookie), Redirect::to("/admin/login?ok=logout")).into_response())
 }

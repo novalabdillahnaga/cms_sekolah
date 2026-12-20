@@ -149,7 +149,7 @@ pub async fn category_create(
         .execute(&state.db)
         .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "news_category", &slug, name).await;
-    Ok(Redirect::to("/admin/berita").into_response())
+    Ok(Redirect::to("/admin/berita?ok=created").into_response())
 }
 
 pub async fn news_new_form(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
@@ -356,7 +356,7 @@ pub async fn news_save(
         write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "news", &new_id.to_string(), title).await;
     }
 
-    Ok(Redirect::to("/admin/berita").into_response())
+    Ok(Redirect::to("/admin/berita?ok=saved").into_response())
 }
 
 pub async fn news_delete(
@@ -369,7 +369,7 @@ pub async fn news_delete(
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM news WHERE id = $1").bind(id).execute(&state.db).await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "DELETE", "news", &id.to_string(), "Menghapus berita").await;
-    Ok(Redirect::to("/admin/berita").into_response())
+    Ok(Redirect::to("/admin/berita?ok=deleted").into_response())
 }
 
 // ======================= 3. PENGUMUMAN =======================
@@ -437,7 +437,7 @@ pub async fn announcements_create(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "announcement", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/pengumuman").into_response())
+    Ok(Redirect::to("/admin/pengumuman?ok=created").into_response())
 }
 
 pub async fn announcement_toggle_pin(
@@ -449,7 +449,7 @@ pub async fn announcement_toggle_pin(
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("UPDATE announcements SET is_pinned = NOT is_pinned WHERE id = $1").bind(id).execute(&state.db).await?;
-    Ok(Redirect::to("/admin/pengumuman").into_response())
+    Ok(Redirect::to("/admin/pengumuman?ok=pinned").into_response())
 }
 
 pub async fn announcement_delete(
@@ -462,7 +462,7 @@ pub async fn announcement_delete(
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM announcements WHERE id = $1").bind(id).execute(&state.db).await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "DELETE", "announcement", &id.to_string(), "Menghapus pengumuman").await;
-    Ok(Redirect::to("/admin/pengumuman").into_response())
+    Ok(Redirect::to("/admin/pengumuman?ok=deleted").into_response())
 }
 
 // ======================= 4. AGENDA =======================
@@ -535,7 +535,7 @@ pub async fn events_create(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "event", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/agenda").into_response())
+    Ok(Redirect::to("/admin/agenda?ok=created").into_response())
 }
 
 pub async fn event_delete(
@@ -548,7 +548,7 @@ pub async fn event_delete(
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM events WHERE id = $1").bind(id).execute(&state.db).await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "DELETE", "event", &id.to_string(), "Menghapus agenda").await;
-    Ok(Redirect::to("/admin/agenda").into_response())
+    Ok(Redirect::to("/admin/agenda?ok=deleted").into_response())
 }
 
 // ======================= 5. GALERI & FOTO ALBUM (BARU LENGKAP) =======================
@@ -608,7 +608,7 @@ pub async fn gallery_create(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "gallery", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to(&format!("/admin/galeri/{id}")).into_response())
+    Ok(Redirect::to(&format!("/admin/galeri/{id}?ok=created")).into_response())
 }
 
 pub async fn gallery_detail(
@@ -687,7 +687,7 @@ pub async fn gallery_image_add(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "gallery_image", &img_id.to_string(), "Menambah foto galeri").await;
-    Ok(Redirect::to(&format!("/admin/galeri/{id}")).into_response())
+    Ok(Redirect::to(&format!("/admin/galeri/{id}?ok=created")).into_response())
 }
 
 pub async fn gallery_image_delete(
@@ -699,7 +699,7 @@ pub async fn gallery_image_delete(
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM gallery_images WHERE id = $1 AND gallery_id = $2").bind(img_id).bind(gallery_id).execute(&state.db).await?;
-    Ok(Redirect::to(&format!("/admin/galeri/{gallery_id}")).into_response())
+    Ok(Redirect::to(&format!("/admin/galeri/{gallery_id}?ok=deleted")).into_response())
 }
 
 pub async fn gallery_delete(
@@ -712,7 +712,7 @@ pub async fn gallery_delete(
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM galleries WHERE id = $1").bind(id).execute(&state.db).await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "DELETE", "gallery", &id.to_string(), "Menghapus album galeri").await;
-    Ok(Redirect::to("/admin/galeri").into_response())
+    Ok(Redirect::to("/admin/galeri?ok=deleted").into_response())
 }
 
 // ======================= 6. PRESTASI (UU PDP PASAL 25) =======================
@@ -788,7 +788,7 @@ pub async fn achievements_create(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "achievement", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/prestasi").into_response())
+    Ok(Redirect::to("/admin/prestasi?ok=created").into_response())
 }
 
 pub async fn achievement_verify_publish(
@@ -804,7 +804,7 @@ pub async fn achievement_verify_publish(
         .execute(&state.db)
         .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "PUBLISH", "achievement", &id.to_string(), "Verifikasi izin & terbit prestasi").await;
-    Ok(Redirect::to("/admin/prestasi").into_response())
+    Ok(Redirect::to("/admin/prestasi?ok=published").into_response())
 }
 
 pub async fn achievement_delete(
@@ -816,7 +816,7 @@ pub async fn achievement_delete(
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM achievements WHERE id = $1").bind(id).execute(&state.db).await?;
-    Ok(Redirect::to("/admin/prestasi").into_response())
+    Ok(Redirect::to("/admin/prestasi?ok=deleted").into_response())
 }
 
 // ======================= 7. KARYA SISWA (BARU LENGKAP + UU PDP) =======================
@@ -884,7 +884,7 @@ pub async fn student_works_create(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "student_work", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/karya-siswa").into_response())
+    Ok(Redirect::to("/admin/karya-siswa?ok=created").into_response())
 }
 
 pub async fn student_work_verify_publish(
@@ -899,7 +899,7 @@ pub async fn student_work_verify_publish(
         .bind(id)
         .execute(&state.db)
         .await?;
-    Ok(Redirect::to("/admin/karya-siswa").into_response())
+    Ok(Redirect::to("/admin/karya-siswa?ok=published").into_response())
 }
 
 pub async fn student_work_delete(
@@ -911,7 +911,7 @@ pub async fn student_work_delete(
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM student_works WHERE id = $1").bind(id).execute(&state.db).await?;
-    Ok(Redirect::to("/admin/karya-siswa").into_response())
+    Ok(Redirect::to("/admin/karya-siswa?ok=deleted").into_response())
 }
 
 // ======================= 8. AKADEMIK (PROGRAM, EKSKUL, KALENDER — BARU LENGKAP) =======================
@@ -956,14 +956,14 @@ pub async fn program_create(State(state): State<AppState>, jar: CookieJar, Form(
         .execute(&state.db)
         .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "program", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/akademik").into_response())
+    Ok(Redirect::to("/admin/akademik?ok=created").into_response())
 }
 
 pub async fn program_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM programs WHERE id = $1").bind(id).execute(&state.db).await?;
-    Ok(Redirect::to("/admin/akademik").into_response())
+    Ok(Redirect::to("/admin/akademik?ok=deleted").into_response())
 }
 
 #[derive(Deserialize)]
@@ -990,14 +990,14 @@ pub async fn extracurricular_create(State(state): State<AppState>, jar: CookieJa
         .execute(&state.db)
         .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "extracurricular", &id.to_string(), form.name.trim()).await;
-    Ok(Redirect::to("/admin/akademik").into_response())
+    Ok(Redirect::to("/admin/akademik?ok=created").into_response())
 }
 
 pub async fn extracurricular_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM extracurriculars WHERE id = $1").bind(id).execute(&state.db).await?;
-    Ok(Redirect::to("/admin/akademik").into_response())
+    Ok(Redirect::to("/admin/akademik?ok=deleted").into_response())
 }
 
 #[derive(Deserialize)]
@@ -1032,14 +1032,14 @@ pub async fn calendar_create(State(state): State<AppState>, jar: CookieJar, Form
         .bind(form.notes.trim())
         .execute(&state.db)
         .await?;
-    Ok(Redirect::to("/admin/akademik").into_response())
+    Ok(Redirect::to("/admin/akademik?ok=created").into_response())
 }
 
 pub async fn calendar_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM academic_calendars WHERE id = $1").bind(id).execute(&state.db).await?;
-    Ok(Redirect::to("/admin/akademik").into_response())
+    Ok(Redirect::to("/admin/akademik?ok=deleted").into_response())
 }
 
 // ======================= 9. SPMB =======================
@@ -1093,7 +1093,7 @@ pub async fn spmb_update(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "page", "spmb", "Memperbarui panduan SPMB").await;
-    Ok(Redirect::to("/admin/spmb").into_response())
+    Ok(Redirect::to("/admin/spmb?ok=updated").into_response())
 }
 
 // ======================= 10. PROFIL SEKOLAH, GTK & FASILITAS (LENGKAP) =======================
@@ -1199,7 +1199,7 @@ pub async fn profile_update(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "school_profile", "1", "Memperbarui profil sekolah").await;
-    Ok(Redirect::to("/admin/profil").into_response())
+    Ok(Redirect::to("/admin/profil?ok=updated").into_response())
 }
 
 #[derive(Deserialize)]
@@ -1228,14 +1228,14 @@ pub async fn teacher_create(State(state): State<AppState>, jar: CookieJar, Form(
         .execute(&state.db)
         .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "teacher", &id.to_string(), form.full_name.trim()).await;
-    Ok(Redirect::to("/admin/profil").into_response())
+    Ok(Redirect::to("/admin/profil?ok=created").into_response())
 }
 
 pub async fn teacher_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM teachers WHERE id = $1").bind(id).execute(&state.db).await?;
-    Ok(Redirect::to("/admin/profil").into_response())
+    Ok(Redirect::to("/admin/profil?ok=deleted").into_response())
 }
 
 #[derive(Deserialize)]
@@ -1262,14 +1262,14 @@ pub async fn facility_create(State(state): State<AppState>, jar: CookieJar, Form
         .execute(&state.db)
         .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "facility", &id.to_string(), form.name.trim()).await;
-    Ok(Redirect::to("/admin/profil").into_response())
+    Ok(Redirect::to("/admin/profil?ok=created").into_response())
 }
 
 pub async fn facility_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM facilities WHERE id = $1").bind(id).execute(&state.db).await?;
-    Ok(Redirect::to("/admin/profil").into_response())
+    Ok(Redirect::to("/admin/profil?ok=deleted").into_response())
 }
 
 // ======================= 11. PUSAT UNDUHAN =======================
@@ -1361,7 +1361,7 @@ pub async fn documents_upload(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "UPLOAD", "document", &id.to_string(), title.trim()).await;
-    Ok(Redirect::to("/admin/unduhan").into_response())
+    Ok(Redirect::to("/admin/unduhan?ok=uploaded").into_response())
 }
 
 pub async fn document_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
@@ -1369,7 +1369,7 @@ pub async fn document_delete(State(state): State<AppState>, jar: CookieJar, Path
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM documents WHERE id = $1").bind(id).execute(&state.db).await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "DELETE", "document", &id.to_string(), "Menghapus dokumen").await;
-    Ok(Redirect::to("/admin/unduhan").into_response())
+    Ok(Redirect::to("/admin/unduhan?ok=deleted").into_response())
 }
 
 // ======================= 12. MODERASI PESAN KONTAK =======================
@@ -1434,14 +1434,14 @@ pub async fn message_moderate(
     .execute(&state.db)
     .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "MODERATE", "contact_message", &id.to_string(), status).await;
-    Ok(Redirect::to("/admin/pesan").into_response())
+    Ok(Redirect::to("/admin/pesan?ok=moderated").into_response())
 }
 
 pub async fn message_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM contact_messages WHERE id = $1").bind(id).execute(&state.db).await?;
-    Ok(Redirect::to("/admin/pesan").into_response())
+    Ok(Redirect::to("/admin/pesan?ok=deleted").into_response())
 }
 
 // ======================= 13. PENGATURAN SITUS, PENGGUNA & GANTI PASSWORD =======================
@@ -1511,7 +1511,7 @@ pub async fn settings_update(
             .await?;
     }
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "site_settings", "global", "Memperbarui pengaturan SEO & ekosistem").await;
-    Ok(Redirect::to("/admin/pengaturan").into_response())
+    Ok(Redirect::to("/admin/pengaturan?ok=updated").into_response())
 }
 
 #[derive(Deserialize)]
@@ -1555,7 +1555,7 @@ pub async fn users_create(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "user", &id.to_string(), form.email.trim()).await;
-    Ok(Redirect::to("/admin/pengaturan").into_response())
+    Ok(Redirect::to("/admin/pengaturan?ok=created").into_response())
 }
 
 pub async fn user_toggle_active(
@@ -1573,7 +1573,7 @@ pub async fn user_toggle_active(
     // Invalidasi seluruh sesi user yang dinonaktifkan
     sqlx::query("DELETE FROM sessions WHERE user_id = $1").bind(id).execute(&state.db).await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "TOGGLE", "user", &id.to_string(), "Mengubah status aktif akun").await;
-    Ok(Redirect::to("/admin/pengaturan").into_response())
+    Ok(Redirect::to("/admin/pengaturan?ok=toggled").into_response())
 }
 
 #[derive(Deserialize)]
@@ -1609,7 +1609,7 @@ pub async fn change_own_password(
         .await?;
     // Invalidasi sesi perangkat lain
     write_audit(&state.db, Some(user.id), &user.full_name, "PASSWORD", "auth", &user.id.to_string(), "Mengganti kata sandi akun sendiri").await;
-    Ok(Redirect::to("/admin/pengaturan").into_response())
+    Ok(Redirect::to("/admin/pengaturan?ok=password").into_response())
 }
 
 // ======================= 14. LOG AUDIT LENGKAP =======================
@@ -1667,7 +1667,7 @@ pub async fn announcement_update(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "announcement", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/pengumuman").into_response())
+    Ok(Redirect::to("/admin/pengumuman?ok=updated").into_response())
 }
 
 pub async fn event_update(
@@ -1708,7 +1708,7 @@ pub async fn event_update(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "event", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/agenda").into_response())
+    Ok(Redirect::to("/admin/agenda?ok=updated").into_response())
 }
 
 pub async fn gallery_update(
@@ -1735,7 +1735,7 @@ pub async fn gallery_update(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "gallery", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/galeri").into_response())
+    Ok(Redirect::to("/admin/galeri?ok=updated").into_response())
 }
 
 pub async fn achievement_update(
@@ -1778,7 +1778,7 @@ pub async fn achievement_update(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "achievement", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/prestasi").into_response())
+    Ok(Redirect::to("/admin/prestasi?ok=updated").into_response())
 }
 
 pub async fn student_work_update(
@@ -1818,7 +1818,7 @@ pub async fn student_work_update(
     .await?;
 
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "student_work", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/karya-siswa").into_response())
+    Ok(Redirect::to("/admin/karya-siswa?ok=updated").into_response())
 }
 
 pub async fn program_update(
@@ -1838,7 +1838,7 @@ pub async fn program_update(
         .execute(&state.db)
         .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "program", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/akademik").into_response())
+    Ok(Redirect::to("/admin/akademik?ok=updated").into_response())
 }
 
 pub async fn extracurricular_update(
@@ -1858,7 +1858,7 @@ pub async fn extracurricular_update(
         .execute(&state.db)
         .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "extracurricular", &id.to_string(), form.name.trim()).await;
-    Ok(Redirect::to("/admin/akademik").into_response())
+    Ok(Redirect::to("/admin/akademik?ok=updated").into_response())
 }
 
 pub async fn calendar_update(
@@ -1887,7 +1887,7 @@ pub async fn calendar_update(
         .execute(&state.db)
         .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "calendar", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/akademik").into_response())
+    Ok(Redirect::to("/admin/akademik?ok=updated").into_response())
 }
 
 pub async fn teacher_update(
@@ -1909,7 +1909,7 @@ pub async fn teacher_update(
         .execute(&state.db)
         .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "teacher", &id.to_string(), form.full_name.trim()).await;
-    Ok(Redirect::to("/admin/profil").into_response())
+    Ok(Redirect::to("/admin/profil?ok=updated").into_response())
 }
 
 pub async fn facility_update(
@@ -1930,7 +1930,7 @@ pub async fn facility_update(
         .execute(&state.db)
         .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "facility", &id.to_string(), form.name.trim()).await;
-    Ok(Redirect::to("/admin/profil").into_response())
+    Ok(Redirect::to("/admin/profil?ok=updated").into_response())
 }
 
 #[derive(Deserialize)]
@@ -1959,7 +1959,7 @@ pub async fn document_update(
         .execute(&state.db)
         .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "document", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/unduhan").into_response())
+    Ok(Redirect::to("/admin/unduhan?ok=updated").into_response())
 }
 
 #[derive(Deserialize)]
@@ -2010,7 +2010,7 @@ pub async fn user_update(
             .await?;
     }
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "user", &id.to_string(), form.email.trim()).await;
-    Ok(Redirect::to("/admin/pengaturan").into_response())
+    Ok(Redirect::to("/admin/pengaturan?ok=updated").into_response())
 }
 
 // ======================= 16. KELOLA LAYANAN DIGITAL DINAMIS =======================
@@ -2073,7 +2073,7 @@ pub async fn service_create(
     .execute(&state.db)
     .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "school_service", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/layanan").into_response())
+    Ok(Redirect::to("/admin/layanan?ok=created").into_response())
 }
 
 pub async fn service_update(
@@ -2103,7 +2103,7 @@ pub async fn service_update(
     .execute(&state.db)
     .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "school_service", &id.to_string(), form.title.trim()).await;
-    Ok(Redirect::to("/admin/layanan").into_response())
+    Ok(Redirect::to("/admin/layanan?ok=updated").into_response())
 }
 
 pub async fn service_delete(
@@ -2116,7 +2116,7 @@ pub async fn service_delete(
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM school_services WHERE id = $1").bind(id).execute(&state.db).await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "DELETE", "school_service", &id.to_string(), "Menghapus layanan digital").await;
-    Ok(Redirect::to("/admin/layanan").into_response())
+    Ok(Redirect::to("/admin/layanan?ok=deleted").into_response())
 }
 
 // ======================= 17. MODERASI KOMENTAR BERITA =======================
@@ -2144,7 +2144,7 @@ pub async fn comment_moderate(
         .execute(&state.db)
         .await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "MODERATE", "news_comment", &id.to_string(), status).await;
-    Ok(Redirect::to("/admin/pesan").into_response())
+    Ok(Redirect::to("/admin/pesan?ok=moderated").into_response())
 }
 
 pub async fn comment_delete(
@@ -2157,5 +2157,5 @@ pub async fn comment_delete(
     verify_csrf(&user, &form.csrf_token)?;
     sqlx::query("DELETE FROM news_comments WHERE id = $1").bind(id).execute(&state.db).await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "DELETE", "news_comment", &id.to_string(), "Menghapus komentar berita").await;
-    Ok(Redirect::to("/admin/pesan").into_response())
+    Ok(Redirect::to("/admin/pesan?ok=deleted").into_response())
 }

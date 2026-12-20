@@ -1,6 +1,6 @@
 // ============================================================================
-// SIMBA SWEETALERT VUEXY ENGINE (v6.3)
-// Popup konfirmasi, input, dan notifikasi modern sesuai tema Light & Dark
+// KABAR SDUBA — SWEETALERT VUEXY ENGINE (v2.4)
+// Popup konfirmasi, input, dan notifikasi smooth & modern (Light & Dark Mode)
 // ============================================================================
 (function () {
   let activeResolve = null;
@@ -8,6 +8,15 @@
   let remainingMs = 0;
   let timerStartedAt = 0;
   let currentKeyHandler = null;
+
+  function esc(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
   function ensureSwalRoot() {
     let root = document.getElementById('swalRoot');
@@ -78,7 +87,7 @@
       bd.classList.add('is-closing');
       setTimeout(() => {
         if (root && root.contains(bd)) root.innerHTML = '';
-      }, 160);
+      }, 150);
     } else if (root) {
       root.innerHTML = '';
     }
@@ -215,6 +224,33 @@
     }).then((res) => Boolean(res));
   };
 
+  window.swalAlert = function ({
+    title = 'Informasi',
+    text = '',
+    detail = '',
+    icon = 'info',
+    confirmText = 'OK',
+    confirmTone = '',
+    timer = 0
+  } = {}) {
+    const tone = confirmTone || (
+      icon === 'success' ? 'success' :
+      (icon === 'error' || icon === 'danger') ? 'danger' :
+      icon === 'warning' ? 'warning' : 'primary'
+    );
+    const autoTimer = timer || (icon === 'success' ? 2200 : 0);
+    return openSwal({
+      title,
+      text,
+      detail,
+      icon,
+      confirmText,
+      confirmTone: tone,
+      timer: autoTimer,
+      allowBackdropClose: true
+    });
+  };
+
   window.swalPrompt = function ({
     title = 'Masukkan Data',
     text = '',
@@ -253,34 +289,6 @@
     }).then((res) => (typeof res === 'string' ? res : null));
   };
 
-  window.swalPromptTableSize = function () {
-    return openSwal({
-      title: 'Sisipkan Tabel Baru',
-      text: 'Atur jumlah kolom dan baris isi tabel yang ingin ditambahkan ke dokumen.',
-      icon: 'info',
-      confirmText: 'Sisipkan Tabel',
-      cancelText: 'Batal',
-      confirmTone: 'primary',
-      allowBackdropClose: false,
-      bodyHtml: `
-        <div class="grid-2" style="text-align:left;gap:10px;">
-          <div>
-            <label for="vxTblCols">Jumlah Kolom (2 sampai 10)</label>
-            <input id="vxTblCols" type="number" min="2" max="10" value="4" />
-          </div>
-          <div>
-            <label for="vxTblRows">Jumlah Baris Isi (1 sampai 30)</label>
-            <input id="vxTblRows" type="number" min="1" max="30" value="3" />
-          </div>
-        </div>`,
-      onConfirm: (card) => {
-        const cols = Math.max(2, Math.min(10, Number(card.querySelector('#vxTblCols')?.value) || 4));
-        const rows = Math.max(1, Math.min(30, Number(card.querySelector('#vxTblRows')?.value) || 3));
-        return { cols, rows };
-      }
-    }).then((res) => (res && typeof res === 'object' ? res : null));
-  };
-
   window.swalNotify = function (msg, type = 'info', opts = {}) {
     const isOk = type === 'ok' || type === 'success';
     const isErr = type === 'err' || type === 'error' || type === 'danger';
@@ -289,7 +297,7 @@
     const icon = isOk ? 'success' : (isErr ? 'error' : (isWarn ? 'warning' : 'info'));
     const title = opts.title || (isOk ? 'Berhasil' : (isErr ? 'Perhatian' : (isWarn ? 'Peringatan' : 'Informasi')));
     const tone = isOk ? 'success' : (isErr ? 'danger' : (isWarn ? 'warning' : 'primary'));
-    const timer = opts.timer !== undefined ? opts.timer : (isOk ? 2400 : (isErr ? 0 : 2800));
+    const timer = opts.timer !== undefined ? opts.timer : (isOk ? 2200 : (isErr ? 0 : 2600));
 
     return openSwal({
       title,

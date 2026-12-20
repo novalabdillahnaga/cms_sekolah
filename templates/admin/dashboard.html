@@ -1,6 +1,6 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<!-- Row 1: 6-col Purple Hero | 3-col Status Publikasi (VS) | 3-col Backup & Unduhan Sparkline -->
+<!-- Row 1: Hero | Status Publikasi (VS) | Unduhan & Sistem -->
 <div class="vx-dash-r1">
   <div class="vx-hero-card">
     <div>
@@ -30,37 +30,37 @@
     </div>
   </div>
 
-  <!-- SIMBA Sales Overview Card with VS divider -->
-  <div class="vx-card" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between;">
+  <!-- Status Publikasi Card -->
+  <div class="vx-card ks-dash-card">
     <div>
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span class="text-muted" style="font-size:12.5px;">Status Publikasi</span>
-        <span class="text-success fw-600" style="font-size:12px;">{{ publish_pct }}% Terbit</span>
+      <div class="ks-dash-toprow">
+        <span class="ks-dash-meta">Status Publikasi</span>
+        <span class="text-success fw-600 ks-dash-meta">{{ publish_pct }}% Terbit</span>
       </div>
-      <div class="fw-700 text-heading mt-1" style="font-size:23px;">{{ news_published + news_draft }} Artikel</div>
+      <div class="ks-dash-kpi mt-1">{{ news_published + news_draft }} Artikel</div>
     </div>
 
     <div class="vx-vs-grid">
       <div>
-        <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
-          <span class="vx-ico-badge bg-label-info" style="width:24px;height:24px;border-radius:4px;">
+        <div class="ks-dash-lbl-row">
+          <span class="vx-ico-badge bg-label-info ks-ico-mini">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
           </span>
           <span>Terbit</span>
         </div>
-        <div class="fw-700 text-heading mt-2" style="font-size:17px;">{{ publish_pct }}%</div>
-        <div class="text-muted" style="font-size:11.5px;">{{ news_published }} berita</div>
+        <div class="ks-dash-subkpi mt-2">{{ publish_pct }}%</div>
+        <div class="ks-dash-sub">{{ news_published }} berita</div>
       </div>
       <div class="vx-vs-badge">VS</div>
       <div style="text-align:right;">
-        <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;">
+        <div class="ks-dash-lbl-row" style="justify-content:flex-end;">
           <span>Draf</span>
-          <span class="vx-ico-badge bg-label-primary" style="width:24px;height:24px;border-radius:4px;">
+          <span class="vx-ico-badge bg-label-primary ks-ico-mini">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           </span>
         </div>
-        <div class="fw-700 text-heading mt-2" style="font-size:17px;">{{ 100 - publish_pct }}%</div>
-        <div class="text-muted" style="font-size:11.5px;">{{ news_draft }} draf</div>
+        <div class="ks-dash-subkpi mt-2">{{ 100 - publish_pct }}%</div>
+        <div class="ks-dash-sub">{{ news_draft }} draf</div>
       </div>
     </div>
 
@@ -70,18 +70,18 @@
     </div>
   </div>
 
-  <!-- SIMBA Green Sparkline Card -->
-  <div class="vx-card" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:10px;">
+  <!-- Unduhan & Sistem Card -->
+  <div class="vx-card ks-dash-card" style="padding-bottom:10px;">
     <div>
-      <div class="vx-card-title" style="font-size:14.5px;">Unduhan &amp; Sistem</div>
+      <div class="vx-card-title">Unduhan &amp; Sistem</div>
       <div class="vx-card-sub">{{ total_users }} operator aktif &middot; {{ last_backup_at }}</div>
-      <div class="fw-700 text-heading mt-2" style="font-size:24px;">{{ total_downloads }}x Unduh</div>
+      <div class="ks-dash-kpi mt-2">{{ total_downloads }}x Unduh</div>
     </div>
     <div id="sparkTuntas" data-series="2,3,4,4,6,5,7,6,8,7,9,{{ total_downloads + 3 }}" style="margin-top:8px;"></div>
   </div>
 </div>
 
-<!-- Row 2: 6-col Laporan Distribusi Konten | 6-col Pelacak Moderasi & UU PDP -->
+<!-- Row 2: Distribusi Konten | Pelacak Moderasi & UU PDP -->
 <div class="vx-dash-r2">
   <div class="vx-card" style="margin-bottom:0;">
     <div class="vx-card-head" style="margin-bottom:10px;">
@@ -94,67 +94,67 @@
     <div class="vx-earn-top">
       <div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <span class="fw-700 text-heading" style="font-size:28px;line-height:1.1;">{{ news_published + total_announcements + total_events + total_galleries }}</span>
+          <span class="ks-dash-kpi-lg">{{ news_published + total_announcements + total_events + total_galleries }}</span>
           <span class="badge b-green">Aktif</span>
         </div>
-        <p class="text-muted mt-2" style="font-size:12px;margin-bottom:0;">Total konten yang tayang saat ini.</p>
+        <p class="ks-dash-sub mt-2" style="margin-bottom:0;">Total konten yang tayang saat ini.</p>
       </div>
       <div id="chartEarnBars" data-labels="Brt,Png,Agd,Prs,Glr,Kry,GTK" data-series="{{ news_published }},{{ total_announcements }},{{ total_events }},{{ total_achievements }},{{ total_galleries }},{{ total_works }},{{ total_teachers }}"></div>
     </div>
 
     <div class="vx-earn-box">
-      <div>
-        <div style="display:flex;align-items:center;gap:7px;">
-          <span class="vx-ico-badge bg-label-primary" style="width:26px;height:26px;border-radius:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 13v-2z"/></svg></span>
-          <span class="fw-500 text-heading" style="font-size:12.5px;">Pengumuman</span>
+      <div class="ks-earn-cell">
+        <div class="ks-dash-lbl-row">
+          <span class="vx-ico-badge bg-label-primary ks-ico-mini"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 13v-2z"/></svg></span>
+          <span class="ks-dash-item-title">Pengumuman</span>
         </div>
-        <div class="fw-700 text-heading mt-2" style="font-size:18px;">{{ total_announcements }}</div>
+        <div class="ks-dash-subkpi mt-2">{{ total_announcements }}</div>
         <div class="vx-mini-progress"><span style="width:72%;background:var(--vx-primary);"></span></div>
       </div>
-      <div>
-        <div style="display:flex;align-items:center;gap:7px;">
-          <span class="vx-ico-badge bg-label-info" style="width:26px;height:26px;border-radius:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
-          <span class="fw-500 text-heading" style="font-size:12.5px;">Agenda</span>
+      <div class="ks-earn-cell">
+        <div class="ks-dash-lbl-row">
+          <span class="vx-ico-badge bg-label-info ks-ico-mini"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+          <span class="ks-dash-item-title">Agenda</span>
         </div>
-        <div class="fw-700 text-heading mt-2" style="font-size:18px;">{{ total_events }}</div>
+        <div class="ks-dash-subkpi mt-2">{{ total_events }}</div>
         <div class="vx-mini-progress"><span style="width:62%;background:var(--vx-info);"></span></div>
       </div>
-      <div>
-        <div style="display:flex;align-items:center;gap:7px;">
-          <span class="vx-ico-badge bg-label-success" style="width:26px;height:26px;border-radius:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
-          <span class="fw-500 text-heading" style="font-size:12.5px;">Karya Siswa</span>
+      <div class="ks-earn-cell">
+        <div class="ks-dash-lbl-row">
+          <span class="vx-ico-badge bg-label-success ks-ico-mini"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+          <span class="ks-dash-item-title">Karya Siswa</span>
         </div>
-        <div class="fw-700 text-heading mt-2" style="font-size:18px;">{{ total_works }}</div>
+        <div class="ks-dash-subkpi mt-2">{{ total_works }}</div>
         <div class="vx-mini-progress"><span style="width:80%;background:var(--vx-success);"></span></div>
       </div>
     </div>
   </div>
 
-  <!-- SIMBA Support Tracker with Segmented Dashed Radial Gauge -->
+  <!-- Pelacak Moderasi & UU PDP -->
   <div class="vx-card" style="margin-bottom:0;">
     <div class="vx-card-head" style="margin-bottom:8px;">
       <div>
         <h3 class="vx-card-title">Pelacak Moderasi &amp; UU PDP</h3>
         <p class="vx-card-sub">Status verifikasi izin orang tua &amp; buku tamu</p>
       </div>
-      <span class="badge {% if pending_messages > 0 %}b-amber{% else %}b-green{% endif %}">{% if pending_messages > 0 %}{{ pending_messages + pending_comments }} menunggu{% else %}Terkendali{% endif %}</span>
+      <span class="badge {% if pending_messages + pending_comments > 0 %}b-amber{% else %}b-green{% endif %}">{% if pending_messages + pending_comments > 0 %}{{ pending_messages + pending_comments }} menunggu{% else %}Terkendali{% endif %}</span>
     </div>
     <div class="vx-tracker-grid">
       <div>
-        <div class="fw-700 text-heading" style="font-size:30px;line-height:1.15;">{{ pending_messages + pending_comments }}</div>
-        <div class="text-muted" style="font-size:12.5px;margin-bottom:14px;">Pesan &amp; Komentar Menunggu</div>
+        <div class="ks-dash-kpi-lg">{{ pending_messages + pending_comments }}</div>
+        <div class="ks-dash-sub" style="margin-bottom:12px;">Pesan &amp; Komentar Menunggu</div>
 
         <a href="/admin/profil" class="vx-tracker-row" style="text-decoration:none;">
-          <span class="vx-ico-badge vx-ico-sm bg-label-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
-          <div><div class="fw-600 text-heading" style="font-size:12.8px;">Direktori GTK Aktif</div><div class="text-muted" style="font-size:11.5px;">{{ total_teachers }} guru &amp; tendik</div></div>
+          <span class="vx-ico-badge vx-ico-sm bg-label-primary"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+          <div><div class="ks-dash-item-title">Direktori GTK Aktif</div><div class="ks-dash-sub">{{ total_teachers }} guru &amp; tendik</div></div>
         </a>
         <a href="/admin/prestasi" class="vx-tracker-row" style="text-decoration:none;">
-          <span class="vx-ico-badge vx-ico-sm bg-label-info"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
-          <div><div class="fw-600 text-heading" style="font-size:12.8px;">Konten Anak (UU PDP)</div><div class="text-muted" style="font-size:11.5px;">{{ total_achievements + total_works }} prestasi &amp; karya</div></div>
+          <span class="vx-ico-badge vx-ico-sm bg-label-info"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+          <div><div class="ks-dash-item-title">Konten Anak (UU PDP)</div><div class="ks-dash-sub">{{ total_achievements + total_works }} prestasi &amp; karya</div></div>
         </a>
         <a href="/admin/unduhan" class="vx-tracker-row" style="text-decoration:none;">
-          <span class="vx-ico-badge vx-ico-sm bg-label-warning"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
-          <div><div class="fw-600 text-heading" style="font-size:12.8px;">Pusat Unduhan PDF</div><div class="text-muted" style="font-size:11.5px;">{{ total_downloads }}x total unduhan</div></div>
+          <span class="vx-ico-badge vx-ico-sm bg-label-warning"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+          <div><div class="ks-dash-item-title">Pusat Unduhan PDF</div><div class="ks-dash-sub">{{ total_downloads }}x total unduhan</div></div>
         </a>
       </div>
       <div id="gaugeVuexyTracker" data-pct="{{ compliance_pct }}" style="display:flex;justify-content:center;"></div>
@@ -162,7 +162,7 @@
   </div>
 </div>
 
-<!-- Row 3: 4-col Agenda Mendatang | 8-col Log Aktivitas Terbaru -->
+<!-- Row 3: Agenda Mendatang | Aktivitas Pengelola Terbaru -->
 <div class="vx-dash-r3">
   <div class="vx-card" style="margin-bottom:0;">
     <div class="vx-card-head" style="margin-bottom:10px;">
@@ -170,14 +170,14 @@
       <a href="/admin/agenda" class="btn btn-label-primary btn-xs">Kelola</a>
     </div>
     {% if upcoming_events.is_empty() %}
-      <p class="text-muted" style="font-size:12.5px;margin:0;">Belum ada agenda mendatang.</p>
+      <p class="ks-dash-sub" style="margin:0;">Belum ada agenda mendatang.</p>
     {% else %}
       {% for ev in upcoming_events %}
       <div class="ks-list-row">
         <span class="vx-ico-badge vx-ico-sm bg-label-primary"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
-        <div>
-          <div class="fw-600 text-heading" style="font-size:12.8px;">{{ ev.title }}</div>
-          <div class="text-muted" style="font-size:11.4px;">{{ ev.start_at|wib_datetime }} &middot; {{ ev.location }}</div>
+        <div style="min-width:0;">
+          <div class="ks-dash-item-title">{{ ev.title }}</div>
+          <div class="ks-dash-sub">{{ ev.start_at|wib_datetime }} &middot; {{ ev.location }}</div>
         </div>
       </div>
       {% endfor %}
@@ -196,7 +196,7 @@
       <tbody>
         {% for log in recent_audits %}
         <tr>
-          <td style="white-space:nowrap;font-size:11.8px;">{{ log.created_at|wib_datetime }}</td>
+          <td style="white-space:nowrap;">{{ log.created_at|wib_datetime }}</td>
           <td class="fw-600 text-heading">{{ log.actor_label }}</td>
           <td><span class="badge b-indigo">{{ log.action }}</span></td>
           <td>{{ log.summary }}</td>

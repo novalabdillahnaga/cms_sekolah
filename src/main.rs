@@ -52,7 +52,7 @@ async fn main() {
         .await
         .expect("Gagal bind TCP listener");
 
-    tracing::info!("KABAR SDUBA (SDN 2 Baderan) v2.3 berjalan di http://{addr}");
+    tracing::info!("KABAR SDUBA (SDN 2 Baderan) v2.4 berjalan di http://{addr}");
 
     axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())

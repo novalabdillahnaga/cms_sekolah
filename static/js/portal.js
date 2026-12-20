@@ -141,9 +141,11 @@
       const title = form.dataset.confirmTitle || 'Konfirmasi Tindakan';
       const btnText = form.dataset.confirmBtn || 'Ya, Hapus';
       let ok = false;
-      if (window.swalConfirm) {
-        ok = await window.swalConfirm({ title, text: msg, icon: 'warning', confirmText: btnText, cancelText: 'Batal', confirmTone: 'danger' });
-      } else {
+      try {
+        ok = typeof window.swalConfirm === 'function'
+          ? await window.swalConfirm({ title, text: msg, icon: 'warning', confirmText: btnText, cancelText: 'Batal', confirmTone: 'danger' })
+          : window.confirm(msg);
+      } catch (_) {
         ok = window.confirm(msg);
       }
       if (ok) {
@@ -153,13 +155,27 @@
     });
   });
 
-  // Logout confirmation with SweetAlert
+  // Logout confirmation with SweetAlert (Sidebar & Topbar)
   window.konfirmasiLogout = async function () {
     const form = document.getElementById('globalLogoutForm');
     if (!form) return;
-    const ok = window.swalConfirm
-      ? await window.swalConfirm({ title: 'Keluar dari Portal?', text: 'Sesi pengelola Anda akan diakhiri dengan aman.', icon: 'question', confirmText: 'Ya, Sign Out', cancelText: 'Batal', confirmTone: 'danger' })
-      : window.confirm('Keluar dari dashboard?');
+    window.toggleSidebar && window.toggleSidebar(false);
+    window.tutupSemuaDropdown && window.tutupSemuaDropdown();
+    let ok = false;
+    try {
+      ok = typeof window.swalConfirm === 'function'
+        ? await window.swalConfirm({
+            title: 'Keluar dari Portal?',
+            text: 'Sesi pengelola Anda akan diakhiri dengan aman.',
+            icon: 'question',
+            confirmText: 'Ya, Sign Out',
+            cancelText: 'Batal',
+            confirmTone: 'danger'
+          })
+        : window.confirm('Keluar dari dashboard?');
+    } catch (_) {
+      ok = window.confirm('Keluar dari dashboard?');
+    }
     if (ok) form.submit();
   };
 
@@ -715,12 +731,27 @@
       const bar = document.createElement('div');
       bar.className = 'ks-rte-bar';
       bar.innerHTML = `
-        <button type="button" class="ks-rte-btn" data-act="bold" title="Tebal"><b>B</b> Tebal</button>
-        <button type="button" class="ks-rte-btn" data-act="italic" title="Miring"><i>I</i> Miring</button>
-        <button type="button" class="ks-rte-btn" data-act="h3" title="Subjudul">Subjudul</button>
-        <button type="button" class="ks-rte-btn" data-act="ul" title="Daftar Poin">&bull; Poin</button>
-        <button type="button" class="ks-rte-btn" data-act="ol" title="Daftar Nomor">1. Nomor</button>
-        <button type="button" class="ks-rte-btn" data-act="preview" style="margin-left:auto;">Pratinjau</button>
+        <div class="ks-rte-group">
+          <button type="button" class="ks-rte-btn" data-act="bold" title="Tebal (Bold)" aria-label="Tebal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h8a4 4 0 0 1 0 8H6z"/><path d="M6 12h9a4 4 0 0 1 0 8H6z"/></svg>
+          </button>
+          <button type="button" class="ks-rte-btn" data-act="italic" title="Miring (Italic)" aria-label="Miring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg>
+          </button>
+          <button type="button" class="ks-rte-btn" data-act="h3" title="Subjudul (Heading)" aria-label="Subjudul">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16"/><path d="M18 4v16"/><path d="M6 12h12"/></svg>
+          </button>
+          <span class="ks-rte-sep" aria-hidden="true"></span>
+          <button type="button" class="ks-rte-btn" data-act="ul" title="Daftar Poin (Bullet)" aria-label="Daftar Poin">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button type="button" class="ks-rte-btn" data-act="ol" title="Daftar Nomor (Numbering)" aria-label="Daftar Nomor">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+          </button>
+        </div>
+        <button type="button" class="ks-rte-btn ks-rte-prev-btn" data-act="preview" title="Pratinjau Teks" aria-label="Pratinjau Teks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
       `;
       const prev = document.createElement('div');
       prev.className = 'ks-rte-preview';
@@ -963,4 +994,45 @@
       window.prompt('Salin tautan berita berikut:', window.location.href);
     }
   };
+
+  // 18. SweetAlert Flash Notifications (?ok=... redirects & Public/Login Form Alerts)
+  (function initSwalFlashNotifications() {
+    if (typeof window.swalNotify !== 'function') return;
+    const params = new URLSearchParams(window.location.search);
+    const okCode = params.get('ok');
+    const OK_MESSAGES = {
+      login:     ['Selamat Datang!', 'Anda berhasil masuk ke dashboard KABAR SDUBA.'],
+      logout:    ['Berhasil Keluar', 'Sesi pengelola Anda telah diakhiri dengan aman.'],
+      created:   ['Data Ditambahkan', 'Data baru berhasil disimpan ke sistem.'],
+      saved:     ['Berhasil Disimpan', 'Perubahan data telah berhasil disimpan.'],
+      updated:   ['Perubahan Disimpan', 'Data berhasil diperbarui.'],
+      deleted:   ['Data Dihapus', 'Data terpilih berhasil dihapus dari sistem.'],
+      published: ['Berhasil Diterbitkan', 'Data telah diverifikasi dan tayang di halaman publik.'],
+      pinned:    ['Status Pin Diperbarui', 'Urutan sematan pengumuman telah diperbarui.'],
+      moderated: ['Moderasi Disimpan', 'Status moderasi berhasil diperbarui.'],
+      toggled:   ['Status Akun Diperbarui', 'Status aktif akun pengelola telah diperbarui.'],
+      password:  ['Kata Sandi Diperbarui', 'Kata sandi akun Anda berhasil diubah.'],
+      uploaded:  ['Berkas Diunggah', 'Dokumen PDF berhasil diunggah ke pusat unduhan.']
+    };
+
+    if (okCode && OK_MESSAGES[okCode]) {
+      const [title, text] = OK_MESSAGES[okCode];
+      params.delete('ok');
+      const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+      try { window.history.replaceState({}, '', cleanUrl); } catch (_) {}
+      setTimeout(() => window.swalNotify(text, 'success', { title, timer: 2100 }), 80);
+      return;
+    }
+
+    // Trigger SweetAlert smoothly for public contact/comment & login flash banners
+    const okAlert = document.querySelector('.ks-alert-success');
+    if (okAlert && okAlert.textContent.trim()) {
+      setTimeout(() => window.swalNotify(okAlert.textContent.trim(), 'success', { title: 'Berhasil', timer: 2600 }), 100);
+      return;
+    }
+    const errAlert = document.querySelector('.ks-alert-danger');
+    if (errAlert && errAlert.textContent.trim()) {
+      setTimeout(() => window.swalNotify(errAlert.textContent.trim(), 'error', { title: 'Perhatian', timer: 0 }), 100);
+    }
+  })();
 })();

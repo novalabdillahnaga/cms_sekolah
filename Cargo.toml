@@ -1,6 +1,6 @@
 [package]
 name = "sdn2baderan-portal"
-version = "2.3.0"
+version = "2.4.0"
 edition = "2021"
 description = "KABAR SDUBA - Portal Resmi SDN 2 Baderan (Rust + Axum + Askama + PostgreSQL | SIMBA Vuexy UI)"
 
