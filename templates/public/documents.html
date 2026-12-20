@@ -1,24 +1,29 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Pusat Unduhan</span></div>
+    <h1 class="section-title">Pusat Unduhan Resmi</h1>
+    <p class="section-sub">Formulir SPMB, kalender pendidikan, surat edaran, dan dokumen publik sekolah.</p>
+  </div>
+</section>
+
 <section class="section">
   <div class="container">
-    <span class="section-eyebrow">Layanan Dokumen</span>
-    <h1 class="section-title">Pusat Unduhan Resmi</h1>
-    <p class="section-subtitle" style="margin-bottom:1.75rem">Formulir SPMB, kalender pendidikan, dan dokumen publik resmi sekolah.</p>
     <div class="card"><div class="table-wrap"><table class="vx-table">
       <thead><tr><th>Dokumen</th><th>Kategori</th><th>Tahun</th><th>Ukuran</th><th>Unduhan</th><th>Aksi</th></tr></thead>
       <tbody>
         {% if items.is_empty() %}
-          <tr><td colspan="6" style="text-align:center;color:var(--vx-text-muted)">Belum ada dokumen publik tersedia.</td></tr>
+          <tr><td colspan="6" style="text-align:center;color:var(--vx-muted);padding:1.5rem">Belum ada dokumen publik tersedia. Operator dapat mengunggah PDF melalui menu Pusat Unduhan di Admin.</td></tr>
         {% else %}
           {% for d in items %}
           <tr>
-            <td><strong>{{ d.title }}</strong><br><small style="color:var(--vx-text-muted)">{{ d.description }}</small></td>
+            <td><strong>{{ d.title }}</strong><br><small style="color:var(--vx-muted)">{{ d.description }}</small></td>
             <td><span class="badge badge-primary">{{ d.category }}</span></td>
             <td>{{ d.doc_year }}</td>
             <td>{{ d.file_size_bytes|kb_size }}</td>
             <td>{{ d.download_count }}x</td>
-            <td><a href="/unduhan/{{ d.id }}/file" class="btn btn-soft btn-sm">Unduh PDF</a></td>
+            <td><a href="/unduhan/{{ d.id }}/file" class="btn btn-soft btn-xs">Unduh PDF</a></td>
           </tr>
           {% endfor %}
         {% endif %}

@@ -5,23 +5,35 @@
   <div class="table-wrap"><table class="vx-table">
     <thead><tr><th>Pengirim</th><th>Pesan</th><th>Status</th><th>Tindakan &amp; Balasan</th></tr></thead>
     <tbody>
-      {% for m in items %}
-      <tr>
-        <td><strong>{{ m.sender_name }}</strong><br><small>{{ m.sender_contact }}</small><br><small style="color:var(--vx-text-muted)">{{ m.created_at|wib_datetime }}</small></td>
-        <td><strong>{{ m.subject }}</strong><p style="margin:0.25rem 0 0;font-size:0.84rem">{{ m.message }}</p></td>
-        <td><span class="badge {% if m.moderation_status == "approved" %}badge-success{% else if m.moderation_status == "pending" %}badge-warning{% else %}badge-danger{% endif %}">{{ m.moderation_status }}</span></td>
-        <td>
-          <form method="post" action="/admin/pesan/{{ m.id }}/moderasi" style="display:grid;gap:0.4rem;min-width:220px">
-            <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-            <input name="admin_reply" class="form-control" placeholder="Balasan admin..." value="{{ m.admin_reply }}">
-            <div style="display:flex;gap:0.4rem">
-              <select name="moderation_status" class="form-select"><option value="approved">Setujui</option><option value="archived">Arsipkan</option><option value="spam">Spam</option></select>
-              <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
-            </div>
-          </form>
-        </td>
-      </tr>
-      {% endfor %}
+      {% if items.is_empty() %}
+        <tr><td colspan="4" style="text-align:center;color:var(--vx-muted);padding:1.5rem">Belum ada pesan masuk.</td></tr>
+      {% else %}
+        {% for m in items %}
+        <tr>
+          <td><strong>{{ m.sender_name }}</strong><br><small>{{ m.sender_contact }}</small><br><small style="color:var(--vx-muted)">{{ m.created_at|wib_datetime }}</small></td>
+          <td><strong>{{ m.subject }}</strong><p style="margin:0.2rem 0 0;font-size:12px">{{ m.message }}</p></td>
+          <td><span class="badge {% if m.moderation_status == "approved" %}badge-success{% else if m.moderation_status == "pending" %}badge-warning{% else %}badge-danger{% endif %}">{{ m.moderation_status }}</span></td>
+          <td>
+            <form method="post" action="/admin/pesan/{{ m.id }}/moderasi" style="display:grid;gap:0.35rem;min-width:220px;margin-bottom:0.35rem">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+              <input name="admin_reply" class="form-control" placeholder="Balasan admin..." value="{{ m.admin_reply }}">
+              <div style="display:flex;gap:0.35rem">
+                <select name="moderation_status" class="form-select">
+                  <option value="approved" {% if m.moderation_status == "approved" %}selected{% endif %}>Setujui</option>
+                  <option value="archived" {% if m.moderation_status == "archived" %}selected{% endif %}>Arsipkan</option>
+                  <option value="spam" {% if m.moderation_status == "spam" %}selected{% endif %}>Spam</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-xs">Simpan</button>
+              </div>
+            </form>
+            <form method="post" action="/admin/pesan/{{ m.id }}/hapus" data-confirm="Hapus pesan ini permanen?">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+              <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      {% endif %}
     </tbody>
   </table></div>
 </div>

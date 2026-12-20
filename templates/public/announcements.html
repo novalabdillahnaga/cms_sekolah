@@ -1,14 +1,18 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Pengumuman</span></div>
+    <h1 class="section-title">Pengumuman Resmi Sekolah</h1>
+    <p class="section-sub">Informasi aktif yang berlaku dan arsip pengumuman bagi orang tua serta peserta didik.</p>
+  </div>
+</section>
+
 <section class="section">
   <div class="container">
-    <span class="section-eyebrow">Informasi Resmi</span>
-    <h1 class="section-title">Pengumuman Sekolah</h1>
-    <p class="section-subtitle" style="margin-bottom:1.75rem">Informasi aktif dan arsip pengumuman bagi orang tua serta peserta didik.</p>
-
     <div class="grid" style="margin-bottom:2rem">
       {% if active_items.is_empty() %}
-        <div class="card"><div class="card-body"><p style="margin:0;color:var(--vx-text-muted)">Tidak ada pengumuman aktif saat ini.</p></div></div>
+        <div class="card empty-box"><img src="/static/img/vectors/empty-state.svg" alt="Kosong"><p style="margin:0;color:var(--vx-muted)">Tidak ada pengumuman aktif saat ini.</p></div>
       {% else %}
         {% for a in active_items %}
         <article class="card"><div class="card-body">
@@ -17,7 +21,7 @@
             <span class="badge badge-warning">{{ a.priority }}</span>
             <span>Terbit: {{ a.published_at|opt_wib_date }}</span>
           </div>
-          <h2 style="font-size:1.12rem">{{ a.title }}</h2>
+          <h2 style="font-size:1.05rem">{{ a.title }}</h2>
           <div class="prose">{{ a.content_html|safe }}</div>
         </div></article>
         {% endfor %}
@@ -25,7 +29,7 @@
     </div>
 
     {% if !archived_items.is_empty() %}
-    <h2 style="font-size:1.15rem;margin-bottom:0.85rem">Arsip Pengumuman Kedaluwarsa</h2>
+    <h2 style="font-size:1.05rem;margin-bottom:0.75rem">Arsip Pengumuman Kedaluwarsa</h2>
     <div class="card"><div class="table-wrap"><table class="vx-table">
       <thead><tr><th>Judul</th><th>Tanggal Terbit</th><th>Berakhir</th></tr></thead>
       <tbody>

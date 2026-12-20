@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" fill="none">
+  <rect width="480" height="300" fill="#7367F0" fill-opacity="0.06"/>
+  <circle cx="92" cy="70" r="52" fill="#00BAD1" fill-opacity="0.10"/>
+  <circle cx="404" cy="236" r="64" fill="#7367F0" fill-opacity="0.10"/>
+  <!-- Whiteboard / Reading Board -->
+  <rect x="86" y="42" width="308" height="172" rx="14" fill="#FFFFFF" stroke="#E4E2F0" stroke-width="2"/>
+  <rect x="112" y="68" width="128" height="12" rx="6" fill="#7367F0"/>
+  <rect x="112" y="92" width="186" height="8" rx="4" fill="#E4E2F0"/>
+  <rect x="112" y="110" width="154" height="8" rx="4" fill="#E4E2F0"/>
+  <rect x="112" y="136" width="84" height="52" rx="8" fill="#28C76F" fill-opacity="0.16"/>
+  <path d="M132 164L146 150L158 162L174 146" stroke="#28C76F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="212" y="136" width="152" height="52" rx="8" fill="#FF9F43" fill-opacity="0.14"/>
+  <rect x="228" y="152" width="90" height="8" rx="4" fill="#FF9F43"/>
+  <rect x="228" y="168" width="116" height="6" rx="3" fill="#FF9F43" fill-opacity="0.5"/>
+  <!-- Open Book & Student Character -->
+  <g transform="translate(178, 174)">
+    <path d="M12 66L62 52L112 66V102L62 88L12 102V66Z" fill="#7367F0"/>
+    <path d="M18 68L60 56V84L18 96V68Z" fill="#FFFFFF"/>
+    <path d="M106 68L64 56V84L106 96V68Z" fill="#F4F3FA"/>
+    <circle cx="62" cy="24" r="20" fill="#F4C29F"/>
+    <path d="M42 22C42 10 50 4 62 4C74 4 82 10 82 22C76 15 68 13 60 13C52 13 46 16 42 22Z" fill="#2F2B3D"/>
+    <circle cx="56" cy="24" r="2" fill="#2F2B3D"/>
+    <circle cx="68" cy="24" r="2" fill="#2F2B3D"/>
+    <path d="M57 31C60 34 64 34 67 31" stroke="#2F2B3D" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

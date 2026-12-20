@@ -1,59 +1,87 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Profil Sekolah</span></div>
+    <h1 class="section-title">Profil {{ profile.school_name }}</h1>
+    <p class="section-sub">NPSN {{ profile.npsn }} &middot; {{ profile.accreditation }} &middot; {{ profile.address }}</p>
+  </div>
+</section>
+
 <section class="section">
   <div class="container">
-    <span class="section-eyebrow">Identitas &amp; Transparansi</span>
-    <h1 class="section-title">Profil {{ profile.school_name }}</h1>
-    <p class="section-subtitle" style="margin-bottom:1.75rem">NPSN {{ profile.npsn }} | {{ profile.accreditation }} | {{ profile.address }}</p>
+    <!-- Sambutan -->
+    <div id="sambutan" class="card" style="margin-bottom:1.75rem">
+      <div class="card-body" style="display:flex;gap:1.35rem;align-items:center;flex-wrap:wrap">
+        <div class="avatar-box avatar-lg"><img src="{{ profile.principal_img() }}" alt="{{ profile.principal_name }}"></div>
+        <div style="flex:1;min-width:240px">
+          <span class="eyebrow">Sambutan Kepala Sekolah</span>
+          <h2 style="font-size:1.15rem">{{ profile.principal_name }}</h2>
+          <p style="margin:0;color:var(--vx-text)">{{ profile.principal_message }}</p>
+        </div>
+      </div>
+    </div>
 
+    <!-- Visi Misi & Sejarah -->
     <div class="grid grid-2" style="margin-bottom:2rem">
       <div class="card"><div class="card-body">
-        <h3>Visi Sekolah</h3>
-        <p style="font-size:1.02rem;color:var(--vx-text-strong);font-weight:500">{{ profile.vision }}</p>
-        <h3 style="margin-top:1.35rem">Sejarah Singkat</h3>
+        <span class="eyebrow">Arah &amp; Sejarah</span>
+        <h2 style="font-size:1.05rem">Visi Sekolah</h2>
+        <p style="font-weight:600;color:var(--vx-heading)">{{ profile.vision }}</p>
+        <h3 style="font-size:0.98rem;margin-top:1rem">Sejarah Singkat</h3>
         <div class="prose">{{ profile.history_html|safe }}</div>
       </div></div>
+
       <div class="card"><div class="card-body">
-        <h3>Misi Sekolah</h3>
+        <span class="eyebrow">Komitmen</span>
+        <h2 style="font-size:1.05rem">Misi &amp; Tujuan Sekolah</h2>
         <div class="prose">{{ profile.mission_html|safe }}</div>
+        {% if !profile.goals_html.is_empty() %}
+        <h3 style="font-size:0.98rem;margin-top:1rem">Tujuan</h3>
+        <div class="prose">{{ profile.goals_html|safe }}</div>
+        {% endif %}
       </div></div>
     </div>
 
-    <div class="section-header">
+    <!-- Sarana & Prasarana -->
+    <div id="fasilitas" class="section-header">
       <div>
-        <span class="section-eyebrow">Tur Fasilitas</span>
+        <span class="eyebrow">Tur Fasilitas</span>
         <h2 class="section-title">Sarana &amp; Prasarana Sekolah</h2>
       </div>
     </div>
-    <div class="grid grid-4 grid-2-mobile" style="margin-bottom:2.5rem">
+    <div class="grid grid-4 grid-2-mobile" style="margin-bottom:2.25rem">
       {% for f in facilities %}
       <div class="card card-hover">
+        <div class="thumb-ratio"><img src="{{ f.img() }}" alt="{{ f.name }}" class="vector-art" loading="lazy"></div>
         <div class="card-body">
-          <span class="badge badge-info" style="margin-bottom:0.5rem">{{ f.category }}</span>
-          <h3 style="font-size:0.96rem">{{ f.name }}</h3>
-          <p style="font-size:0.83rem;color:var(--vx-text-muted);margin-bottom:0.5rem">{{ f.description }}</p>
+          <span class="badge badge-info" style="margin-bottom:0.4rem">{{ f.category }}</span>
+          <h3 style="font-size:0.9rem">{{ f.name }}</h3>
+          <p style="font-size:12px;color:var(--vx-muted);margin-bottom:0.45rem">{{ f.description }}</p>
           <span class="badge badge-success">Kondisi: {{ f.condition_label }}</span>
         </div>
       </div>
       {% endfor %}
     </div>
 
-    <div class="section-header">
+    <!-- Direktori GTK -->
+    <div id="gtk" class="section-header">
       <div>
-        <span class="section-eyebrow">Pendidik &amp; Tenaga Kependidikan</span>
-        <h2 class="section-title">Direktori GTK</h2>
+        <span class="eyebrow">Pendidik &amp; Tenaga Kependidikan</span>
+        <h2 class="section-title">Direktori Guru &amp; Tendik</h2>
       </div>
     </div>
     {% if teachers.is_empty() %}
-      <div class="card"><div class="card-body"><p style="margin:0;color:var(--vx-text-muted)">Data direktori guru dan tenaga kependidikan sedang diperbarui.</p></div></div>
+      <div class="card empty-box"><img src="/static/img/vectors/empty-state.svg" alt="Kosong"><p style="margin:0;color:var(--vx-muted)">Data direktori guru dan tenaga kependidikan sedang diperbarui.</p></div>
     {% else %}
       <div class="grid grid-4 grid-2-mobile">
         {% for t in teachers %}
-        <div class="card">
-          <div class="card-body">
-            <strong style="display:block;color:var(--vx-text-strong)">{{ t.full_name }}</strong>
-            <span class="badge badge-primary" style="margin:0.35rem 0">{{ t.position }}</span>
-            <p style="font-size:0.82rem;color:var(--vx-text-muted);margin:0">{{ t.subject_or_duty }}</p>
+        <div class="card card-hover">
+          <div class="card-body" style="text-align:center">
+            <div class="avatar-box" style="margin:0 auto 0.65rem"><img src="{{ t.avatar() }}" alt="{{ t.full_name }}"></div>
+            <strong style="display:block;font-size:13px;color:var(--vx-heading)">{{ t.full_name }}</strong>
+            <span class="badge badge-primary" style="margin:0.3rem 0">{{ t.position }}</span>
+            <p style="font-size:11.75px;color:var(--vx-muted);margin:0">{{ t.subject_or_duty }}</p>
           </div>
         </div>
         {% endfor %}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <circle cx="120" cy="120" r="106" fill="#7367F0" fill-opacity="0.10"/>
+  <circle cx="120" cy="120" r="88" fill="#7367F0" fill-opacity="0.12"/>
+  <!-- Shoulders & Blazer -->
+  <path d="M52 214C56 172 82 154 120 154C158 154 184 172 188 214" fill="#2F2B3D"/>
+  <path d="M98 154L120 198L142 154H98Z" fill="#FFFFFF"/>
+  <path d="M116 164H124L127 196L120 206L113 196L116 164Z" fill="#7367F0"/>
+  <!-- Neck & Head -->
+  <rect x="108" y="132" width="24" height="28" rx="10" fill="#F0BC96"/>
+  <circle cx="120" cy="100" r="40" fill="#F4C29F"/>
+  <!-- Hair / Peci Educator -->
+  <path d="M80 94C80 68 96 54 120 54C144 54 160 68 160 94C152 80 138 74 120 74C102 74 88 80 80 94Z" fill="#2F2B3D"/>
+  <!-- Glasses -->
+  <rect x="94" y="92" width="21" height="15" rx="5" fill="#FFFFFF" fill-opacity="0.35" stroke="#2F2B3D" stroke-width="2.4"/>
+  <rect x="125" y="92" width="21" height="15" rx="5" fill="#FFFFFF" fill-opacity="0.35" stroke="#2F2B3D" stroke-width="2.4"/>
+  <line x1="115" y1="99" x2="125" y2="99" stroke="#2F2B3D" stroke-width="2.4"/>
+  <circle cx="104.5" cy="99.5" r="2.3" fill="#2F2B3D"/>
+  <circle cx="135.5" cy="99.5" r="2.3" fill="#2F2B3D"/>
+  <!-- Warm smile -->
+  <path d="M108 119C113 125 127 125 132 119" stroke="#2F2B3D" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Badge star -->
+  <circle cx="176" cy="176" r="18" fill="#28C76F"/>
+  <path d="M170 176L174 180L183 171" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

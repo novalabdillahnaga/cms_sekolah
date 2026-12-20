@@ -1,17 +1,29 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div class="grid grid-sidebar">
+<div class="grid grid-admin-split">
   <div class="card">
     <div class="card-header"><h2 class="card-title">Daftar Pengumuman</h2></div>
     <div class="table-wrap"><table class="vx-table">
-      <thead><tr><th>Judul</th><th>Prioritas</th><th>Terbit</th><th>Kedaluwarsa</th></tr></thead>
+      <thead><tr><th>Judul</th><th>Prioritas</th><th>Berlaku s.d.</th><th>Aksi</th></tr></thead>
       <tbody>
         {% for a in items %}
         <tr>
-          <td><strong>{{ a.title }}</strong></td>
+          <td>
+            {% if a.is_pinned %}<span class="badge badge-primary">Pin</span> {% endif %}
+            <strong>{{ a.title }}</strong>
+          </td>
           <td><span class="badge badge-warning">{{ a.priority }}</span></td>
-          <td>{{ a.published_at|opt_wib_date }}</td>
-          <td>{{ a.expires_at|opt_wib_date }}</td>
+          <td style="white-space:nowrap">{{ a.expires_at|opt_wib_date }}</td>
+          <td style="white-space:nowrap">
+            <form method="post" action="/admin/pengumuman/{{ a.id }}/pin" style="display:inline">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+              <button type="submit" class="btn btn-soft btn-xs">Pin</button>
+            </form>
+            <form method="post" action="/admin/pengumuman/{{ a.id }}/hapus" data-confirm="Hapus pengumuman ini?" style="display:inline">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+              <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+            </form>
+          </td>
         </tr>
         {% endfor %}
       </tbody>
@@ -19,17 +31,16 @@
   </div>
 
   <div class="card"><div class="card-body">
-    <h3 class="card-title" style="margin-bottom:1rem">Buat Pengumuman</h3>
+    <h3 class="card-title" style="margin-bottom:0.9rem">Buat Pengumuman Baru</h3>
     <form method="post" action="/admin/pengumuman">
       <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
       <div class="form-group"><label class="form-label">Judul</label><input name="title" class="form-control" required></div>
-      <div class="form-group">
-        <label class="form-label">Prioritas</label>
-        <select name="priority" class="form-select"><option value="normal">Normal</option><option value="penting">Penting</option><option value="mendesak">Mendesak</option></select>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Prioritas</label><select name="priority" class="form-select"><option value="normal">Normal</option><option value="penting">Penting</option><option value="mendesak">Mendesak</option></select></div>
+        <div class="form-group"><label class="form-label">Berlaku Hingga (WIB)</label><input name="expires_at" type="datetime-local" class="form-control"></div>
       </div>
-      <div class="form-group"><label class="form-label">Berlaku Hingga (WIB, Opsional)</label><input name="expires_at" type="datetime-local" class="form-control"></div>
       <div class="form-group"><label class="form-label">Isi Pengumuman</label><textarea name="content_html" class="form-textarea" required></textarea></div>
-      <div class="form-group"><label><input type="checkbox" name="is_pinned" value="1"> Sematkan di atas</label></div>
+      <div class="form-group"><label style="font-size:12.5px"><input type="checkbox" name="is_pinned" value="1"> Sematkan di posisi paling atas</label></div>
       <button type="submit" class="btn btn-primary" style="width:100%">Terbitkan Pengumuman</button>
     </form>
   </div></div>

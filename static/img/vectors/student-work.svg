@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" fill="none">
+  <rect width="480" height="300" fill="#28C76F" fill-opacity="0.06"/>
+  <!-- Easel / Canvas -->
+  <line x1="202" y1="214" x2="176" y2="274" stroke="#8A869B" stroke-width="7" stroke-linecap="round"/>
+  <line x1="278" y1="214" x2="304" y2="274" stroke="#8A869B" stroke-width="7" stroke-linecap="round"/>
+  <rect x="146" y="48" width="188" height="170" rx="12" fill="#FFFFFF" stroke="#E4E2F0" stroke-width="2"/>
+  <!-- Artwork inside canvas -->
+  <circle cx="212" cy="108" r="28" fill="#7367F0" fill-opacity="0.22"/>
+  <circle cx="268" cy="126" r="34" fill="#FF9F43" fill-opacity="0.28"/>
+  <path d="M172 184C198 148 232 146 258 172C274 188 296 176 312 152" stroke="#28C76F" stroke-width="6" stroke-linecap="round"/>
+  <!-- Palette -->
+  <g transform="translate(310, 178)">
+    <path d="M46 0C72 0 92 18 92 42C92 64 74 78 52 78C44 78 39 72 41 64C43 56 36 52 28 54C12 58 0 48 0 32C0 14 20 0 46 0Z" fill="#FFFFFF" stroke="#7367F0" stroke-width="2"/>
+    <circle cx="24" cy="28" r="7" fill="#EA5455"/>
+    <circle cx="44" cy="18" r="7" fill="#FF9F43"/>
+    <circle cx="66" cy="24" r="7" fill="#28C76F"/>
+    <circle cx="72" cy="46" r="7" fill="#00BAD1"/>
+  </g>
+</svg>

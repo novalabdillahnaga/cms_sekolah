@@ -1,0 +1,134 @@
+{% extends "layouts/admin_base.html" %}
+{% block content %}
+<div>
+  <div class="vx-tabs" data-tab-group>
+    <button type="button" class="vx-tab-btn active" data-tab-target="tabProgram">Program Sekolah</button>
+    <button type="button" class="vx-tab-btn" data-tab-target="tabEkskul">Ekstrakurikuler</button>
+    <button type="button" class="vx-tab-btn" data-tab-target="tabKalender">Kalender Pendidikan</button>
+  </div>
+
+  <!-- Tab 1: Program -->
+  <div id="tabProgram" class="vx-tab-pane active">
+    <div class="grid grid-admin-split">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Program Unggulan &amp; Pembiasaan</h2></div>
+        <div class="table-wrap"><table class="vx-table">
+          <thead><tr><th>Program</th><th>Jadwal</th><th>Aksi</th></tr></thead>
+          <tbody>
+            {% for p in programs %}
+            <tr>
+              <td><span class="badge badge-success">{{ p.category }}</span><br><strong>{{ p.title }}</strong><br><small style="color:var(--vx-muted)">{{ p.summary }}</small></td>
+              <td>{{ p.schedule_info }}</td>
+              <td>
+                <form method="post" action="/admin/akademik/program/{{ p.id }}/hapus" data-confirm="Hapus program ini?">
+                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+                  <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card"><div class="card-body">
+        <h3 class="card-title" style="margin-bottom:0.9rem">Tambah Program Sekolah</h3>
+        <form method="post" action="/admin/akademik/program">
+          <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+          <div class="form-group"><label class="form-label">Nama Program</label><input name="title" class="form-control" required></div>
+          <div class="grid grid-2">
+            <div class="form-group"><label class="form-label">Kategori</label><input name="category" class="form-control" value="Unggulan"></div>
+            <div class="form-group"><label class="form-label">Jadwal</label><input name="schedule_info" class="form-control" placeholder="Senin - Kamis"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Ringkasan</label><textarea name="summary" class="form-textarea" required></textarea></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Simpan Program</button>
+        </form>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Ekstrakurikuler -->
+  <div id="tabEkskul" class="vx-tab-pane">
+    <div class="grid grid-admin-split">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Daftar Ekstrakurikuler</h2></div>
+        <div class="table-wrap"><table class="vx-table">
+          <thead><tr><th>Ekskul</th><th>Pembina &amp; Jadwal</th><th>Aksi</th></tr></thead>
+          <tbody>
+            {% for ex in extracurriculars %}
+            <tr>
+              <td><strong>{{ ex.name }}</strong><br><small style="color:var(--vx-muted)">{{ ex.description }}</small></td>
+              <td>{{ ex.coach_name }}<br><span class="badge badge-info">{{ ex.schedule_text }}</span></td>
+              <td>
+                <form method="post" action="/admin/akademik/ekskul/{{ ex.id }}/hapus" data-confirm="Hapus ekstrakurikuler ini?">
+                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+                  <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card"><div class="card-body">
+        <h3 class="card-title" style="margin-bottom:0.9rem">Tambah Ekstrakurikuler</h3>
+        <form method="post" action="/admin/akademik/ekskul">
+          <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+          <div class="form-group"><label class="form-label">Nama Ekstrakurikuler</label><input name="name" class="form-control" required></div>
+          <div class="grid grid-2">
+            <div class="form-group"><label class="form-label">Pembina</label><input name="coach_name" class="form-control" required></div>
+            <div class="form-group"><label class="form-label">Jadwal Latihan</label><input name="schedule_text" class="form-control" placeholder="Jumat, 14.00 WIB"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Deskripsi</label><textarea name="description" class="form-textarea"></textarea></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Simpan Ekskul</button>
+        </form>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Kalender Pendidikan -->
+  <div id="tabKalender" class="vx-tab-pane">
+    <div class="grid grid-admin-split">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Kalender Pendidikan</h2></div>
+        <div class="table-wrap"><table class="vx-table">
+          <thead><tr><th>Kegiatan</th><th>Periode</th><th>Aksi</th></tr></thead>
+          <tbody>
+            {% for c in calendars %}
+            <tr>
+              <td><span class="badge badge-neutral">{{ c.academic_year }} &middot; {{ c.semester }}</span><br><strong>{{ c.title }}</strong></td>
+              <td style="white-space:nowrap">{{ c.start_date }} s.d. {{ c.end_date }}</td>
+              <td>
+                <form method="post" action="/admin/akademik/kalender/{{ c.id }}/hapus" data-confirm="Hapus jadwal ini?">
+                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+                  <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card"><div class="card-body">
+        <h3 class="card-title" style="margin-bottom:0.9rem">Tambah Jadwal Kalender</h3>
+        <form method="post" action="/admin/akademik/kalender">
+          <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+          <div class="grid grid-2">
+            <div class="form-group"><label class="form-label">Tahun Ajaran</label><input name="academic_year" class="form-control" value="2026/2027"></div>
+            <div class="form-group"><label class="form-label">Semester</label><select name="semester" class="form-select"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
+          </div>
+          <div class="form-group"><label class="form-label">Nama Kegiatan</label><input name="title" class="form-control" required></div>
+          <div class="grid grid-2">
+            <div class="form-group"><label class="form-label">Tanggal Mulai</label><input name="start_date" type="date" class="form-control" required></div>
+            <div class="form-group"><label class="form-label">Tanggal Selesai</label><input name="end_date" type="date" class="form-control" required></div>
+          </div>
+          <div class="form-group"><label class="form-label">Catatan</label><input name="notes" class="form-control"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Simpan Jadwal</button>
+        </form>
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

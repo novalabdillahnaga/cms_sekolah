@@ -70,6 +70,7 @@ pub struct HomeTemplate {
     pub achievements: Vec<Achievement>,
     pub programs: Vec<Program>,
     pub galleries: Vec<Gallery>,
+    pub student_works: Vec<StudentWork>,
 }
 
 #[derive(Template)]
@@ -119,6 +120,8 @@ pub struct NewsListTemplate {
     pub items: Vec<NewsItem>,
     pub categories: Vec<NewsCategory>,
     pub selected_category: String,
+    pub page: i64,
+    pub total_pages: i64,
 }
 
 #[derive(Template)]
@@ -153,7 +156,8 @@ pub struct EventsTemplate {
     pub meta_description: String,
     pub profile: SchoolProfile,
     pub site: SiteMeta,
-    pub items: Vec<EventItem>,
+    pub upcoming: Vec<EventItem>,
+    pub past: Vec<EventItem>,
 }
 
 #[derive(Template)]
@@ -165,6 +169,7 @@ pub struct AchievementsTemplate {
     pub profile: SchoolProfile,
     pub site: SiteMeta,
     pub items: Vec<Achievement>,
+    pub selected_category: String,
 }
 
 #[derive(Template)]
@@ -213,6 +218,17 @@ pub struct DocumentsTemplate {
 }
 
 #[derive(Template)]
+#[template(path = "public/services.html")]
+pub struct ServicesTemplate {
+    pub active_nav: &'static str,
+    pub page_title: String,
+    pub meta_description: String,
+    pub profile: SchoolProfile,
+    pub site: SiteMeta,
+    pub docs_count: i64,
+}
+
+#[derive(Template)]
 #[template(path = "public/contact.html")]
 pub struct ContactTemplate {
     pub active_nav: &'static str,
@@ -256,6 +272,10 @@ pub struct AdminDashboardTemplate {
     pub news_draft: i64,
     pub pending_messages: i64,
     pub total_downloads: i64,
+    pub total_teachers: i64,
+    pub total_galleries: i64,
+    pub total_achievements: i64,
+    pub total_works: i64,
     pub last_backup_at: String,
     pub recent_audits: Vec<AuditLogRow>,
     pub upcoming_events: Vec<EventItem>,
@@ -268,7 +288,7 @@ pub struct AdminNewsListTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub items: Vec<NewsItem>,
-    pub flash: Option<String>,
+    pub categories: Vec<NewsCategory>,
 }
 
 #[derive(Template)]
@@ -279,6 +299,7 @@ pub struct AdminNewsFormTemplate {
     pub user: AuthUser,
     pub categories: Vec<NewsCategory>,
     pub item: Option<NewsItem>,
+    pub revisions: Vec<NewsRevision>,
     pub error: Option<String>,
 }
 
@@ -289,7 +310,6 @@ pub struct AdminAnnouncementsTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub items: Vec<Announcement>,
-    pub flash: Option<String>,
 }
 
 #[derive(Template)]
@@ -299,7 +319,54 @@ pub struct AdminEventsTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub items: Vec<EventItem>,
-    pub flash: Option<String>,
+}
+
+#[derive(Template)]
+#[template(path = "admin/galleries.html")]
+pub struct AdminGalleriesTemplate {
+    pub active_menu: &'static str,
+    pub page_title: &'static str,
+    pub user: AuthUser,
+    pub items: Vec<Gallery>,
+}
+
+#[derive(Template)]
+#[template(path = "admin/gallery_detail.html")]
+pub struct AdminGalleryDetailTemplate {
+    pub active_menu: &'static str,
+    pub page_title: &'static str,
+    pub user: AuthUser,
+    pub gallery: Gallery,
+    pub images: Vec<GalleryImage>,
+}
+
+#[derive(Template)]
+#[template(path = "admin/achievements.html")]
+pub struct AdminAchievementsTemplate {
+    pub active_menu: &'static str,
+    pub page_title: &'static str,
+    pub user: AuthUser,
+    pub items: Vec<Achievement>,
+}
+
+#[derive(Template)]
+#[template(path = "admin/student_works.html")]
+pub struct AdminStudentWorksTemplate {
+    pub active_menu: &'static str,
+    pub page_title: &'static str,
+    pub user: AuthUser,
+    pub items: Vec<StudentWork>,
+}
+
+#[derive(Template)]
+#[template(path = "admin/academic.html")]
+pub struct AdminAcademicTemplate {
+    pub active_menu: &'static str,
+    pub page_title: &'static str,
+    pub user: AuthUser,
+    pub programs: Vec<Program>,
+    pub extracurriculars: Vec<Extracurricular>,
+    pub calendars: Vec<AcademicCalendar>,
 }
 
 #[derive(Template)]
@@ -309,7 +376,6 @@ pub struct AdminSpmbTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub page: PageItem,
-    pub flash: Option<String>,
 }
 
 #[derive(Template)]
@@ -320,18 +386,7 @@ pub struct AdminProfileTemplate {
     pub user: AuthUser,
     pub profile: SchoolProfile,
     pub teachers: Vec<Teacher>,
-    pub flash: Option<String>,
-}
-
-#[derive(Template)]
-#[template(path = "admin/achievements.html")]
-pub struct AdminAchievementsTemplate {
-    pub active_menu: &'static str,
-    pub page_title: &'static str,
-    pub user: AuthUser,
-    pub items: Vec<Achievement>,
-    pub flash: Option<String>,
-    pub error: Option<String>,
+    pub facilities: Vec<Facility>,
 }
 
 #[derive(Template)]
@@ -341,7 +396,6 @@ pub struct AdminDocumentsTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub items: Vec<DocumentItem>,
-    pub flash: Option<String>,
 }
 
 #[derive(Template)]
@@ -351,7 +405,6 @@ pub struct AdminMessagesTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub items: Vec<ContactMessage>,
-    pub flash: Option<String>,
 }
 
 #[derive(Template)]
@@ -362,5 +415,13 @@ pub struct AdminSettingsTemplate {
     pub user: AuthUser,
     pub site: SiteMeta,
     pub users: Vec<UserRow>,
-    pub flash: Option<String>,
+}
+
+#[derive(Template)]
+#[template(path = "admin/audit.html")]
+pub struct AdminAuditTemplate {
+    pub active_menu: &'static str,
+    pub page_title: &'static str,
+    pub user: AuthUser,
+    pub logs: Vec<AuditLogRow>,
 }

@@ -1,0 +1,58 @@
+{% extends "layouts/public_base.html" %}
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Layanan Digital</span></div>
+    <h1 class="section-title">Pusat Layanan &amp; Ekosistem Digital</h1>
+    <p class="section-sub">Satu gerbang menuju seluruh layanan informasi dan aplikasi digital resmi {{ profile.school_name }}.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid-3">
+      <div class="card card-hover"><div class="card-body">
+        <span class="badge badge-primary" style="margin-bottom:0.5rem">Persuratan Resmi</span>
+        <h2 style="font-size:1rem">{{ site.simba_label }}</h2>
+        <p style="font-size:12.25px;color:var(--vx-muted)">Aplikasi tata kelola surat masuk, surat keluar, dan validasi QR code resmi sekolah.</p>
+        <a href="{{ site.simba_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Buka Aplikasi SIMBA</a>
+      </div></div>
+
+      <div class="card card-hover"><div class="card-body">
+        <span class="badge badge-info" style="margin-bottom:0.5rem">Evaluasi Belajar</span>
+        <h2 style="font-size:1rem">{{ site.tryout_label }}</h2>
+        <p style="font-size:12.25px;color:var(--vx-muted)">Portal pendukung persiapan asesmen, latihan tryout, dan pemetaan kesiapan belajar siswa.</p>
+        <a href="{{ site.tryout_url }}" target="_blank" rel="noopener" class="btn btn-soft btn-sm">Buka Portal Evaluasi</a>
+      </div></div>
+
+      <div class="card card-hover"><div class="card-body">
+        <span class="badge badge-success" style="margin-bottom:0.5rem">Penerimaan Murid</span>
+        <h2 style="font-size:1rem">Informasi SPMB</h2>
+        <p style="font-size:12.25px;color:var(--vx-muted)">Panduan jalur Domisili, Afirmasi, Mutasi, syarat usia, dan alur daftar ulang murid baru.</p>
+        <a href="/spmb" class="btn btn-soft btn-sm">Lihat Panduan SPMB</a>
+      </div></div>
+
+      <div class="card card-hover"><div class="card-body">
+        <span class="badge badge-warning" style="margin-bottom:0.5rem">Arsip Publik</span>
+        <h2 style="font-size:1rem">Pusat Unduhan ({{ docs_count }} Dokumen)</h2>
+        <p style="font-size:12.25px;color:var(--vx-muted)">Unduh brosur SPMB, kalender pendidikan, dan formulir resmi dalam format PDF.</p>
+        <a href="/unduhan" class="btn btn-outline btn-sm">Buka Pusat Unduhan</a>
+      </div></div>
+
+      <div class="card card-hover"><div class="card-body">
+        <span class="badge badge-success" style="margin-bottom:0.5rem">Respon Cepat</span>
+        <h2 style="font-size:1rem">WhatsApp Layanan Informasi</h2>
+        <p style="font-size:12.25px;color:var(--vx-muted)">Terhubung langsung dengan petugas informasi sekolah pada jam operasional.</p>
+        <a href="https://wa.me/{{ profile.whatsapp }}" target="_blank" rel="noopener" class="btn btn-success btn-sm">Chat WhatsApp</a>
+      </div></div>
+
+      <div class="card card-hover"><div class="card-body">
+        <span class="badge badge-neutral" style="margin-bottom:0.5rem">Aspirasi &amp; Saran</span>
+        <h2 style="font-size:1rem">Buku Tamu &amp; Kontak</h2>
+        <p style="font-size:12.25px;color:var(--vx-muted)">Kirim pertanyaan, saran, atau pesan resmi kepada pihak sekolah secara termoderasi.</p>
+        <a href="/kontak" class="btn btn-outline btn-sm">Kirim Pesan</a>
+      </div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

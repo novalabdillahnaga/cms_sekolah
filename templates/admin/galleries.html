@@ -1,0 +1,48 @@
+{% extends "layouts/admin_base.html" %}
+{% block content %}
+<div class="grid grid-admin-split">
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Daftar Album Galeri</h2></div>
+    <div class="table-wrap"><table class="vx-table">
+      <thead><tr><th>Album</th><th>Kategori</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for g in items %}
+        <tr>
+          <td><strong>{{ g.title }}</strong><br><small style="color:var(--vx-muted)">/galeri/{{ g.slug }}</small></td>
+          <td><span class="badge badge-info">{{ g.category }}</span></td>
+          <td><span class="badge badge-success">{{ g.status }}</span></td>
+          <td style="white-space:nowrap">
+            <a href="/admin/galeri/{{ g.id }}" class="btn btn-soft btn-xs">Kelola Foto</a>
+            <form method="post" action="/admin/galeri/{{ g.id }}/hapus" data-confirm="Hapus album beserta seluruh fotonya?" style="display:inline">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+              <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card"><div class="card-body">
+    <h3 class="card-title" style="margin-bottom:0.9rem">Buat Album Galeri Baru</h3>
+    <form method="post" action="/admin/galeri">
+      <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+      <div class="form-group"><label class="form-label">Judul Album</label><input name="title" class="form-control" required></div>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Kategori</label><input name="category" class="form-control" value="Kegiatan"></div>
+        <div class="form-group"><label class="form-label">Status</label><select name="status" class="form-select"><option value="published">Terbit</option><option value="draft">Draf</option></select></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Sampul Album (WebP Otomatis)</label>
+        <input id="galCoverInput" name="cover_url" class="form-control" placeholder="Kosong = ilustrasi vektor galeri" style="margin-bottom:0.4rem">
+        <input type="file" accept="image/*" class="form-control" data-webp-upload data-folder="galleries" data-target-input="galCoverInput" data-status-el="galCoverStatus">
+        <div id="galCoverStatus" class="form-hint">Pilih foto sampul; otomatis dikompresi WebP di browser.</div>
+      </div>
+      <div class="form-group"><label class="form-label">Embed Video YouTube (Opsional)</label><input name="video_embed_url" class="form-control" placeholder="https://www.youtube.com/embed/..."></div>
+      <div class="form-group"><label class="form-label">Deskripsi Album</label><textarea name="description" class="form-textarea"></textarea></div>
+      <button type="submit" class="btn btn-primary" style="width:100%">Buat Album &amp; Tambah Foto</button>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

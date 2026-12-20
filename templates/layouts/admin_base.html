@@ -7,7 +7,7 @@
   <title>{{ page_title }} | Admin SDN 2 Baderan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/vuexy.css">
 </head>
 <body>
@@ -18,52 +18,106 @@
         <a href="/admin" class="brand-link">
           <span class="brand-mark">SD</span>
           <span class="brand-text">
-            <strong>Portal Admin</strong>
+            <strong>Vuexy CMS</strong>
             <span>SDN 2 Baderan</span>
           </span>
         </a>
       </div>
 
       <nav class="sidebar-nav" aria-label="Menu Admin">
-        <a href="/admin" class="sidebar-link {% if active_menu == "dashboard" %}active{% endif %}">Dashboard</a>
+        <a href="/admin" class="sidebar-link {% if active_menu == "dashboard" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          Dashboard
+        </a>
 
-        <div class="nav-section-label">Publikasi</div>
-        <a href="/admin/berita" class="sidebar-link {% if active_menu == "berita" %}active{% endif %}">Berita &amp; Artikel</a>
-        <a href="/admin/pengumuman" class="sidebar-link {% if active_menu == "pengumuman" %}active{% endif %}">Pengumuman</a>
-        <a href="/admin/agenda" class="sidebar-link {% if active_menu == "agenda" %}active{% endif %}">Agenda Kegiatan</a>
-        <a href="/admin/prestasi" class="sidebar-link {% if active_menu == "prestasi" %}active{% endif %}">Prestasi &amp; Privasi</a>
+        <div class="nav-section-label">Publikasi &amp; Media</div>
+        <a href="/admin/berita" class="sidebar-link {% if active_menu == "berita" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>
+          Berita &amp; Kategori
+        </a>
+        <a href="/admin/pengumuman" class="sidebar-link {% if active_menu == "pengumuman" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+          Pengumuman
+        </a>
+        <a href="/admin/agenda" class="sidebar-link {% if active_menu == "agenda" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Agenda Kegiatan
+        </a>
+        <a href="/admin/galeri" class="sidebar-link {% if active_menu == "galeri" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+          Galeri &amp; Album
+        </a>
 
-        <div class="nav-section-label">Informasi &amp; Layanan</div>
-        <a href="/admin/spmb" class="sidebar-link {% if active_menu == "spmb" %}active{% endif %}">Halaman SPMB</a>
-        <a href="/admin/profil" class="sidebar-link {% if active_menu == "profil" %}active{% endif %}">Profil &amp; GTK</a>
-        <a href="/admin/unduhan" class="sidebar-link {% if active_menu == "unduhan" %}active{% endif %}">Pusat Unduhan</a>
-        <a href="/admin/pesan" class="sidebar-link {% if active_menu == "pesan" %}active{% endif %}">Moderasi Pesan</a>
+        <div class="nav-section-label">Kesiswaan &amp; Akademik</div>
+        <a href="/admin/prestasi" class="sidebar-link {% if active_menu == "prestasi" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          Prestasi Sekolah
+        </a>
+        <a href="/admin/karya-siswa" class="sidebar-link {% if active_menu == "karya" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          Karya Siswa
+        </a>
+        <a href="/admin/akademik" class="sidebar-link {% if active_menu == "akademik" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          Akademik &amp; Ekskul
+        </a>
 
-        <div class="nav-section-label">Sistem</div>
-        <a href="/admin/pengaturan" class="sidebar-link {% if active_menu == "pengaturan" %}active{% endif %}">Pengaturan &amp; Akun</a>
-        <a href="/" target="_blank" class="sidebar-link">Lihat Situs Publik</a>
+        <div class="nav-section-label">Profil &amp; Layanan</div>
+        <a href="/admin/profil" class="sidebar-link {% if active_menu == "profil" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01"/></svg>
+          Profil, GTK &amp; Fasilitas
+        </a>
+        <a href="/admin/spmb" class="sidebar-link {% if active_menu == "spmb" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+          Halaman SPMB
+        </a>
+        <a href="/admin/unduhan" class="sidebar-link {% if active_menu == "unduhan" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Pusat Unduhan
+        </a>
+        <a href="/admin/pesan" class="sidebar-link {% if active_menu == "pesan" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Moderasi Pesan
+        </a>
+
+        <div class="nav-section-label">Sistem &amp; Keamanan</div>
+        <a href="/admin/pengaturan" class="sidebar-link {% if active_menu == "pengaturan" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          Pengaturan &amp; Akun
+        </a>
+        <a href="/admin/audit" class="sidebar-link {% if active_menu == "audit" %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Log Audit
+        </a>
+        <a href="/" target="_blank" class="sidebar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Buka Situs Publik
+        </a>
       </nav>
     </aside>
 
     <div class="admin-main">
       <header class="admin-topbar">
-        <div style="display:flex;align-items:center;gap:0.75rem">
+        <div style="display:flex;align-items:center;gap:0.65rem">
           <button id="adminSidebarToggle" class="mobile-toggle" type="button" aria-label="Toggle sidebar">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
           </button>
           <div>
-            <strong style="color:var(--vx-text-strong);font-size:0.98rem">{{ page_title }}</strong>
+            <strong style="color:var(--vx-heading);font-size:13.5px">{{ page_title }}</strong>
           </div>
         </div>
 
-        <div style="display:flex;align-items:center;gap:0.75rem">
-          <div style="text-align:right;line-height:1.25">
-            <div style="font-size:0.84rem;font-weight:600;color:var(--vx-text-strong)">{{ user.full_name }}</div>
-            <div style="font-size:0.72rem;color:var(--vx-text-muted)">{{ user.role_code }}</div>
+        <div style="display:flex;align-items:center;gap:0.7rem">
+          <div style="display:flex;align-items:center;gap:0.5rem">
+            <div style="text-align:right;line-height:1.2">
+              <div style="font-size:12.5px;font-weight:600;color:var(--vx-heading)">{{ user.full_name }}</div>
+              <div style="font-size:11px;color:var(--vx-muted)">{{ user.role_code }}</div>
+            </div>
+            <span class="user-avatar-chip">{{ user.initials() }}</span>
           </div>
           <form method="post" action="/admin/logout" style="margin:0">
             <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-            <button type="submit" class="btn btn-danger-soft btn-sm">Keluar</button>
+            <button type="submit" class="btn btn-danger-soft btn-xs">Keluar</button>
           </form>
         </div>
       </header>

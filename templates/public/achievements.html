@@ -1,25 +1,40 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Prestasi</span></div>
+    <h1 class="section-title">Prestasi Sekolah</h1>
+    <p class="section-sub">Rekam jejak capaian peserta didik, guru, dan lembaga sesuai standar perlindungan data anak (UU PDP).</p>
+  </div>
+</section>
+
 <section class="section">
   <div class="container">
-    <span class="section-eyebrow">Rekam Jejak Kualitas</span>
-    <h1 class="section-title">Prestasi Sekolah</h1>
-    <p class="section-subtitle" style="margin-bottom:1.75rem">Capaian peserta didik, pendidik, dan lembaga yang diterbitkan sesuai standar perlindungan data anak.</p>
+    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1.35rem">
+      <a href="/prestasi" class="btn btn-sm {% if selected_category.is_empty() %}btn-primary{% else %}btn-outline{% endif %}">Semua</a>
+      <a href="/prestasi?kategori=Peserta%20Didik" class="btn btn-sm {% if selected_category == "Peserta Didik" %}btn-primary{% else %}btn-outline{% endif %}">Peserta Didik</a>
+      <a href="/prestasi?kategori=Guru" class="btn btn-sm {% if selected_category == "Guru" %}btn-primary{% else %}btn-outline{% endif %}">Guru</a>
+      <a href="/prestasi?kategori=Sekolah" class="btn btn-sm {% if selected_category == "Sekolah" %}btn-primary{% else %}btn-outline{% endif %}">Sekolah</a>
+    </div>
+
     {% if items.is_empty() %}
-      <div class="card"><div class="card-body"><p style="margin:0;color:var(--vx-text-muted)">Belum ada data prestasi yang diterbitkan.</p></div></div>
+      <div class="card empty-box"><img src="/static/img/vectors/achievement-trophy.svg" alt="Prestasi"><p style="margin:0;color:var(--vx-muted)">Belum ada data prestasi pada kategori ini.</p></div>
     {% else %}
       <div class="grid grid-3">
         {% for a in items %}
-        <div class="card card-hover"><div class="card-body">
-          <div class="meta-row">
-            <span class="badge badge-success">{{ a.result_rank }}</span>
-            <span class="badge badge-info">{{ a.level }}</span>
-            <span>{{ a.year }}</span>
+        <div class="card card-hover">
+          <div class="thumb-ratio"><img src="{{ a.img() }}" alt="{{ a.title }}" class="vector-art" loading="lazy"></div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge badge-success">{{ a.result_rank }}</span>
+              <span class="badge badge-info">{{ a.level }}</span>
+              <span>{{ a.year }}</span>
+            </div>
+            <h2 style="font-size:0.95rem">{{ a.title }}</h2>
+            <p style="font-size:12px;color:var(--vx-muted);margin-bottom:0.35rem">{{ a.competition_name }}</p>
+            <small style="color:var(--vx-heading);font-weight:500">Peraih: {{ a.recipient_label }} ({{ a.category }})</small>
           </div>
-          <h2 style="font-size:1.02rem">{{ a.title }}</h2>
-          <p style="font-size:0.85rem;color:var(--vx-text-muted);margin-bottom:0.4rem">{{ a.competition_name }}</p>
-          <small style="color:var(--vx-text-strong)">Peraih: {{ a.recipient_label }} ({{ a.category }})</small>
-        </div></div>
+        </div>
         {% endfor %}
       </div>
     {% endif %}

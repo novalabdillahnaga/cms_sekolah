@@ -19,6 +19,12 @@ use crate::{
 #[derive(Deserialize)]
 pub struct NewsFilter {
     pub kategori: Option<String>,
+    pub hal: Option<i64>,
+}
+
+#[derive(Deserialize)]
+pub struct AchievementFilter {
+    pub kategori: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -28,7 +34,7 @@ pub struct ContactForm {
     pub subject: Option<String>,
     pub message: String,
     pub privacy_consent: Option<String>,
-    pub website_hp: Option<String>, // honeypot anti-spam
+    pub website_hp: Option<String>,
 }
 
 pub async fn home(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
@@ -44,7 +50,7 @@ pub async fn home(State(state): State<AppState>) -> Result<impl IntoResponse, Ap
         LEFT JOIN news_categories c ON c.id = n.category_id
         WHERE n.status = 'published'
         ORDER BY n.is_featured DESC, n.published_at DESC NULLS LAST
-        LIMIT 6
+        LIMIT 3
         "#,
     )
     .fetch_all(&state.db)
@@ -82,28 +88,34 @@ pub async fn home(State(state): State<AppState>) -> Result<impl IntoResponse, Ap
         FROM achievements
         WHERE status = 'published'
         ORDER BY year DESC, created_at DESC
-        LIMIT 4
+        LIMIT 3
         "#,
     )
     .fetch_all(&state.db)
     .await?;
 
     let programs: Vec<Program> = sqlx::query_as(
-        "SELECT id, title, category, summary, schedule_info, sort_order FROM programs WHERE is_published = TRUE ORDER BY sort_order ASC LIMIT 6"
+        "SELECT id, title, category, summary, schedule_info, sort_order FROM programs WHERE is_published = TRUE ORDER BY sort_order ASC LIMIT 4"
     )
     .fetch_all(&state.db)
     .await?;
 
     let galleries: Vec<Gallery> = sqlx::query_as(
-        "SELECT id, title, slug, category, description, cover_url, video_embed_url, status, published_at FROM galleries WHERE status = 'published' ORDER BY published_at DESC LIMIT 4"
+        "SELECT id, title, slug, category, description, cover_url, video_embed_url, status, published_at FROM galleries WHERE status = 'published' ORDER BY published_at DESC LIMIT 3"
+    )
+    .fetch_all(&state.db)
+    .await?;
+
+    let student_works: Vec<StudentWork> = sqlx::query_as(
+        "SELECT id, title, category, student_attribution, class_label, description, media_url, consent_status, consent_reference, status FROM student_works WHERE status = 'published' AND consent_status = 'verified' ORDER BY created_at DESC LIMIT 3"
     )
     .fetch_all(&state.db)
     .await?;
 
     Ok(HtmlTemplate(HomeTemplate {
         active_nav: "home",
-        page_title: format!("{} — Portal Resmi Sekolah", profile.school_name),
-        meta_description: profile.hero_subtitle.clone(),
+        page_title: site.site_meta_title.clone(),
+        meta_description: site.site_meta_description.clone(),
         profile,
         site,
         latest_news,
@@ -112,6 +124,7 @@ pub async fn home(State(state): State<AppState>) -> Result<impl IntoResponse, Ap
         achievements,
         programs,
         galleries,
+        student_works,
     }))
 }
 
@@ -182,7 +195,7 @@ pub async fn spmb_page(State(state): State<AppState>) -> Result<impl IntoRespons
     .ok_or(AppError::NotFound)?;
 
     Ok(HtmlTemplate(SpmbTemplate {
-        active_nav: "spmb",
+        active_nav: "informasi",
         page_title: if page.meta_title.is_empty() {
             format!("{} | {}", page.title, profile.school_name)
         } else {
@@ -207,8 +220,15 @@ pub async fn news_list(
             .await?;
 
     let selected = filter.kategori.unwrap_or_default();
-    let items: Vec<NewsItem> = if selected.is_empty() {
-        sqlx::query_as(
+    let per_page: i64 = 9;
+    let page = filter.hal.unwrap_or(1).max(1);
+    let offset = (page - 1) * per_page;
+
+    let (total_count, items): (i64, Vec<NewsItem>) = if selected.is_empty() {
+        let (cnt,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM news WHERE status = 'published'")
+            .fetch_one(&state.db)
+            .await?;
+        let rows: Vec<NewsItem> = sqlx::query_as(
             r#"
             SELECT n.id, n.title, n.slug, n.excerpt, n.content_html, n.category_id,
                    c.name AS category_name, n.cover_url, n.seo_title, n.seo_description,
@@ -217,13 +237,22 @@ pub async fn news_list(
             LEFT JOIN news_categories c ON c.id = n.category_id
             WHERE n.status = 'published'
             ORDER BY n.published_at DESC NULLS LAST
-            LIMIT 24
+            LIMIT $1 OFFSET $2
             "#,
         )
+        .bind(per_page)
+        .bind(offset)
         .fetch_all(&state.db)
-        .await?
+        .await?;
+        (cnt, rows)
     } else {
-        sqlx::query_as(
+        let (cnt,): (i64,) = sqlx::query_as(
+            "SELECT COUNT(*) FROM news n JOIN news_categories c ON c.id = n.category_id WHERE n.status = 'published' AND c.slug = $1"
+        )
+        .bind(&selected)
+        .fetch_one(&state.db)
+        .await?;
+        let rows: Vec<NewsItem> = sqlx::query_as(
             r#"
             SELECT n.id, n.title, n.slug, n.excerpt, n.content_html, n.category_id,
                    c.name AS category_name, n.cover_url, n.seo_title, n.seo_description,
@@ -232,13 +261,18 @@ pub async fn news_list(
             JOIN news_categories c ON c.id = n.category_id
             WHERE n.status = 'published' AND c.slug = $1
             ORDER BY n.published_at DESC NULLS LAST
-            LIMIT 24
+            LIMIT $2 OFFSET $3
             "#,
         )
         .bind(&selected)
+        .bind(per_page)
+        .bind(offset)
         .fetch_all(&state.db)
-        .await?
+        .await?;
+        (cnt, rows)
     };
+
+    let total_pages = ((total_count + per_page - 1) / per_page).max(1);
 
     Ok(HtmlTemplate(NewsListTemplate {
         active_nav: "berita",
@@ -249,6 +283,8 @@ pub async fn news_list(
         items,
         categories,
         selected_category: selected,
+        page,
+        total_pages,
     }))
 }
 
@@ -270,7 +306,6 @@ pub async fn news_detail(
     .fetch_optional(&state.db)
     .await?;
 
-    // Cek tabel slug_redirects jika slug lama berubah (HTTP 301 Permanent)
     let item = match found {
         Some(n) => n,
         None => {
@@ -343,7 +378,7 @@ pub async fn announcements_page(State(state): State<AppState>) -> Result<impl In
     .await?;
 
     Ok(HtmlTemplate(AnnouncementsTemplate {
-        active_nav: "pengumuman",
+        active_nav: "informasi",
         page_title: format!("Pengumuman Resmi | {}", profile.school_name),
         meta_description: "Pengumuman resmi aktif dan arsip informasi untuk orang tua siswa.".into(),
         profile,
@@ -356,30 +391,49 @@ pub async fn announcements_page(State(state): State<AppState>) -> Result<impl In
 pub async fn events_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
     let site = load_site_meta(&state).await;
-    let items: Vec<EventItem> = sqlx::query_as(
-        "SELECT id, title, description, location, category, start_at, end_at, status FROM events WHERE status = 'published' ORDER BY start_at DESC LIMIT 30"
+    let upcoming: Vec<EventItem> = sqlx::query_as(
+        "SELECT id, title, description, location, category, start_at, end_at, status FROM events WHERE status = 'published' AND end_at >= NOW() ORDER BY start_at ASC LIMIT 20"
+    )
+    .fetch_all(&state.db)
+    .await?;
+    let past: Vec<EventItem> = sqlx::query_as(
+        "SELECT id, title, description, location, category, start_at, end_at, status FROM events WHERE status = 'published' AND end_at < NOW() ORDER BY start_at DESC LIMIT 15"
     )
     .fetch_all(&state.db)
     .await?;
 
     Ok(HtmlTemplate(EventsTemplate {
-        active_nav: "agenda",
+        active_nav: "informasi",
         page_title: format!("Agenda Kegiatan | {}", profile.school_name),
         meta_description: "Jadwal kegiatan sekolah terbaru zona waktu WIB.".into(),
         profile,
         site,
-        items,
+        upcoming,
+        past,
     }))
 }
 
-pub async fn achievements_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+pub async fn achievements_page(
+    State(state): State<AppState>,
+    Query(filter): Query<AchievementFilter>,
+) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
     let site = load_site_meta(&state).await;
-    let items: Vec<Achievement> = sqlx::query_as(
-        "SELECT id, title, recipient_label, category, competition_name, level, year, result_rank, photo_url, consent_status, consent_reference, status FROM achievements WHERE status = 'published' ORDER BY year DESC, created_at DESC"
-    )
-    .fetch_all(&state.db)
-    .await?;
+    let selected = filter.kategori.unwrap_or_default();
+    let items: Vec<Achievement> = if selected.is_empty() {
+        sqlx::query_as(
+            "SELECT id, title, recipient_label, category, competition_name, level, year, result_rank, photo_url, consent_status, consent_reference, status FROM achievements WHERE status = 'published' ORDER BY year DESC, created_at DESC"
+        )
+        .fetch_all(&state.db)
+        .await?
+    } else {
+        sqlx::query_as(
+            "SELECT id, title, recipient_label, category, competition_name, level, year, result_rank, photo_url, consent_status, consent_reference, status FROM achievements WHERE status = 'published' AND category = $1 ORDER BY year DESC, created_at DESC"
+        )
+        .bind(&selected)
+        .fetch_all(&state.db)
+        .await?
+    };
 
     Ok(HtmlTemplate(AchievementsTemplate {
         active_nav: "prestasi",
@@ -388,6 +442,7 @@ pub async fn achievements_page(State(state): State<AppState>) -> Result<impl Int
         profile,
         site,
         items,
+        selected_category: selected,
     }))
 }
 
@@ -425,7 +480,7 @@ pub async fn gallery_detail(
     .ok_or(AppError::NotFound)?;
 
     let images: Vec<GalleryImage> = sqlx::query_as(
-        "SELECT id, gallery_id, image_url, thumb_url, caption, alt_text, consent_status, consent_reference, is_published FROM gallery_images WHERE gallery_id = $1 AND is_published = TRUE ORDER BY sort_order ASC"
+        "SELECT id, gallery_id, image_url, thumb_url, caption, alt_text, consent_status, consent_reference, is_published FROM gallery_images WHERE gallery_id = $1 AND is_published = TRUE ORDER BY sort_order ASC, created_at ASC"
     )
     .bind(gallery.id)
     .fetch_all(&state.db)
@@ -452,7 +507,7 @@ pub async fn student_works_page(State(state): State<AppState>) -> Result<impl In
     .await?;
 
     Ok(HtmlTemplate(StudentWorksTemplate {
-        active_nav: "karya",
+        active_nav: "akademik",
         page_title: format!("Karya Siswa | {}", profile.school_name),
         meta_description: "Kumpulan literasi, karya kreatif, dan proyek pembelajaran siswa.".into(),
         profile,
@@ -471,7 +526,7 @@ pub async fn documents_page(State(state): State<AppState>) -> Result<impl IntoRe
     .await?;
 
     Ok(HtmlTemplate(DocumentsTemplate {
-        active_nav: "unduhan",
+        active_nav: "layanan",
         page_title: format!("Pusat Unduhan | {}", profile.school_name),
         meta_description: "Unduh dokumen resmi sekolah, formulir SPMB, dan kalender pendidikan.".into(),
         profile,
@@ -480,7 +535,23 @@ pub async fn documents_page(State(state): State<AppState>) -> Result<impl IntoRe
     }))
 }
 
-/// Streaming file dokumen terlindungi melalui Nginx X-Accel-Redirect
+pub async fn services_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+    let profile = load_profile(&state.db).await?;
+    let site = load_site_meta(&state).await;
+    let (docs_count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM documents WHERE status = 'published'")
+        .fetch_one(&state.db)
+        .await?;
+
+    Ok(HtmlTemplate(ServicesTemplate {
+        active_nav: "layanan",
+        page_title: format!("Layanan Digital Sekolah | {}", profile.school_name),
+        meta_description: "Ekosistem layanan digital terpadu SDN 2 Baderan: SIMBA, SPMB, Tryout, dan Pusat Unduhan.".into(),
+        profile,
+        site,
+        docs_count,
+    }))
+}
+
 pub async fn download_document(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
@@ -502,7 +573,7 @@ pub async fn download_document(
     let mut headers = HeaderMap::new();
     headers.insert(
         header::CONTENT_DISPOSITION,
-        HeaderValue::from_str(&format!("attachment; filename=\"{safe_name}\""))
+        HeaderValue::from_str(&format!("attachment; filename="{safe_name}""))
             .unwrap_or_else(|_| HeaderValue::from_static("attachment")),
     );
     headers.insert(
@@ -522,8 +593,7 @@ pub async fn submit_contact(
     headers: HeaderMap,
     Form(form): Form<ContactForm>,
 ) -> Result<impl IntoResponse, AppError> {
-    // Honeypot check
-    if form.website_hp.as_deref().unwrap_or("").trim().len() > 0 {
+    if !form.website_hp.as_deref().unwrap_or("").trim().is_empty() {
         return render_contact(&state, Some("Terima kasih, pesan Anda telah diterima.".into()), None).await;
     }
 
@@ -589,8 +659,8 @@ async fn render_contact(
 
     Ok(HtmlTemplate(ContactTemplate {
         active_nav: "kontak",
-        page_title: format!("Hubungi Kami & Layanan | {}", profile.school_name),
-        meta_description: "Alamat, kontak resmi, layanan digital SIMBA, dan buku tamu termoderasi.".into(),
+        page_title: format!("Hubungi Kami & Buku Tamu | {}", profile.school_name),
+        meta_description: "Alamat, peta lokasi, kontak resmi, dan buku tamu termoderasi.".into(),
         profile,
         site,
         approved_messages,
@@ -599,7 +669,6 @@ async fn render_contact(
     }))
 }
 
-/// Pencarian Full-Text Search lintas modul menggunakan PostgreSQL TSVECTOR + GIN
 pub async fn search_page(
     State(state): State<AppState>,
     Query(q): Query<SearchQuery>,
@@ -646,7 +715,12 @@ pub async fn search_page(
 
 pub async fn robots_txt(State(state): State<AppState>) -> impl IntoResponse {
     let body = format!(
-        "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api\nSitemap: {}/sitemap.xml\n",
+        "User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api
+Sitemap: {}/sitemap.xml
+",
         state.config.base_url
     );
     ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], body)
@@ -663,7 +737,7 @@ pub async fn sitemap_xml(State(state): State<AppState>) -> impl IntoResponse {
     let mut xml = String::from(r#"<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">"#);
     for path in [
         "", "/profil", "/akademik", "/spmb", "/berita", "/pengumuman",
-        "/agenda", "/prestasi", "/galeri", "/karya-siswa", "/unduhan", "/kontak",
+        "/agenda", "/prestasi", "/galeri", "/karya-siswa", "/unduhan", "/layanan", "/kontak",
     ] {
         xml.push_str(&format!("<url><loc>{base}{path}</loc></url>"));
     }

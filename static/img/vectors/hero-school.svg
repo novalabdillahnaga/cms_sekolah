@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" fill="none">
+  <defs>
+    <linearGradient id="gPrim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7367F0"/>
+      <stop offset="100%" stop-color="#9E95F5"/>
+    </linearGradient>
+    <linearGradient id="gMint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#28C76F"/>
+      <stop offset="100%" stop-color="#55DDA0"/>
+    </linearGradient>
+    <linearGradient id="gWarn" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF9F43"/>
+      <stop offset="100%" stop-color="#FFC078"/>
+    </linearGradient>
+    <linearGradient id="gBlob" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7367F0" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#00BAD1" stop-opacity="0.10"/>
+    </linearGradient>
+  </defs>
+  <!-- Soft organic backdrop (transparent outer canvas) -->
+  <path d="M88 292C44 246 48 148 112 96C176 44 304 30 398 70C492 110 526 208 492 284C458 360 132 338 88 292Z" fill="url(#gBlob)"/>
+  <!-- Ground shadow -->
+  <ellipse cx="282" cy="346" rx="212" ry="16" fill="#7367F0" fill-opacity="0.10"/>
+
+  <!-- School Building (Modern Flat) -->
+  <rect x="135" y="138" width="290" height="196" rx="14" fill="#FFFFFF" stroke="#E4E2F0" stroke-width="2"/>
+  <path d="M118 148L280 76L442 148H118Z" fill="url(#gPrim)"/>
+  <rect x="242" y="96" width="76" height="32" rx="6" fill="#FFFFFF" fill-opacity="0.22"/>
+  <circle cx="280" cy="112" r="10" fill="#FFFFFF"/>
+  <path d="M280 106V112L284 115" stroke="#7367F0" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- School Windows -->
+  <rect x="162" y="170" width="44" height="38" rx="6" fill="#EEF0FF"/>
+  <rect x="218" y="170" width="44" height="38" rx="6" fill="#EEF0FF"/>
+  <rect x="298" y="170" width="44" height="38" rx="6" fill="#EEF0FF"/>
+  <rect x="354" y="170" width="44" height="38" rx="6" fill="#EEF0FF"/>
+  <rect x="162" y="226" width="44" height="38" rx="6" fill="#E6F8EE"/>
+  <rect x="354" y="226" width="44" height="38" rx="6" fill="#E6F8EE"/>
+  <!-- Door -->
+  <rect x="248" y="242" width="64" height="92" rx="8" fill="#7367F0"/>
+  <rect x="256" y="252" width="21" height="34" rx="4" fill="#FFFFFF" fill-opacity="0.85"/>
+  <rect x="283" y="252" width="21" height="34" rx="4" fill="#FFFFFF" fill-opacity="0.85"/>
+  <circle cx="274" cy="298" r="2.5" fill="#FF9F43"/>
+  <circle cx="286" cy="298" r="2.5" fill="#FF9F43"/>
+  <!-- Flagpole -->
+  <rect x="108" y="120" width="4" height="214" rx="2" fill="#8A869B"/>
+  <rect x="112" y="124" width="42" height="14" rx="1" fill="#EA5455"/>
+  <rect x="112" y="138" width="42" height="14" rx="1" fill="#FFFFFF" stroke="#E4E2F0"/>
+
+  <!-- Character 1: Siswa Laki-laki SD (Seragam Merah Putih) -->
+  <g transform="translate(152, 214)">
+    <!-- Legs -->
+    <rect x="22" y="92" width="11" height="30" rx="5" fill="#F4C29F"/>
+    <rect x="41" y="92" width="11" height="30" rx="5" fill="#F4C29F"/>
+    <rect x="19" y="116" width="16" height="8" rx="4" fill="#2F2B3D"/>
+    <rect x="39" y="116" width="16" height="8" rx="4" fill="#2F2B3D"/>
+    <!-- Red shorts -->
+    <rect x="18" y="72" width="38" height="26" rx="6" fill="#EA5455"/>
+    <!-- White shirt -->
+    <path d="M16 44C16 37 22 33 29 33H45C52 33 58 37 58 44V74H16V44Z" fill="#FFFFFF" stroke="#E4E2F0" stroke-width="1.5"/>
+    <!-- Red tie -->
+    <path d="M35 36H39L41 58L37 64L33 58L35 36Z" fill="#EA5455"/>
+    <!-- Backpack strap & wave hand -->
+    <path d="M56 44L72 28" stroke="#F4C29F" stroke-width="9" stroke-linecap="round"/>
+    <path d="M17 46L8 68" stroke="#F4C29F" stroke-width="8" stroke-linecap="round"/>
+    <!-- Book in hand -->
+    <rect x="0" y="62" width="18" height="22" rx="3" fill="url(#gPrim)"/>
+    <!-- Head -->
+    <circle cx="37" cy="18" r="16" fill="#F4C29F"/>
+    <path d="M21 15C21 6 28 1 38 1C48 1 54 7 53 16C48 11 41 9 33 10C28 10 24 12 21 15Z" fill="#2F2B3D"/>
+    <circle cx="32" cy="18" r="1.8" fill="#2F2B3D"/>
+    <circle cx="42" cy="18" r="1.8" fill="#2F2B3D"/>
+    <path d="M33 24C35 26.5 39 26.5 41 24" stroke="#2F2B3D" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Character 2: Siswa Perempuan SD (Seragam Merah Putih + Hijab/Pita) -->
+  <g transform="translate(332, 218)">
+    <rect x="22" y="88" width="10" height="30" rx="5" fill="#F4C29F"/>
+    <rect x="40" y="88" width="10" height="30" rx="5" fill="#F4C29F"/>
+    <rect x="19" y="112" width="15" height="8" rx="4" fill="#2F2B3D"/>
+    <rect x="38" y="112" width="15" height="8" rx="4" fill="#2F2B3D"/>
+    <!-- Red skirt -->
+    <path d="M18 68H54L60 94H12L18 68Z" fill="#EA5455"/>
+    <!-- White shirt -->
+    <path d="M18 40C18 34 23 30 30 30H42C49 30 54 34 54 40V70H18V40Z" fill="#FFFFFF" stroke="#E4E2F0" stroke-width="1.5"/>
+    <!-- Arms holding tablet/book -->
+    <path d="M18 44L10 62" stroke="#F4C29F" stroke-width="8" stroke-linecap="round"/>
+    <path d="M54 44L62 60" stroke="#F4C29F" stroke-width="8" stroke-linecap="round"/>
+    <rect x="22" y="50" width="28" height="20" rx="4" fill="url(#gMint)"/>
+    <line x1="27" y1="57" x2="45" y2="57" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+    <line x1="27" y1="63" x2="39" y2="63" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+    <!-- Head & White Hijab -->
+    <path d="M18 22C18 8 26 1 36 1C46 1 54 8 54 22L56 38C48 42 24 42 16 38L18 22Z" fill="#FFFFFF" stroke="#E4E2F0" stroke-width="1.5"/>
+    <circle cx="36" cy="20" r="12.5" fill="#F4C29F"/>
+    <circle cx="32" cy="19" r="1.7" fill="#2F2B3D"/>
+    <circle cx="40" cy="19" r="1.7" fill="#2F2B3D"/>
+    <path d="M33 24.5C35 26.5 37 26.5 39 24.5" stroke="#2F2B3D" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Floating Vuexy Cards & Badges -->
+  <g transform="translate(46, 174)">
+    <rect width="74" height="54" rx="10" fill="#FFFFFF" stroke="#E4E2F0" stroke-width="1.5"/>
+    <rect x="10" y="10" width="20" height="20" rx="6" fill="#28C76F" fill-opacity="0.16"/>
+    <path d="M16 20L19 23L25 16" stroke="#28C76F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="36" y="13" width="28" height="5" rx="2.5" fill="#2F2B3D" fill-opacity="0.7"/>
+    <rect x="36" y="22" width="20" height="4" rx="2" fill="#8A869B" fill-opacity="0.5"/>
+    <rect x="10" y="38" width="54" height="6" rx="3" fill="#7367F0" fill-opacity="0.18"/>
+    <rect x="10" y="38" width="38" height="6" rx="3" fill="#7367F0"/>
+  </g>
+
+  <g transform="translate(432, 134)">
+    <rect width="84" height="60" rx="10" fill="#FFFFFF" stroke="#E4E2F0" stroke-width="1.5"/>
+    <circle cx="24" cy="24" r="12" fill="url(#gWarn)"/>
+    <path d="M24 18L26 22L30 22.5L27 25.2L27.8 29L24 27L20.2 29L21 25.2L18 22.5L22 22L24 18Z" fill="#FFFFFF"/>
+    <rect x="42" y="16" width="30" height="5" rx="2.5" fill="#2F2B3D" fill-opacity="0.75"/>
+    <rect x="42" y="26" width="22" height="4" rx="2" fill="#8A869B" fill-opacity="0.5"/>
+    <rect x="12" y="44" width="60" height="5" rx="2.5" fill="#28C76F" fill-opacity="0.25"/>
+  </g>
+
+  <!-- Accent sparkles -->
+  <circle cx="96" cy="96" r="6" fill="#FF9F43" fill-opacity="0.65"/>
+  <circle cx="458" cy="86" r="5" fill="#00BAD1" fill-opacity="0.65"/>
+  <circle cx="486" cy="238" r="7" fill="#7367F0" fill-opacity="0.35"/>
+</svg>

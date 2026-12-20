@@ -15,9 +15,25 @@
   }
   backdrop && backdrop.addEventListener('click', closeSidebar);
 
+  // Vuexy Pill Tabs
+  document.querySelectorAll('[data-tab-group]').forEach((group) => {
+    const buttons = group.querySelectorAll('[data-tab-target]');
+    const scope = group.parentElement;
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.tabTarget;
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        scope.querySelectorAll('.vx-tab-pane').forEach((p) => {
+          p.classList.toggle('active', p.id === targetId);
+        });
+      });
+    });
+  });
+
   // Kompresi Gambar WebP di Browser Admin (Hemat CPU/RAM STB HG680P)
   async function compressImageToWebP(file, maxWidth = 1600, quality = 0.82) {
-    if (!file.type.startsWith('image/')) return file;
+    if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') return file;
     const bitmap = await createImageBitmap(file);
     const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
     const width = Math.round(bitmap.width * scale);
@@ -36,13 +52,13 @@
     return new File([blob], `${baseName}.webp`, { type: 'image/webp' });
   }
 
-  // Auto-bind uploader bertanda [data-webp-upload]
   document.querySelectorAll('[data-webp-upload]').forEach((input) => {
     input.addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const targetInputId = input.dataset.targetInput;
       const statusEl = document.getElementById(input.dataset.statusEl || '');
+      const previewEl = document.getElementById(input.dataset.previewEl || '');
       const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
       try {
@@ -63,17 +79,17 @@
 
         const targetEl = document.getElementById(targetInputId);
         if (targetEl) targetEl.value = json.data.url;
-        if (statusEl) statusEl.textContent = `Berhasil: ${json.data.url}`;
+        if (previewEl) previewEl.src = json.data.url;
+        if (statusEl) statusEl.textContent = `Berhasil diunggah (${Math.round(json.data.size_bytes / 1024)} KB): ${json.data.url}`;
       } catch (err) {
         if (statusEl) statusEl.textContent = `Gagal: ${err.message}`;
       }
     });
   });
 
-  // Konfirmasi hapus sederhana
   document.querySelectorAll('[data-confirm]').forEach((form) => {
     form.addEventListener('submit', (e) => {
-      if (!window.confirm(form.dataset.confirm || 'Lanjutkan tindakan ini?')) {
+      if (!window.confirm(form.dataset.confirm || 'Yakin ingin melanjutkan tindakan ini?')) {
         e.preventDefault();
       }
     });

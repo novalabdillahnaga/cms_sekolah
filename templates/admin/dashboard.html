@@ -1,44 +1,64 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div class="grid grid-4 grid-2-mobile" style="margin-bottom:1.4rem">
+<!-- Vuexy Welcome Card + Quick Metrics -->
+<div class="grid grid-sidebar" style="margin-bottom:1.15rem">
+  <div class="card vx-welcome-card">
+    <div>
+      <span class="eyebrow">Portal CMS Sekolah v1.2</span>
+      <h1 style="font-size:1.22rem;margin-bottom:0.3rem">Halo, {{ user.full_name }}</h1>
+      <p style="font-size:12.5px;color:var(--vx-muted);margin-bottom:0.85rem;max-width:46ch">
+        Kelola berita, galeri, prestasi, SPMB, direktori GTK, dan layanan sekolah dengan cepat dan ramah perangkat mobile.
+      </p>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <a href="/admin/berita/baru" class="btn btn-primary btn-sm">Tulis Berita</a>
+        <a href="/admin/galeri" class="btn btn-soft btn-sm">Unggah Galeri</a>
+        <a href="/admin/profil" class="btn btn-outline btn-sm">Profil &amp; GTK</a>
+      </div>
+    </div>
+    <img src="/static/img/vectors/admin-welcome.svg" alt="Dashboard Operator">
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h3 class="card-title" style="margin-bottom:0.55rem">Ringkasan Modul Aktif</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.55rem;font-size:12px">
+        <div style="background:var(--vx-surface-alt);padding:0.55rem 0.7rem;border-radius:6px"><strong style="display:block;font-size:15px;color:var(--vx-heading)">{{ total_teachers }}</strong><span style="color:var(--vx-muted)">GTK Terdaftar</span></div>
+        <div style="background:var(--vx-surface-alt);padding:0.55rem 0.7rem;border-radius:6px"><strong style="display:block;font-size:15px;color:var(--vx-heading)">{{ total_galleries }}</strong><span style="color:var(--vx-muted)">Album Galeri</span></div>
+        <div style="background:var(--vx-surface-alt);padding:0.55rem 0.7rem;border-radius:6px"><strong style="display:block;font-size:15px;color:var(--vx-heading)">{{ total_achievements }}</strong><span style="color:var(--vx-muted)">Prestasi</span></div>
+        <div style="background:var(--vx-surface-alt);padding:0.55rem 0.7rem;border-radius:6px"><strong style="display:block;font-size:15px;color:var(--vx-heading)">{{ total_works }}</strong><span style="color:var(--vx-muted)">Karya Siswa</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4 Primary KPI Cards (1-row 2-col on mobile) -->
+<div class="grid grid-4 grid-2-mobile" style="margin-bottom:1.15rem">
   <div class="card stat-card">
     <div class="stat-icon" style="background:var(--vx-primary-soft);color:var(--vx-primary)">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
     </div>
-    <div>
-      <div class="stat-value">{{ news_published }}</div>
-      <div class="stat-label">Berita Terbit</div>
-    </div>
+    <div><div class="stat-value">{{ news_published }}</div><div class="stat-label">Berita Terbit</div></div>
   </div>
 
   <div class="card stat-card">
     <div class="stat-icon" style="background:var(--vx-warning-soft);color:var(--vx-warning)">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
     </div>
-    <div>
-      <div class="stat-value">{{ news_draft }}</div>
-      <div class="stat-label">Draf &amp; Review</div>
-    </div>
+    <div><div class="stat-value">{{ news_draft }}</div><div class="stat-label">Draf &amp; Review</div></div>
   </div>
 
   <div class="card stat-card">
     <div class="stat-icon" style="background:var(--vx-danger-soft);color:var(--vx-danger)">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
     </div>
-    <div>
-      <div class="stat-value">{{ pending_messages }}</div>
-      <div class="stat-label">Pesan Menunggu</div>
-    </div>
+    <div><div class="stat-value">{{ pending_messages }}</div><div class="stat-label">Pesan Menunggu</div></div>
   </div>
 
   <div class="card stat-card">
     <div class="stat-icon" style="background:var(--vx-success-soft);color:var(--vx-success)">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
     </div>
-    <div>
-      <div class="stat-value">{{ total_downloads }}</div>
-      <div class="stat-label">Total Unduhan</div>
-    </div>
+    <div><div class="stat-value">{{ total_downloads }}</div><div class="stat-label">Total Unduhan</div></div>
   </div>
 </div>
 
@@ -46,14 +66,14 @@
   <div class="card">
     <div class="card-header">
       <h2 class="card-title">Log Aktivitas Terbaru</h2>
-      <a href="/admin/berita/baru" class="btn btn-primary btn-sm">Tulis Berita</a>
+      <a href="/admin/audit" class="btn btn-soft btn-xs">Semua Log</a>
     </div>
     <div class="table-wrap"><table class="vx-table">
       <thead><tr><th>Waktu</th><th>Operator</th><th>Aksi</th><th>Ringkasan</th></tr></thead>
       <tbody>
         {% for log in recent_audits %}
         <tr>
-          <td style="white-space:nowrap;font-size:0.8rem">{{ log.created_at|wib_datetime }}</td>
+          <td style="white-space:nowrap;font-size:11.5px">{{ log.created_at|wib_datetime }}</td>
           <td>{{ log.actor_label }}</td>
           <td><span class="badge badge-primary">{{ log.action }}</span></td>
           <td>{{ log.summary }}</td>
@@ -63,23 +83,23 @@
     </table></div>
   </div>
 
-  <div style="display:grid;gap:1.15rem">
+  <div style="display:grid;gap:1rem">
     <div class="card"><div class="card-body">
-      <h3 class="card-title" style="margin-bottom:0.5rem">Status Backup Off-Device</h3>
+      <h3 class="card-title" style="margin-bottom:0.45rem">Status Backup Off-Device</h3>
       <span class="badge badge-info">{{ last_backup_at }}</span>
-      <p style="font-size:0.82rem;color:var(--vx-text-muted);margin:0.6rem 0 0">Backup harian berjalan via <code>pg_dump</code> + <code>rclone</code> ke cloud untuk melindungi SD Card HG680P.</p>
+      <p style="font-size:11.75px;color:var(--vx-muted);margin:0.5rem 0 0">Backup harian via <code>pg_dump</code> + <code>rclone</code> menjaga keamanan data di SD Card HG680P.</p>
     </div></div>
 
     <div class="card">
-      <div class="card-header"><h3 class="card-title">Agenda Terdekat</h3></div>
-      <div class="card-body" style="display:grid;gap:0.75rem">
+      <div class="card-header"><h3 class="card-title">Agenda Terdekat</h3><a href="/admin/agenda" style="font-size:12px">Kelola</a></div>
+      <div class="card-body" style="display:grid;gap:0.65rem">
         {% if upcoming_events.is_empty() %}
-          <p style="margin:0;font-size:0.85rem;color:var(--vx-text-muted)">Belum ada agenda dekat.</p>
+          <p style="margin:0;font-size:12px;color:var(--vx-muted)">Belum ada agenda dekat.</p>
         {% else %}
           {% for ev in upcoming_events %}
-          <div>
-            <strong style="display:block;font-size:0.88rem">{{ ev.title }}</strong>
-            <small style="color:var(--vx-text-muted)">{{ ev.start_at|wib_datetime }} | {{ ev.location }}</small>
+          <div style="padding-bottom:0.55rem;border-bottom:1px solid var(--vx-border)">
+            <strong style="display:block;font-size:12.5px">{{ ev.title }}</strong>
+            <small style="color:var(--vx-muted);font-size:11.5px">{{ ev.start_at|wib_datetime }} &middot; {{ ev.location }}</small>
           </div>
           {% endfor %}
         {% endif %}

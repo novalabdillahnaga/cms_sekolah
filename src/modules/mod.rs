@@ -25,6 +25,14 @@ pub async fn load_site_meta(state: &AppState) -> SiteMeta {
         .unwrap_or_default();
     let map: HashMap<String, String> = rows.into_iter().collect();
     SiteMeta {
+        site_meta_title: map
+            .get("site_meta_title")
+            .cloned()
+            .unwrap_or_else(|| "SD Negeri 2 Baderan — Portal Resmi Sekolah".into()),
+        site_meta_description: map
+            .get("site_meta_description")
+            .cloned()
+            .unwrap_or_else(|| "Portal resmi SD Negeri 2 Baderan: profil, SPMB, berita, prestasi, galeri, dan layanan digital.".into()),
         simba_url: map
             .get("simba_url")
             .cloned()
@@ -41,6 +49,8 @@ pub async fn load_site_meta(state: &AppState) -> SiteMeta {
             .get("tryout_label")
             .cloned()
             .unwrap_or_else(|| "Portal Tryout & Evaluasi".into()),
+        social_youtube: map.get("social_youtube").cloned().unwrap_or_default(),
+        social_instagram: map.get("social_instagram").cloned().unwrap_or_default(),
         last_backup_at: map
             .get("last_backup_at")
             .cloned()

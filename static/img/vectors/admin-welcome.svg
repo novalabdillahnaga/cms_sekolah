@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180" fill="none">
+  <circle cx="114" cy="96" r="72" fill="#7367F0" fill-opacity="0.11"/>
+  <!-- Desk & Laptop -->
+  <rect x="34" y="138" width="152" height="10" rx="5" fill="#D5D3DE"/>
+  <path d="M72 138L84 94H144L134 138H72Z" fill="#7367F0"/>
+  <rect x="88" y="102" width="44" height="26" rx="4" fill="#FFFFFF" fill-opacity="0.22"/>
+  <!-- Operator Character -->
+  <circle cx="114" cy="48" r="22" fill="#F4C29F"/>
+  <path d="M92 46C92 30 102 22 114 22C126 22 136 30 136 46C128 38 120 35 112 35C104 35 97 39 92 46Z" fill="#2F2B3D"/>
+  <circle cx="107" cy="48" r="2.2" fill="#2F2B3D"/>
+  <circle cx="121" cy="48" r="2.2" fill="#2F2B3D"/>
+  <path d="M108 56C111 59 117 59 120 56" stroke="#2F2B3D" stroke-width="2" stroke-linecap="round"/>
+  <path d="M84 94C86 76 98 70 114 70C130 70 142 76 144 94H84Z" fill="#28C76F"/>
+  <!-- Floating Analytics Pill -->
+  <rect x="148" y="34" width="54" height="36" rx="8" fill="#FFFFFF" stroke="#E4E2F0" stroke-width="1.5"/>
+  <rect x="158" y="54" width="6" height="10" rx="2" fill="#7367F0"/>
+  <rect x="169" y="48" width="6" height="16" rx="2" fill="#28C76F"/>
+  <rect x="180" y="42" width="6" height="22" rx="2" fill="#FF9F43"/>
+</svg>

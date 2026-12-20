@@ -1,0 +1,20 @@
+{% extends "layouts/admin_base.html" %}
+{% block content %}
+<div class="card">
+  <div class="card-header"><h2 class="card-title">Log Audit Aktivitas Sistem (60 Terakhir)</h2></div>
+  <div class="table-wrap"><table class="vx-table">
+    <thead><tr><th>Waktu (WIB)</th><th>Operator</th><th>Aksi</th><th>Modul</th><th>Ringkasan</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td style="white-space:nowrap;font-size:11.5px">{{ log.created_at|wib_datetime }}</td>
+        <td><strong>{{ log.actor_label }}</strong></td>
+        <td><span class="badge badge-primary">{{ log.action }}</span></td>
+        <td><span class="badge badge-neutral">{{ log.entity_type }}</span></td>
+        <td>{{ log.summary }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

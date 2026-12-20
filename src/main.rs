@@ -11,7 +11,7 @@ use sdn2baderan_portal::{
 
 #[tokio::main]
 async fn main() {
-    let _ = dotenvy::dotenv();
+    let env_load = dotenvy::dotenv();
 
     tracing_subscriber::registry()
         .with(
@@ -20,6 +20,10 @@ async fn main() {
         )
         .with(tracing_subscriber::fmt::layer())
         .init();
+
+    if let Err(err) = env_load {
+        tracing::warn!("Catatan pembacaan .env: {err} (pastikan nilai berspasi diapit tanda kutip)");
+    }
 
     let config = AppConfig::from_env().unwrap_or_else(|e| {
         tracing::error!("Konfigurasi tidak valid: {e}");
@@ -48,7 +52,7 @@ async fn main() {
         .await
         .expect("Gagal bind TCP listener");
 
-    tracing::info!("Portal SDN 2 Baderan berjalan di http://{addr}");
+    tracing::info!("Portal SDN 2 Baderan v1.2 berjalan di http://{addr}");
 
     axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())

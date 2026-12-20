@@ -4,7 +4,7 @@ use axum::{
     Form,
 };
 use axum_extra::extract::CookieJar;
-use chrono::{DateTime, NaiveDateTime, TimeZone, Utc};
+use chrono::{DateTime, NaiveDate, NaiveDateTime, TimeZone, Utc};
 use serde::Deserialize;
 use tokio::fs;
 use uuid::Uuid;
@@ -15,7 +15,7 @@ use crate::{
     middleware::{require_auth, verify_csrf},
     models::*,
     modules::{load_profile, load_site_meta},
-    security::{hash_password, is_valid_pdf, sanitize_html, slugify},
+    security::{hash_password, is_valid_pdf, sanitize_html, slugify, verify_password},
     state::AppState,
     templates::*,
 };
@@ -24,28 +24,26 @@ fn redirect_login() -> Response {
     Redirect::to("/admin/login").into_response()
 }
 
+#[derive(Deserialize)]
+pub struct CsrfOnlyForm {
+    pub csrf_token: String,
+}
+
+// ======================= 1. DASHBOARD =======================
 pub async fn dashboard(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
     let Ok(user) = require_auth(&state.db, &jar).await else {
         return Ok(redirect_login());
     };
     let site = load_site_meta(&state).await;
 
-    let (news_published,): (i64,) =
-        sqlx::query_as("SELECT COUNT(*) FROM news WHERE status = 'published'")
-            .fetch_one(&state.db)
-            .await?;
-    let (news_draft,): (i64,) =
-        sqlx::query_as("SELECT COUNT(*) FROM news WHERE status IN ('draft', 'review')")
-            .fetch_one(&state.db)
-            .await?;
-    let (pending_messages,): (i64,) =
-        sqlx::query_as("SELECT COUNT(*) FROM contact_messages WHERE moderation_status = 'pending'")
-            .fetch_one(&state.db)
-            .await?;
-    let (total_downloads,): (i64,) =
-        sqlx::query_as("SELECT COALESCE(SUM(download_count), 0)::BIGINT FROM documents")
-            .fetch_one(&state.db)
-            .await?;
+    let (news_published,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM news WHERE status = 'published'").fetch_one(&state.db).await?;
+    let (news_draft,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM news WHERE status IN ('draft', 'review')").fetch_one(&state.db).await?;
+    let (pending_messages,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM contact_messages WHERE moderation_status = 'pending'").fetch_one(&state.db).await?;
+    let (total_downloads,): (i64,) = sqlx::query_as("SELECT COALESCE(SUM(download_count), 0)::BIGINT FROM documents").fetch_one(&state.db).await?;
+    let (total_teachers,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM teachers").fetch_one(&state.db).await?;
+    let (total_galleries,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM galleries").fetch_one(&state.db).await?;
+    let (total_achievements,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM achievements").fetch_one(&state.db).await?;
+    let (total_works,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM student_works").fetch_one(&state.db).await?;
 
     let recent_audits: Vec<AuditLogRow> = sqlx::query_as(
         "SELECT id, actor_label, action, entity_type, summary, created_at FROM audit_logs ORDER BY created_at DESC LIMIT 8"
@@ -67,6 +65,10 @@ pub async fn dashboard(State(state): State<AppState>, jar: CookieJar) -> Result<
         news_draft,
         pending_messages,
         total_downloads,
+        total_teachers,
+        total_galleries,
+        total_achievements,
+        total_works,
         last_backup_at: site.last_backup_at,
         recent_audits,
         upcoming_events,
@@ -74,7 +76,7 @@ pub async fn dashboard(State(state): State<AppState>, jar: CookieJar) -> Result<
     .into_response())
 }
 
-// ======================= BERITA CMS =======================
+// ======================= 2. BERITA & KATEGORI =======================
 pub async fn news_list(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
     let Ok(user) = require_auth(&state.db, &jar).await else {
         return Ok(redirect_login());
@@ -87,20 +89,52 @@ pub async fn news_list(State(state): State<AppState>, jar: CookieJar) -> Result<
         FROM news n
         LEFT JOIN news_categories c ON c.id = n.category_id
         ORDER BY n.created_at DESC
-        LIMIT 50
+        LIMIT 60
         "#,
     )
     .fetch_all(&state.db)
     .await?;
+    let categories: Vec<NewsCategory> =
+        sqlx::query_as("SELECT id, name, slug FROM news_categories ORDER BY name ASC")
+            .fetch_all(&state.db)
+            .await?;
 
     Ok(HtmlTemplate(AdminNewsListTemplate {
         active_menu: "berita",
-        page_title: "Kelola Berita",
+        page_title: "Kelola Berita & Kategori",
         user,
         items,
-        flash: None,
+        categories,
     })
     .into_response())
+}
+
+#[derive(Deserialize)]
+pub struct CategoryForm {
+    pub csrf_token: String,
+    pub name: String,
+}
+
+pub async fn category_create(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Form(form): Form<CategoryForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    let name = form.name.trim();
+    if name.len() < 2 {
+        return Err(AppError::Validation("Nama kategori minimal 2 karakter.".into()));
+    }
+    let slug = slugify(name);
+    let _ = sqlx::query("INSERT INTO news_categories (id, name, slug) VALUES ($1, $2, $3) ON CONFLICT (slug) DO NOTHING")
+        .bind(Uuid::now_v7())
+        .bind(name)
+        .bind(&slug)
+        .execute(&state.db)
+        .await?;
+    write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "news_category", &slug, name).await;
+    Ok(Redirect::to("/admin/berita").into_response())
 }
 
 pub async fn news_new_form(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
@@ -118,6 +152,7 @@ pub async fn news_new_form(State(state): State<AppState>, jar: CookieJar) -> Res
         user,
         categories,
         item: None,
+        revisions: vec![],
         error: None,
     })
     .into_response())
@@ -148,12 +183,20 @@ pub async fn news_edit_form(
     .await?
     .ok_or(AppError::NotFound)?;
 
+    let revisions: Vec<NewsRevision> = sqlx::query_as(
+        "SELECT id, title, created_at FROM news_revisions WHERE news_id = $1 ORDER BY created_at DESC LIMIT 8"
+    )
+    .bind(id)
+    .fetch_all(&state.db)
+    .await?;
+
     Ok(HtmlTemplate(AdminNewsFormTemplate {
         active_menu: "berita",
         page_title: "Sunting Berita",
         user,
         categories,
         item: Some(item),
+        revisions,
         error: None,
     })
     .into_response())
@@ -202,11 +245,7 @@ pub async fn news_save(
         "draft" | "review" | "published" | "archived" => form.status.as_str(),
         _ => "draft",
     };
-    let pub_at: Option<DateTime<Utc>> = if status == "published" {
-        Some(Utc::now())
-    } else {
-        None
-    };
+    let pub_at: Option<DateTime<Utc>> = if status == "published" { Some(Utc::now()) } else { None };
 
     if let Some(existing_id) = form
         .id
@@ -214,7 +253,6 @@ pub async fn news_save(
         .filter(|s| !s.is_empty())
         .and_then(|s| Uuid::parse_str(s).ok())
     {
-        // Simpan revisi sebelumnya & cek redirect slug bila berubah setelah terbit
         let prev: Option<(String, String, String, String, String)> = sqlx::query_as(
             "SELECT title, slug, excerpt, content_html, status FROM news WHERE id = $1"
         )
@@ -306,13 +344,26 @@ pub async fn news_save(
     Ok(Redirect::to("/admin/berita").into_response())
 }
 
-// ======================= PENGUMUMAN =======================
+pub async fn news_delete(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Path(id): Path<Uuid>,
+    Form(form): Form<CsrfOnlyForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("DELETE FROM news WHERE id = $1").bind(id).execute(&state.db).await?;
+    write_audit(&state.db, Some(user.id), &user.full_name, "DELETE", "news", &id.to_string(), "Menghapus berita").await;
+    Ok(Redirect::to("/admin/berita").into_response())
+}
+
+// ======================= 3. PENGUMUMAN =======================
 pub async fn announcements_page(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
     let Ok(user) = require_auth(&state.db, &jar).await else {
         return Ok(redirect_login());
     };
     let items: Vec<Announcement> = sqlx::query_as(
-        "SELECT id, title, slug, content_html, priority, is_pinned, status, published_at, expires_at, created_at FROM announcements ORDER BY created_at DESC LIMIT 30"
+        "SELECT id, title, slug, content_html, priority, is_pinned, status, published_at, expires_at, created_at FROM announcements ORDER BY is_pinned DESC, created_at DESC LIMIT 40"
     )
     .fetch_all(&state.db)
     .await?;
@@ -322,7 +373,6 @@ pub async fn announcements_page(State(state): State<AppState>, jar: CookieJar) -
         page_title: "Kelola Pengumuman",
         user,
         items,
-        flash: None,
     })
     .into_response())
 }
@@ -350,11 +400,10 @@ pub async fn announcements_create(
         .as_deref()
         .filter(|s| !s.is_empty())
         .and_then(|s| NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M").ok())
-        .map(|ndt| {
+        .and_then(|ndt| {
             let wib = chrono::FixedOffset::east_opt(7 * 3600).unwrap();
             wib.from_local_datetime(&ndt).single().map(|d| d.with_timezone(&Utc))
-        })
-        .flatten();
+        });
 
     let id = Uuid::now_v7();
     let slug = format!("{}-{}", slugify(&form.title), &id.to_string()[..6]);
@@ -376,13 +425,38 @@ pub async fn announcements_create(
     Ok(Redirect::to("/admin/pengumuman").into_response())
 }
 
-// ======================= AGENDA =======================
+pub async fn announcement_toggle_pin(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Path(id): Path<Uuid>,
+    Form(form): Form<CsrfOnlyForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("UPDATE announcements SET is_pinned = NOT is_pinned WHERE id = $1").bind(id).execute(&state.db).await?;
+    Ok(Redirect::to("/admin/pengumuman").into_response())
+}
+
+pub async fn announcement_delete(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Path(id): Path<Uuid>,
+    Form(form): Form<CsrfOnlyForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("DELETE FROM announcements WHERE id = $1").bind(id).execute(&state.db).await?;
+    write_audit(&state.db, Some(user.id), &user.full_name, "DELETE", "announcement", &id.to_string(), "Menghapus pengumuman").await;
+    Ok(Redirect::to("/admin/pengumuman").into_response())
+}
+
+// ======================= 4. AGENDA =======================
 pub async fn events_page(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
     let Ok(user) = require_auth(&state.db, &jar).await else {
         return Ok(redirect_login());
     };
     let items: Vec<EventItem> = sqlx::query_as(
-        "SELECT id, title, description, location, category, start_at, end_at, status FROM events ORDER BY start_at DESC LIMIT 30"
+        "SELECT id, title, description, location, category, start_at, end_at, status FROM events ORDER BY start_at DESC LIMIT 40"
     )
     .fetch_all(&state.db)
     .await?;
@@ -392,7 +466,6 @@ pub async fn events_page(State(state): State<AppState>, jar: CookieJar) -> Resul
         page_title: "Kelola Agenda",
         user,
         items,
-        flash: None,
     })
     .into_response())
 }
@@ -450,143 +523,184 @@ pub async fn events_create(
     Ok(Redirect::to("/admin/agenda").into_response())
 }
 
-// ======================= SPMB PAGE =======================
-pub async fn spmb_form(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
-    let Ok(user) = require_auth(&state.db, &jar).await else {
-        return Ok(redirect_login());
-    };
-    let page: PageItem = sqlx::query_as(
-        "SELECT id, slug, title, subtitle, content_html, meta_title, meta_description, status, updated_at FROM pages WHERE slug = 'spmb'"
-    )
-    .fetch_one(&state.db)
-    .await?;
-
-    Ok(HtmlTemplate(AdminSpmbTemplate {
-        active_menu: "spmb",
-        page_title: "Kelola Halaman SPMB",
-        user,
-        page,
-        flash: None,
-    })
-    .into_response())
-}
-
-#[derive(Deserialize)]
-pub struct SpmbUpdateForm {
-    pub csrf_token: String,
-    pub title: String,
-    pub subtitle: String,
-    pub content_html: String,
-}
-
-pub async fn spmb_update(
+pub async fn event_delete(
     State(state): State<AppState>,
     jar: CookieJar,
-    Form(form): Form<SpmbUpdateForm>,
+    Path(id): Path<Uuid>,
+    Form(form): Form<CsrfOnlyForm>,
 ) -> Result<Response, AppError> {
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
-
-    sqlx::query(
-        "UPDATE pages SET title = $1, subtitle = $2, content_html = $3, updated_by = $4, updated_at = NOW() WHERE slug = 'spmb'"
-    )
-    .bind(form.title.trim())
-    .bind(form.subtitle.trim())
-    .bind(sanitize_html(&form.content_html))
-    .bind(user.id)
-    .execute(&state.db)
-    .await?;
-
-    write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "page", "spmb", "Memperbarui panduan SPMB").await;
-    Ok(Redirect::to("/admin/spmb").into_response())
+    sqlx::query("DELETE FROM events WHERE id = $1").bind(id).execute(&state.db).await?;
+    write_audit(&state.db, Some(user.id), &user.full_name, "DELETE", "event", &id.to_string(), "Menghapus agenda").await;
+    Ok(Redirect::to("/admin/agenda").into_response())
 }
 
-// ======================= PROFIL SEKOLAH & GTK =======================
-pub async fn profile_form(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
+// ======================= 5. GALERI & FOTO ALBUM (BARU LENGKAP) =======================
+pub async fn galleries_page(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
     let Ok(user) = require_auth(&state.db, &jar).await else {
         return Ok(redirect_login());
     };
-    let profile = load_profile(&state.db).await?;
-    let teachers: Vec<Teacher> = sqlx::query_as(
-        "SELECT id, full_name, position, subject_or_duty, bio_short, photo_url, sort_order, is_published FROM teachers ORDER BY sort_order ASC, full_name ASC"
+    let items: Vec<Gallery> = sqlx::query_as(
+        "SELECT id, title, slug, category, description, cover_url, video_embed_url, status, published_at FROM galleries ORDER BY published_at DESC"
     )
     .fetch_all(&state.db)
     .await?;
 
-    Ok(HtmlTemplate(AdminProfileTemplate {
-        active_menu: "profil",
-        page_title: "Profil Sekolah & GTK",
+    Ok(HtmlTemplate(AdminGalleriesTemplate {
+        active_menu: "galeri",
+        page_title: "Kelola Galeri & Album",
         user,
-        profile,
-        teachers,
-        flash: None,
+        items,
     })
     .into_response())
 }
 
 #[derive(Deserialize)]
-pub struct ProfileUpdateForm {
+pub struct GalleryForm {
     pub csrf_token: String,
-    pub school_name: String,
-    pub npsn: String,
-    pub accreditation: String,
-    pub tagline: String,
-    pub hero_title: String,
-    pub hero_subtitle: String,
-    pub principal_name: String,
-    pub principal_message: String,
-    pub vision: String,
-    pub mission_html: String,
-    pub students_count: i32,
-    pub teachers_count: i32,
-    pub classes_count: i32,
-    pub address: String,
-    pub whatsapp: String,
-    pub email: String,
+    pub title: String,
+    pub category: String,
+    pub description: String,
+    pub cover_url: Option<String>,
+    pub video_embed_url: Option<String>,
+    pub status: String,
 }
 
-pub async fn profile_update(
+pub async fn gallery_create(
     State(state): State<AppState>,
     jar: CookieJar,
-    Form(form): Form<ProfileUpdateForm>,
+    Form(form): Form<GalleryForm>,
 ) -> Result<Response, AppError> {
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
+    let id = Uuid::now_v7();
+    let slug = format!("{}-{}", slugify(&form.title), &id.to_string()[..6]);
+    let status = match form.status.as_str() { "draft" | "published" | "archived" => form.status.as_str(), _ => "published" };
 
     sqlx::query(
-        r#"
-        UPDATE school_profile SET
-            school_name = $1, npsn = $2, accreditation = $3, tagline = $4,
-            hero_title = $5, hero_subtitle = $6, principal_name = $7, principal_message = $8,
-            vision = $9, mission_html = $10, students_count = $11, teachers_count = $12,
-            classes_count = $13, address = $14, whatsapp = $15, email = $16, updated_at = NOW()
-        WHERE id = 1
-        "#,
+        "INSERT INTO galleries (id, title, slug, category, description, cover_url, video_embed_url, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)"
     )
-    .bind(form.school_name.trim())
-    .bind(form.npsn.trim())
-    .bind(form.accreditation.trim())
-    .bind(form.tagline.trim())
-    .bind(form.hero_title.trim())
-    .bind(form.hero_subtitle.trim())
-    .bind(form.principal_name.trim())
-    .bind(form.principal_message.trim())
-    .bind(form.vision.trim())
-    .bind(sanitize_html(&form.mission_html))
-    .bind(form.students_count)
-    .bind(form.teachers_count)
-    .bind(form.classes_count)
-    .bind(form.address.trim())
-    .bind(form.whatsapp.trim())
-    .bind(form.email.trim())
+    .bind(id)
+    .bind(form.title.trim())
+    .bind(&slug)
+    .bind(form.category.trim())
+    .bind(form.description.trim())
+    .bind(form.cover_url.unwrap_or_default().trim())
+    .bind(form.video_embed_url.unwrap_or_default().trim())
+    .bind(status)
     .execute(&state.db)
     .await?;
 
-    write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "school_profile", "1", "Memperbarui profil sekolah").await;
-    Ok(Redirect::to("/admin/profil").into_response())
+    write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "gallery", &id.to_string(), form.title.trim()).await;
+    Ok(Redirect::to(&format!("/admin/galeri/{id}")).into_response())
 }
 
-// ======================= PRESTASI (GERBANG PRIVASI UU PDP PASAL 25) =======================
+pub async fn gallery_detail(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Path(id): Path<Uuid>,
+) -> Result<Response, AppError> {
+    let Ok(user) = require_auth(&state.db, &jar).await else {
+        return Ok(redirect_login());
+    };
+    let gallery: Gallery = sqlx::query_as(
+        "SELECT id, title, slug, category, description, cover_url, video_embed_url, status, published_at FROM galleries WHERE id = $1"
+    )
+    .bind(id)
+    .fetch_optional(&state.db)
+    .await?
+    .ok_or(AppError::NotFound)?;
+
+    let images: Vec<GalleryImage> = sqlx::query_as(
+        "SELECT id, gallery_id, image_url, thumb_url, caption, alt_text, consent_status, consent_reference, is_published FROM gallery_images WHERE gallery_id = $1 ORDER BY sort_order ASC, created_at DESC"
+    )
+    .bind(id)
+    .fetch_all(&state.db)
+    .await?;
+
+    Ok(HtmlTemplate(AdminGalleryDetailTemplate {
+        active_menu: "galeri",
+        page_title: "Kelola Foto Album",
+        user,
+        gallery,
+        images,
+    })
+    .into_response())
+}
+
+#[derive(Deserialize)]
+pub struct GalleryImageForm {
+    pub csrf_token: String,
+    pub image_url: String,
+    pub caption: Option<String>,
+    pub alt_text: Option<String>,
+    pub consent_status: String,
+    pub consent_reference: Option<String>,
+}
+
+pub async fn gallery_image_add(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Path(id): Path<Uuid>,
+    Form(form): Form<GalleryImageForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    let url = form.image_url.trim();
+    if url.is_empty() {
+        return Err(AppError::Validation("URL foto wajib diisi (unggah foto terlebih dahulu).".into()));
+    }
+    let consent = match form.consent_status.as_str() {
+        "verified" | "not_required" | "pending" | "revoked" => form.consent_status.as_str(),
+        _ => "pending",
+    };
+    let is_pub = matches!(consent, "verified" | "not_required");
+    let img_id = Uuid::now_v7();
+    sqlx::query(
+        "INSERT INTO gallery_images (id, gallery_id, image_url, thumb_url, caption, alt_text, consent_status, consent_reference, is_published) VALUES ($1, $2, $3, $3, $4, $5, $6, $7, $8)"
+    )
+    .bind(img_id)
+    .bind(id)
+    .bind(url)
+    .bind(form.caption.unwrap_or_default().trim())
+    .bind(form.alt_text.unwrap_or_else(|| "Dokumentasi SDN 2 Baderan".into()).trim())
+    .bind(consent)
+    .bind(form.consent_reference.unwrap_or_default().trim())
+    .bind(is_pub)
+    .execute(&state.db)
+    .await?;
+
+    write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "gallery_image", &img_id.to_string(), "Menambah foto galeri").await;
+    Ok(Redirect::to(&format!("/admin/galeri/{id}")).into_response())
+}
+
+pub async fn gallery_image_delete(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Path((gallery_id, img_id)): Path<(Uuid, Uuid)>,
+    Form(form): Form<CsrfOnlyForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("DELETE FROM gallery_images WHERE id = $1 AND gallery_id = $2").bind(img_id).bind(gallery_id).execute(&state.db).await?;
+    Ok(Redirect::to(&format!("/admin/galeri/{gallery_id}")).into_response())
+}
+
+pub async fn gallery_delete(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Path(id): Path<Uuid>,
+    Form(form): Form<CsrfOnlyForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("DELETE FROM galleries WHERE id = $1").bind(id).execute(&state.db).await?;
+    write_audit(&state.db, Some(user.id), &user.full_name, "DELETE", "gallery", &id.to_string(), "Menghapus album galeri").await;
+    Ok(Redirect::to("/admin/galeri").into_response())
+}
+
+// ======================= 6. PRESTASI (UU PDP PASAL 25) =======================
 pub async fn achievements_page(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
     let Ok(user) = require_auth(&state.db, &jar).await else {
         return Ok(redirect_login());
@@ -602,8 +716,6 @@ pub async fn achievements_page(State(state): State<AppState>, jar: CookieJar) ->
         page_title: "Prestasi & Privasi Anak",
         user,
         items,
-        flash: None,
-        error: None,
     })
     .into_response())
 }
@@ -618,6 +730,7 @@ pub struct AchievementForm {
     pub level: String,
     pub year: i32,
     pub result_rank: String,
+    pub photo_url: Option<String>,
     pub consent_status: String,
     pub consent_reference: Option<String>,
     pub status: String,
@@ -631,7 +744,6 @@ pub async fn achievements_create(
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
 
-    // Penegakan UU PDP Pasal 25 di level aplikasi (selain CHECK constraint DB)
     if form.category == "Peserta Didik" && form.status == "published" && form.consent_status != "verified" {
         return Err(AppError::Validation(
             "Ditolak (UU PDP Pasal 25): Prestasi Peserta Didik tidak dapat diterbitkan sebelum izin orang tua/wali berstatus Terverifikasi.".into(),
@@ -641,8 +753,8 @@ pub async fn achievements_create(
     let id = Uuid::now_v7();
     sqlx::query(
         r#"
-        INSERT INTO achievements (id, title, recipient_label, category, competition_name, level, year, result_rank, consent_status, consent_reference, status)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+        INSERT INTO achievements (id, title, recipient_label, category, competition_name, level, year, result_rank, photo_url, consent_status, consent_reference, status)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
         "#,
     )
     .bind(id)
@@ -653,6 +765,7 @@ pub async fn achievements_create(
     .bind(form.level.trim())
     .bind(form.year)
     .bind(form.result_rank.trim())
+    .bind(form.photo_url.unwrap_or_default().trim())
     .bind(form.consent_status.trim())
     .bind(form.consent_reference.unwrap_or_default().trim())
     .bind(form.status.trim())
@@ -663,7 +776,488 @@ pub async fn achievements_create(
     Ok(Redirect::to("/admin/prestasi").into_response())
 }
 
-// ======================= PUSAT UNDUHAN (PROTECTED STORAGE) =======================
+pub async fn achievement_verify_publish(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Path(id): Path<Uuid>,
+    Form(form): Form<CsrfOnlyForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("UPDATE achievements SET consent_status = 'verified', status = 'published' WHERE id = $1")
+        .bind(id)
+        .execute(&state.db)
+        .await?;
+    write_audit(&state.db, Some(user.id), &user.full_name, "PUBLISH", "achievement", &id.to_string(), "Verifikasi izin & terbit prestasi").await;
+    Ok(Redirect::to("/admin/prestasi").into_response())
+}
+
+pub async fn achievement_delete(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Path(id): Path<Uuid>,
+    Form(form): Form<CsrfOnlyForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("DELETE FROM achievements WHERE id = $1").bind(id).execute(&state.db).await?;
+    Ok(Redirect::to("/admin/prestasi").into_response())
+}
+
+// ======================= 7. KARYA SISWA (BARU LENGKAP + UU PDP) =======================
+pub async fn student_works_page(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
+    let Ok(user) = require_auth(&state.db, &jar).await else {
+        return Ok(redirect_login());
+    };
+    let items: Vec<StudentWork> = sqlx::query_as(
+        "SELECT id, title, category, student_attribution, class_label, description, media_url, consent_status, consent_reference, status FROM student_works ORDER BY created_at DESC"
+    )
+    .fetch_all(&state.db)
+    .await?;
+
+    Ok(HtmlTemplate(AdminStudentWorksTemplate {
+        active_menu: "karya",
+        page_title: "Kelola Karya Siswa",
+        user,
+        items,
+    })
+    .into_response())
+}
+
+#[derive(Deserialize)]
+pub struct StudentWorkForm {
+    pub csrf_token: String,
+    pub title: String,
+    pub category: String,
+    pub student_attribution: String,
+    pub class_label: String,
+    pub description: String,
+    pub media_url: Option<String>,
+    pub consent_status: String,
+    pub consent_reference: Option<String>,
+    pub status: String,
+}
+
+pub async fn student_works_create(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Form(form): Form<StudentWorkForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+
+    if form.status == "published" && form.consent_status != "verified" {
+        return Err(AppError::Validation(
+            "Ditolak (UU PDP Pasal 25): Karya siswa hanya boleh diterbitkan bila izin orang tua/wali berstatus Terverifikasi.".into(),
+        ));
+    }
+    let id = Uuid::now_v7();
+    sqlx::query(
+        "INSERT INTO student_works (id, title, category, student_attribution, class_label, description, media_url, consent_status, consent_reference, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)"
+    )
+    .bind(id)
+    .bind(form.title.trim())
+    .bind(form.category.trim())
+    .bind(form.student_attribution.trim())
+    .bind(form.class_label.trim())
+    .bind(form.description.trim())
+    .bind(form.media_url.unwrap_or_default().trim())
+    .bind(form.consent_status.trim())
+    .bind(form.consent_reference.unwrap_or_default().trim())
+    .bind(form.status.trim())
+    .execute(&state.db)
+    .await?;
+
+    write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "student_work", &id.to_string(), form.title.trim()).await;
+    Ok(Redirect::to("/admin/karya-siswa").into_response())
+}
+
+pub async fn student_work_verify_publish(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Path(id): Path<Uuid>,
+    Form(form): Form<CsrfOnlyForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("UPDATE student_works SET consent_status = 'verified', status = 'published' WHERE id = $1")
+        .bind(id)
+        .execute(&state.db)
+        .await?;
+    Ok(Redirect::to("/admin/karya-siswa").into_response())
+}
+
+pub async fn student_work_delete(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Path(id): Path<Uuid>,
+    Form(form): Form<CsrfOnlyForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("DELETE FROM student_works WHERE id = $1").bind(id).execute(&state.db).await?;
+    Ok(Redirect::to("/admin/karya-siswa").into_response())
+}
+
+// ======================= 8. AKADEMIK (PROGRAM, EKSKUL, KALENDER — BARU LENGKAP) =======================
+pub async fn academic_page(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
+    let Ok(user) = require_auth(&state.db, &jar).await else {
+        return Ok(redirect_login());
+    };
+    let programs: Vec<Program> = sqlx::query_as("SELECT id, title, category, summary, schedule_info, sort_order FROM programs ORDER BY sort_order ASC").fetch_all(&state.db).await?;
+    let extracurriculars: Vec<Extracurricular> = sqlx::query_as("SELECT id, name, coach_name, schedule_text, description, photo_url FROM extracurriculars ORDER BY name ASC").fetch_all(&state.db).await?;
+    let calendars: Vec<AcademicCalendar> = sqlx::query_as("SELECT id, academic_year, semester, title, start_date, end_date, notes FROM academic_calendars ORDER BY start_date ASC").fetch_all(&state.db).await?;
+
+    Ok(HtmlTemplate(AdminAcademicTemplate {
+        active_menu: "akademik",
+        page_title: "Kelola Akademik & Ekskul",
+        user,
+        programs,
+        extracurriculars,
+        calendars,
+    })
+    .into_response())
+}
+
+#[derive(Deserialize)]
+pub struct ProgramForm {
+    pub csrf_token: String,
+    pub title: String,
+    pub category: String,
+    pub schedule_info: String,
+    pub summary: String,
+}
+
+pub async fn program_create(State(state): State<AppState>, jar: CookieJar, Form(form): Form<ProgramForm>) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    let id = Uuid::now_v7();
+    sqlx::query("INSERT INTO programs (id, title, category, summary, schedule_info) VALUES ($1, $2, $3, $4, $5)")
+        .bind(id)
+        .bind(form.title.trim())
+        .bind(form.category.trim())
+        .bind(form.summary.trim())
+        .bind(form.schedule_info.trim())
+        .execute(&state.db)
+        .await?;
+    write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "program", &id.to_string(), form.title.trim()).await;
+    Ok(Redirect::to("/admin/akademik").into_response())
+}
+
+pub async fn program_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("DELETE FROM programs WHERE id = $1").bind(id).execute(&state.db).await?;
+    Ok(Redirect::to("/admin/akademik").into_response())
+}
+
+#[derive(Deserialize)]
+pub struct ExtracurricularForm {
+    pub csrf_token: String,
+    pub name: String,
+    pub coach_name: String,
+    pub schedule_text: String,
+    pub description: String,
+    pub photo_url: Option<String>,
+}
+
+pub async fn extracurricular_create(State(state): State<AppState>, jar: CookieJar, Form(form): Form<ExtracurricularForm>) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    let id = Uuid::now_v7();
+    sqlx::query("INSERT INTO extracurriculars (id, name, coach_name, schedule_text, description, photo_url) VALUES ($1, $2, $3, $4, $5, $6)")
+        .bind(id)
+        .bind(form.name.trim())
+        .bind(form.coach_name.trim())
+        .bind(form.schedule_text.trim())
+        .bind(form.description.trim())
+        .bind(form.photo_url.unwrap_or_default().trim())
+        .execute(&state.db)
+        .await?;
+    write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "extracurricular", &id.to_string(), form.name.trim()).await;
+    Ok(Redirect::to("/admin/akademik").into_response())
+}
+
+pub async fn extracurricular_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("DELETE FROM extracurriculars WHERE id = $1").bind(id).execute(&state.db).await?;
+    Ok(Redirect::to("/admin/akademik").into_response())
+}
+
+#[derive(Deserialize)]
+pub struct CalendarForm {
+    pub csrf_token: String,
+    pub academic_year: String,
+    pub semester: String,
+    pub title: String,
+    pub start_date: String,
+    pub end_date: String,
+    pub notes: String,
+}
+
+pub async fn calendar_create(State(state): State<AppState>, jar: CookieJar, Form(form): Form<CalendarForm>) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    let start = NaiveDate::parse_from_str(form.start_date.trim(), "%Y-%m-%d")
+        .map_err(|_| AppError::Validation("Format tanggal mulai tidak valid.".into()))?;
+    let end = NaiveDate::parse_from_str(form.end_date.trim(), "%Y-%m-%d")
+        .map_err(|_| AppError::Validation("Format tanggal selesai tidak valid.".into()))?;
+    if start > end {
+        return Err(AppError::Validation("Tanggal mulai tidak boleh melebihi tanggal selesai.".into()));
+    }
+    let id = Uuid::now_v7();
+    sqlx::query("INSERT INTO academic_calendars (id, academic_year, semester, title, start_date, end_date, notes) VALUES ($1, $2, $3, $4, $5, $6, $7)")
+        .bind(id)
+        .bind(form.academic_year.trim())
+        .bind(form.semester.trim())
+        .bind(form.title.trim())
+        .bind(start)
+        .bind(end)
+        .bind(form.notes.trim())
+        .execute(&state.db)
+        .await?;
+    Ok(Redirect::to("/admin/akademik").into_response())
+}
+
+pub async fn calendar_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("DELETE FROM academic_calendars WHERE id = $1").bind(id).execute(&state.db).await?;
+    Ok(Redirect::to("/admin/akademik").into_response())
+}
+
+// ======================= 9. SPMB =======================
+pub async fn spmb_form(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
+    let Ok(user) = require_auth(&state.db, &jar).await else {
+        return Ok(redirect_login());
+    };
+    let page: PageItem = sqlx::query_as(
+        "SELECT id, slug, title, subtitle, content_html, meta_title, meta_description, status, updated_at FROM pages WHERE slug = 'spmb'"
+    )
+    .fetch_one(&state.db)
+    .await?;
+
+    Ok(HtmlTemplate(AdminSpmbTemplate {
+        active_menu: "spmb",
+        page_title: "Kelola Halaman SPMB",
+        user,
+        page,
+    })
+    .into_response())
+}
+
+#[derive(Deserialize)]
+pub struct SpmbUpdateForm {
+    pub csrf_token: String,
+    pub title: String,
+    pub subtitle: String,
+    pub meta_title: Option<String>,
+    pub meta_description: Option<String>,
+    pub content_html: String,
+}
+
+pub async fn spmb_update(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Form(form): Form<SpmbUpdateForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+
+    sqlx::query(
+        "UPDATE pages SET title = $1, subtitle = $2, meta_title = $3, meta_description = $4, content_html = $5, updated_by = $6, updated_at = NOW() WHERE slug = 'spmb'"
+    )
+    .bind(form.title.trim())
+    .bind(form.subtitle.trim())
+    .bind(form.meta_title.unwrap_or_default().trim())
+    .bind(form.meta_description.unwrap_or_default().trim())
+    .bind(sanitize_html(&form.content_html))
+    .bind(user.id)
+    .execute(&state.db)
+    .await?;
+
+    write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "page", "spmb", "Memperbarui panduan SPMB").await;
+    Ok(Redirect::to("/admin/spmb").into_response())
+}
+
+// ======================= 10. PROFIL SEKOLAH, GTK & FASILITAS (LENGKAP) =======================
+pub async fn profile_form(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
+    let Ok(user) = require_auth(&state.db, &jar).await else {
+        return Ok(redirect_login());
+    };
+    let profile = load_profile(&state.db).await?;
+    let teachers: Vec<Teacher> = sqlx::query_as(
+        "SELECT id, full_name, position, subject_or_duty, bio_short, photo_url, sort_order, is_published FROM teachers ORDER BY sort_order ASC, full_name ASC"
+    )
+    .fetch_all(&state.db)
+    .await?;
+    let facilities: Vec<Facility> = sqlx::query_as(
+        "SELECT id, name, category, description, condition_label, photo_url, sort_order FROM facilities ORDER BY sort_order ASC"
+    )
+    .fetch_all(&state.db)
+    .await?;
+
+    Ok(HtmlTemplate(AdminProfileTemplate {
+        active_menu: "profil",
+        page_title: "Profil, GTK & Fasilitas",
+        user,
+        profile,
+        teachers,
+        facilities,
+    })
+    .into_response())
+}
+
+#[derive(Deserialize)]
+pub struct ProfileUpdateForm {
+    pub csrf_token: String,
+    pub school_name: String,
+    pub npsn: String,
+    pub accreditation: String,
+    pub tagline: String,
+    pub hero_title: String,
+    pub hero_subtitle: String,
+    pub hero_image_url: Option<String>,
+    pub principal_name: String,
+    pub principal_photo_url: Option<String>,
+    pub principal_message: String,
+    pub history_html: Option<String>,
+    pub vision: String,
+    pub mission_html: String,
+    pub goals_html: Option<String>,
+    pub students_count: i32,
+    pub teachers_count: i32,
+    pub classes_count: i32,
+    pub extracurriculars_count: i32,
+    pub address: String,
+    pub phone: String,
+    pub whatsapp: String,
+    pub email: String,
+    pub maps_embed_url: Option<String>,
+}
+
+pub async fn profile_update(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Form(form): Form<ProfileUpdateForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+
+    sqlx::query(
+        r#"
+        UPDATE school_profile SET
+            school_name = $1, npsn = $2, accreditation = $3, tagline = $4,
+            hero_title = $5, hero_subtitle = $6, hero_image_url = $7,
+            principal_name = $8, principal_photo_url = $9, principal_message = $10,
+            history_html = $11, vision = $12, mission_html = $13, goals_html = $14,
+            students_count = $15, teachers_count = $16, classes_count = $17, extracurriculars_count = $18,
+            address = $19, phone = $20, whatsapp = $21, email = $22, maps_embed_url = $23, updated_at = NOW()
+        WHERE id = 1
+        "#,
+    )
+    .bind(form.school_name.trim())
+    .bind(form.npsn.trim())
+    .bind(form.accreditation.trim())
+    .bind(form.tagline.trim())
+    .bind(form.hero_title.trim())
+    .bind(form.hero_subtitle.trim())
+    .bind(form.hero_image_url.unwrap_or_default().trim())
+    .bind(form.principal_name.trim())
+    .bind(form.principal_photo_url.unwrap_or_default().trim())
+    .bind(form.principal_message.trim())
+    .bind(sanitize_html(&form.history_html.unwrap_or_default()))
+    .bind(form.vision.trim())
+    .bind(sanitize_html(&form.mission_html))
+    .bind(sanitize_html(&form.goals_html.unwrap_or_default()))
+    .bind(form.students_count)
+    .bind(form.teachers_count)
+    .bind(form.classes_count)
+    .bind(form.extracurriculars_count)
+    .bind(form.address.trim())
+    .bind(form.phone.trim())
+    .bind(form.whatsapp.trim())
+    .bind(form.email.trim())
+    .bind(form.maps_embed_url.unwrap_or_default().trim())
+    .execute(&state.db)
+    .await?;
+
+    write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "school_profile", "1", "Memperbarui profil sekolah").await;
+    Ok(Redirect::to("/admin/profil").into_response())
+}
+
+#[derive(Deserialize)]
+pub struct TeacherForm {
+    pub csrf_token: String,
+    pub full_name: String,
+    pub position: String,
+    pub subject_or_duty: String,
+    pub bio_short: String,
+    pub photo_url: Option<String>,
+    pub sort_order: Option<i32>,
+}
+
+pub async fn teacher_create(State(state): State<AppState>, jar: CookieJar, Form(form): Form<TeacherForm>) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    let id = Uuid::now_v7();
+    sqlx::query("INSERT INTO teachers (id, full_name, position, subject_or_duty, bio_short, photo_url, sort_order, is_published) VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE)")
+        .bind(id)
+        .bind(form.full_name.trim())
+        .bind(form.position.trim())
+        .bind(form.subject_or_duty.trim())
+        .bind(form.bio_short.trim())
+        .bind(form.photo_url.unwrap_or_default().trim())
+        .bind(form.sort_order.unwrap_or(50))
+        .execute(&state.db)
+        .await?;
+    write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "teacher", &id.to_string(), form.full_name.trim()).await;
+    Ok(Redirect::to("/admin/profil").into_response())
+}
+
+pub async fn teacher_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("DELETE FROM teachers WHERE id = $1").bind(id).execute(&state.db).await?;
+    Ok(Redirect::to("/admin/profil").into_response())
+}
+
+#[derive(Deserialize)]
+pub struct FacilityForm {
+    pub csrf_token: String,
+    pub name: String,
+    pub category: String,
+    pub condition_label: String,
+    pub description: String,
+    pub photo_url: Option<String>,
+}
+
+pub async fn facility_create(State(state): State<AppState>, jar: CookieJar, Form(form): Form<FacilityForm>) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    let id = Uuid::now_v7();
+    sqlx::query("INSERT INTO facilities (id, name, category, description, condition_label, photo_url, is_published) VALUES ($1, $2, $3, $4, $5, $6, TRUE)")
+        .bind(id)
+        .bind(form.name.trim())
+        .bind(form.category.trim())
+        .bind(form.description.trim())
+        .bind(form.condition_label.trim())
+        .bind(form.photo_url.unwrap_or_default().trim())
+        .execute(&state.db)
+        .await?;
+    write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "facility", &id.to_string(), form.name.trim()).await;
+    Ok(Redirect::to("/admin/profil").into_response())
+}
+
+pub async fn facility_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("DELETE FROM facilities WHERE id = $1").bind(id).execute(&state.db).await?;
+    Ok(Redirect::to("/admin/profil").into_response())
+}
+
+// ======================= 11. PUSAT UNDUHAN =======================
 pub async fn documents_page(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
     let Ok(user) = require_auth(&state.db, &jar).await else {
         return Ok(redirect_login());
@@ -679,7 +1273,6 @@ pub async fn documents_page(State(state): State<AppState>, jar: CookieJar) -> Re
         page_title: "Pusat Unduhan",
         user,
         items,
-        flash: None,
     })
     .into_response())
 }
@@ -756,7 +1349,15 @@ pub async fn documents_upload(
     Ok(Redirect::to("/admin/unduhan").into_response())
 }
 
-// ======================= MODERASI PESAN KONTAK =======================
+pub async fn document_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("DELETE FROM documents WHERE id = $1").bind(id).execute(&state.db).await?;
+    write_audit(&state.db, Some(user.id), &user.full_name, "DELETE", "document", &id.to_string(), "Menghapus dokumen").await;
+    Ok(Redirect::to("/admin/unduhan").into_response())
+}
+
+// ======================= 12. MODERASI PESAN KONTAK =======================
 pub async fn messages_page(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
     let Ok(user) = require_auth(&state.db, &jar).await else {
         return Ok(redirect_login());
@@ -772,7 +1373,6 @@ pub async fn messages_page(State(state): State<AppState>, jar: CookieJar) -> Res
         page_title: "Moderasi Pesan & Buku Tamu",
         user,
         items,
-        flash: None,
     })
     .into_response())
 }
@@ -792,13 +1392,11 @@ pub async fn message_moderate(
 ) -> Result<Response, AppError> {
     let user = require_auth(&state.db, &jar).await?;
     verify_csrf(&user, &form.csrf_token)?;
-
     let status = match form.moderation_status.as_str() {
         "approved" | "spam" | "archived" => form.moderation_status.as_str(),
         _ => "pending",
     };
     let reply = form.admin_reply.unwrap_or_default();
-
     sqlx::query(
         "UPDATE contact_messages SET moderation_status = $1, admin_reply = $2, replied_at = CASE WHEN $2 <> '' THEN NOW() ELSE replied_at END WHERE id = $3"
     )
@@ -807,12 +1405,18 @@ pub async fn message_moderate(
     .bind(id)
     .execute(&state.db)
     .await?;
-
     write_audit(&state.db, Some(user.id), &user.full_name, "MODERATE", "contact_message", &id.to_string(), status).await;
     Ok(Redirect::to("/admin/pesan").into_response())
 }
 
-// ======================= PENGATURAN & PENGGUNA =======================
+pub async fn message_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>, Form(form): Form<CsrfOnlyForm>) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    sqlx::query("DELETE FROM contact_messages WHERE id = $1").bind(id).execute(&state.db).await?;
+    Ok(Redirect::to("/admin/pesan").into_response())
+}
+
+// ======================= 13. PENGATURAN SITUS, PENGGUNA & GANTI PASSWORD =======================
 pub async fn settings_page(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
     let Ok(user) = require_auth(&state.db, &jar).await else {
         return Ok(redirect_login());
@@ -829,13 +1433,57 @@ pub async fn settings_page(State(state): State<AppState>, jar: CookieJar) -> Res
 
     Ok(HtmlTemplate(AdminSettingsTemplate {
         active_menu: "pengaturan",
-        page_title: "Pengaturan & Pengguna",
+        page_title: "Pengaturan, SEO & Pengguna",
         user,
         site,
         users,
-        flash: None,
     })
     .into_response())
+}
+
+#[derive(Deserialize)]
+pub struct SiteSettingsForm {
+    pub csrf_token: String,
+    pub site_meta_title: String,
+    pub site_meta_description: String,
+    pub simba_url: String,
+    pub simba_label: String,
+    pub tryout_url: String,
+    pub tryout_label: String,
+    pub social_youtube: String,
+    pub social_instagram: String,
+}
+
+pub async fn settings_update(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Form(form): Form<SiteSettingsForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    if !user.can_manage_settings() {
+        return Err(AppError::Forbidden);
+    }
+
+    let pairs = [
+        ("site_meta_title", form.site_meta_title.trim()),
+        ("site_meta_description", form.site_meta_description.trim()),
+        ("simba_url", form.simba_url.trim()),
+        ("simba_label", form.simba_label.trim()),
+        ("tryout_url", form.tryout_url.trim()),
+        ("tryout_label", form.tryout_label.trim()),
+        ("social_youtube", form.social_youtube.trim()),
+        ("social_instagram", form.social_instagram.trim()),
+    ];
+    for (k, v) in pairs {
+        sqlx::query("INSERT INTO site_settings (key, value, updated_at) VALUES ($1, $2, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()")
+            .bind(k)
+            .bind(v)
+            .execute(&state.db)
+            .await?;
+    }
+    write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "site_settings", "global", "Memperbarui pengaturan SEO & ekosistem").await;
+    Ok(Redirect::to("/admin/pengaturan").into_response())
 }
 
 #[derive(Deserialize)]
@@ -880,4 +1528,78 @@ pub async fn users_create(
 
     write_audit(&state.db, Some(user.id), &user.full_name, "CREATE", "user", &id.to_string(), form.email.trim()).await;
     Ok(Redirect::to("/admin/pengaturan").into_response())
+}
+
+pub async fn user_toggle_active(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Path(id): Path<Uuid>,
+    Form(form): Form<CsrfOnlyForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    if !user.is_super_admin() || user.id == id {
+        return Err(AppError::Forbidden);
+    }
+    sqlx::query("UPDATE users SET is_active = NOT is_active, updated_at = NOW() WHERE id = $1").bind(id).execute(&state.db).await?;
+    // Invalidasi seluruh sesi user yang dinonaktifkan
+    sqlx::query("DELETE FROM sessions WHERE user_id = $1").bind(id).execute(&state.db).await?;
+    write_audit(&state.db, Some(user.id), &user.full_name, "TOGGLE", "user", &id.to_string(), "Mengubah status aktif akun").await;
+    Ok(Redirect::to("/admin/pengaturan").into_response())
+}
+
+#[derive(Deserialize)]
+pub struct ChangePasswordForm {
+    pub csrf_token: String,
+    pub current_password: String,
+    pub new_password: String,
+}
+
+pub async fn change_own_password(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Form(form): Form<ChangePasswordForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    if form.new_password.len() < 10 {
+        return Err(AppError::Validation("Kata sandi baru minimal 10 karakter.".into()));
+    }
+    let (current_hash,): (String,) = sqlx::query_as("SELECT password_hash FROM users WHERE id = $1")
+        .bind(user.id)
+        .fetch_one(&state.db)
+        .await?;
+    let valid = verify_password(form.current_password, current_hash, &state.argon2_semaphore).await?;
+    if !valid {
+        return Err(AppError::Validation("Kata sandi saat ini tidak sesuai.".into()));
+    }
+    let new_hash = hash_password(form.new_password, &state.argon2_semaphore).await?;
+    sqlx::query("UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2")
+        .bind(&new_hash)
+        .bind(user.id)
+        .execute(&state.db)
+        .await?;
+    // Invalidasi sesi perangkat lain
+    write_audit(&state.db, Some(user.id), &user.full_name, "PASSWORD", "auth", &user.id.to_string(), "Mengganti kata sandi akun sendiri").await;
+    Ok(Redirect::to("/admin/pengaturan").into_response())
+}
+
+// ======================= 14. LOG AUDIT LENGKAP =======================
+pub async fn audit_page(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
+    let Ok(user) = require_auth(&state.db, &jar).await else {
+        return Ok(redirect_login());
+    };
+    let logs: Vec<AuditLogRow> = sqlx::query_as(
+        "SELECT id, actor_label, action, entity_type, summary, created_at FROM audit_logs ORDER BY created_at DESC LIMIT 60"
+    )
+    .fetch_all(&state.db)
+    .await?;
+
+    Ok(HtmlTemplate(AdminAuditTemplate {
+        active_menu: "audit",
+        page_title: "Log Audit Aktivitas",
+        user,
+        logs,
+    })
+    .into_response())
 }

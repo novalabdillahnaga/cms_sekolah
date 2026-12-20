@@ -1,32 +1,165 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div class="card"><div class="card-body">
-  <h2 class="card-title" style="margin-bottom:1rem">Identitas &amp; Profil Sekolah</h2>
-  <form method="post" action="/admin/profil">
-    <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
-    <div class="grid grid-3">
-      <div class="form-group"><label class="form-label">Nama Sekolah</label><input name="school_name" class="form-control" value="{{ profile.school_name }}" required></div>
-      <div class="form-group"><label class="form-label">NPSN</label><input name="npsn" class="form-control" value="{{ profile.npsn }}"></div>
-      <div class="form-group"><label class="form-label">Akreditasi</label><input name="accreditation" class="form-control" value="{{ profile.accreditation }}"></div>
+<div>
+  <div class="vx-tabs" data-tab-group>
+    <button type="button" class="vx-tab-btn active" data-tab-target="tabIdentitas">Identitas &amp; Profil Sekolah</button>
+    <button type="button" class="vx-tab-btn" data-tab-target="tabGtk">Direktori GTK ({{ teachers.len() }})</button>
+    <button type="button" class="vx-tab-btn" data-tab-target="tabFasilitas">Sarana &amp; Prasarana ({{ facilities.len() }})</button>
+  </div>
+
+  <!-- Tab 1: Identitas -->
+  <div id="tabIdentitas" class="vx-tab-pane active">
+    <div class="card"><div class="card-body">
+      <form method="post" action="/admin/profil">
+        <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+        <div class="grid grid-3">
+          <div class="form-group"><label class="form-label">Nama Sekolah</label><input name="school_name" class="form-control" value="{{ profile.school_name }}" required></div>
+          <div class="form-group"><label class="form-label">NPSN</label><input name="npsn" class="form-control" value="{{ profile.npsn }}"></div>
+          <div class="form-group"><label class="form-label">Akreditasi</label><input name="accreditation" class="form-control" value="{{ profile.accreditation }}"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Tagline Sekolah</label><input name="tagline" class="form-control" value="{{ profile.tagline }}"></div>
+        <div class="grid grid-2">
+          <div class="form-group"><label class="form-label">Judul Hero Beranda</label><input name="hero_title" class="form-control" value="{{ profile.hero_title }}"></div>
+          <div class="form-group">
+            <label class="form-label">Gambar Hero (Kosong = Vektor Sekolah)</label>
+            <input id="heroImgInput" name="hero_image_url" class="form-control" value="{{ profile.hero_image_url }}" style="margin-bottom:0.35rem">
+            <input type="file" accept="image/*" class="form-control" data-webp-upload data-folder="profile" data-target-input="heroImgInput" data-status-el="heroImgStatus">
+            <div id="heroImgStatus" class="form-hint">WebP otomatis di browser.</div>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Subjudul Hero</label><textarea name="hero_subtitle" class="form-textarea" style="min-height:65px">{{ profile.hero_subtitle }}</textarea></div>
+
+        <div class="grid grid-4 grid-2-mobile">
+          <div class="form-group"><label class="form-label">Jumlah Siswa</label><input name="students_count" type="number" class="form-control" value="{{ profile.students_count }}"></div>
+          <div class="form-group"><label class="form-label">Jumlah GTK</label><input name="teachers_count" type="number" class="form-control" value="{{ profile.teachers_count }}"></div>
+          <div class="form-group"><label class="form-label">Jumlah Rombel</label><input name="classes_count" type="number" class="form-control" value="{{ profile.classes_count }}"></div>
+          <div class="form-group"><label class="form-label">Jumlah Ekskul</label><input name="extracurriculars_count" type="number" class="form-control" value="{{ profile.extracurriculars_count }}"></div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="form-group"><label class="form-label">Nama Kepala Sekolah</label><input name="principal_name" class="form-control" value="{{ profile.principal_name }}"></div>
+          <div class="form-group">
+            <label class="form-label">Foto Kepala Sekolah (Kosong = Vektor)</label>
+            <input id="kepsekImgInput" name="principal_photo_url" class="form-control" value="{{ profile.principal_photo_url }}" style="margin-bottom:0.35rem">
+            <input type="file" accept="image/*" class="form-control" data-webp-upload data-folder="profile" data-target-input="kepsekImgInput" data-status-el="kepsekImgStatus">
+            <div id="kepsekImgStatus" class="form-hint">WebP otomatis di browser.</div>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Sambutan Kepala Sekolah</label><textarea name="principal_message" class="form-textarea">{{ profile.principal_message }}</textarea></div>
+        <div class="form-group"><label class="form-label">Sejarah Singkat (HTML)</label><textarea name="history_html" class="form-textarea">{{ profile.history_html }}</textarea></div>
+        <div class="form-group"><label class="form-label">Visi Sekolah</label><textarea name="vision" class="form-textarea" style="min-height:68px">{{ profile.vision }}</textarea></div>
+        <div class="grid grid-2">
+          <div class="form-group"><label class="form-label">Misi (HTML)</label><textarea name="mission_html" class="form-textarea">{{ profile.mission_html }}</textarea></div>
+          <div class="form-group"><label class="form-label">Tujuan Sekolah (HTML)</label><textarea name="goals_html" class="form-textarea">{{ profile.goals_html }}</textarea></div>
+        </div>
+        <div class="grid grid-4">
+          <div class="form-group"><label class="form-label">Alamat</label><input name="address" class="form-control" value="{{ profile.address }}"></div>
+          <div class="form-group"><label class="form-label">Telepon</label><input name="phone" class="form-control" value="{{ profile.phone }}"></div>
+          <div class="form-group"><label class="form-label">WhatsApp (628...)</label><input name="whatsapp" class="form-control" value="{{ profile.whatsapp }}"></div>
+          <div class="form-group"><label class="form-label">Email Resmi</label><input name="email" class="form-control" value="{{ profile.email }}"></div>
+        </div>
+        <div class="form-group"><label class="form-label">URL Embed Google Maps (Opsional)</label><input name="maps_embed_url" class="form-control" value="{{ profile.maps_embed_url }}" placeholder="https://www.google.com/maps/embed?..."></div>
+        <button type="submit" class="btn btn-primary">Simpan Profil Sekolah</button>
+      </form>
+    </div></div>
+  </div>
+
+  <!-- Tab 2: GTK -->
+  <div id="tabGtk" class="vx-tab-pane">
+    <div class="grid grid-admin-split">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Daftar Guru &amp; Tendik</h2></div>
+        <div class="table-wrap"><table class="vx-table">
+          <thead><tr><th>Nama &amp; Jabatan</th><th>Bidang Tugas</th><th>Aksi</th></tr></thead>
+          <tbody>
+            {% for t in teachers %}
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:0.55rem">
+                  <img src="{{ t.avatar() }}" alt="{{ t.full_name }}" style="width:34px;height:34px;border-radius:6px;object-fit:cover">
+                  <div><strong>{{ t.full_name }}</strong><br><span class="badge badge-primary">{{ t.position }}</span></div>
+                </div>
+              </td>
+              <td>{{ t.subject_or_duty }}</td>
+              <td>
+                <form method="post" action="/admin/profil/gtk/{{ t.id }}/hapus" data-confirm="Hapus data GTK ini?">
+                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+                  <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card"><div class="card-body">
+        <h3 class="card-title" style="margin-bottom:0.9rem">Tambah Guru / Tendik</h3>
+        <form method="post" action="/admin/profil/gtk">
+          <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+          <div class="form-group"><label class="form-label">Nama Publik + Gelar</label><input name="full_name" class="form-control" required></div>
+          <div class="grid grid-2">
+            <div class="form-group"><label class="form-label">Jabatan</label><input name="position" class="form-control" placeholder="Guru Kelas / Tendik" required></div>
+            <div class="form-group"><label class="form-label">Urutan Tampil</label><input name="sort_order" type="number" class="form-control" value="20"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Bidang Tugas</label><input name="subject_or_duty" class="form-control" placeholder="Wali Kelas IV"></div>
+          <div class="form-group">
+            <label class="form-label">Foto Profil (Atau Pilih Vektor Awal)</label>
+            <input id="gtkPhotoInput" name="photo_url" class="form-control" value="/static/img/vectors/teacher-female.svg" style="margin-bottom:0.35rem">
+            <input type="file" accept="image/*" class="form-control" data-webp-upload data-folder="profile" data-target-input="gtkPhotoInput" data-status-el="gtkPhotoStatus">
+            <div id="gtkPhotoStatus" class="form-hint">Jangan tampilkan data sensitif/pribadi.</div>
+          </div>
+          <div class="form-group"><label class="form-label">Ringkasan Biodata Publik</label><textarea name="bio_short" class="form-textarea" style="min-height:65px"></textarea></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Tambah GTK</button>
+        </form>
+      </div></div>
     </div>
-    <div class="form-group"><label class="form-label">Tagline Sekolah</label><input name="tagline" class="form-control" value="{{ profile.tagline }}"></div>
-    <div class="form-group"><label class="form-label">Judul Hero Beranda</label><input name="hero_title" class="form-control" value="{{ profile.hero_title }}"></div>
-    <div class="form-group"><label class="form-label">Subjudul Hero</label><textarea name="hero_subtitle" class="form-textarea" style="min-height:70px">{{ profile.hero_subtitle }}</textarea></div>
-    <div class="grid grid-3">
-      <div class="form-group"><label class="form-label">Jumlah Siswa</label><input name="students_count" type="number" class="form-control" value="{{ profile.students_count }}"></div>
-      <div class="form-group"><label class="form-label">Jumlah Guru/Tendik</label><input name="teachers_count" type="number" class="form-control" value="{{ profile.teachers_count }}"></div>
-      <div class="form-group"><label class="form-label">Jumlah Rombel</label><input name="classes_count" type="number" class="form-control" value="{{ profile.classes_count }}"></div>
+  </div>
+
+  <!-- Tab 3: Fasilitas -->
+  <div id="tabFasilitas" class="vx-tab-pane">
+    <div class="grid grid-admin-split">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Daftar Sarana &amp; Prasarana</h2></div>
+        <div class="table-wrap"><table class="vx-table">
+          <thead><tr><th>Fasilitas</th><th>Kondisi</th><th>Aksi</th></tr></thead>
+          <tbody>
+            {% for f in facilities %}
+            <tr>
+              <td><span class="badge badge-info">{{ f.category }}</span><br><strong>{{ f.name }}</strong><br><small style="color:var(--vx-muted)">{{ f.description }}</small></td>
+              <td><span class="badge badge-success">{{ f.condition_label }}</span></td>
+              <td>
+                <form method="post" action="/admin/profil/fasilitas/{{ f.id }}/hapus" data-confirm="Hapus fasilitas ini?">
+                  <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+                  <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card"><div class="card-body">
+        <h3 class="card-title" style="margin-bottom:0.9rem">Tambah Fasilitas Sekolah</h3>
+        <form method="post" action="/admin/profil/fasilitas">
+          <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+          <div class="form-group"><label class="form-label">Nama Fasilitas</label><input name="name" class="form-control" required></div>
+          <div class="grid grid-2">
+            <div class="form-group"><label class="form-label">Kategori</label><input name="category" class="form-control" value="Ruang Belajar"></div>
+            <div class="form-group"><label class="form-label">Kondisi</label><input name="condition_label" class="form-control" value="Baik"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Foto Fasilitas (Kosong = Vektor)</label>
+            <input id="facPhotoInput" name="photo_url" class="form-control" style="margin-bottom:0.35rem">
+            <input type="file" accept="image/*" class="form-control" data-webp-upload data-folder="profile" data-target-input="facPhotoInput" data-status-el="facPhotoStatus">
+            <div id="facPhotoStatus" class="form-hint">WebP otomatis di browser.</div>
+          </div>
+          <div class="form-group"><label class="form-label">Deskripsi</label><textarea name="description" class="form-textarea" style="min-height:70px"></textarea></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Tambah Fasilitas</button>
+        </form>
+      </div></div>
     </div>
-    <div class="form-group"><label class="form-label">Nama Kepala Sekolah</label><input name="principal_name" class="form-control" value="{{ profile.principal_name }}"></div>
-    <div class="form-group"><label class="form-label">Sambutan Kepala Sekolah</label><textarea name="principal_message" class="form-textarea">{{ profile.principal_message }}</textarea></div>
-    <div class="form-group"><label class="form-label">Visi</label><textarea name="vision" class="form-textarea" style="min-height:75px">{{ profile.vision }}</textarea></div>
-    <div class="form-group"><label class="form-label">Misi (HTML)</label><textarea name="mission_html" class="form-textarea">{{ profile.mission_html }}</textarea></div>
-    <div class="grid grid-3">
-      <div class="form-group"><label class="form-label">Alamat</label><input name="address" class="form-control" value="{{ profile.address }}"></div>
-      <div class="form-group"><label class="form-label">WhatsApp (628...)</label><input name="whatsapp" class="form-control" value="{{ profile.whatsapp }}"></div>
-      <div class="form-group"><label class="form-label">Email Resmi</label><input name="email" class="form-control" value="{{ profile.email }}"></div>
-    </div>
-    <button type="submit" class="btn btn-primary">Simpan Profil Sekolah</button>
-  </form>
-</div></div>
+  </div>
+</div>
 {% endblock %}

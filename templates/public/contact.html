@@ -1,11 +1,18 @@
 {% extends "layouts/public_base.html" %}
 {% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><span>Hubungi Kami</span></div>
+    <h1 class="section-title">Hubungi Kami &amp; Buku Tamu</h1>
+    <p class="section-sub">Sampaikan pertanyaan, saran, atau keperluan informasi kepada {{ profile.school_name }}.</p>
+  </div>
+</section>
+
 <section class="section">
   <div class="container grid grid-sidebar">
-    <div class="card"><div class="card-body" style="padding:1.75rem">
-      <span class="section-eyebrow">Hubungi Kami</span>
-      <h1 class="section-title">Kirim Pesan atau Buku Tamu</h1>
-      <p class="section-subtitle" style="margin-bottom:1.25rem">Setiap pesan akan dimoderasi oleh admin sekolah sebelum ditampilkan.</p>
+    <div class="card"><div class="card-body" style="padding:1.5rem">
+      <h2 class="card-title" style="margin-bottom:0.35rem">Formulir Pesan Termoderasi</h2>
+      <p style="font-size:12.25px;color:var(--vx-muted);margin-bottom:1rem">Setiap pesan akan ditinjau oleh admin sekolah sebelum ditampilkan pada buku tamu.</p>
 
       {% if let Some(ok) = flash_success %}<div class="alert alert-success">{{ ok }}</div>{% endif %}
       {% if let Some(err) = flash_error %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
@@ -13,26 +20,14 @@
       <form method="post" action="/kontak">
         <div style="display:none"><input type="text" name="website_hp" tabindex="-1" autocomplete="off"></div>
         <div class="grid grid-2">
-          <div class="form-group">
-            <label class="form-label" for="sender_name">Nama Lengkap</label>
-            <input id="sender_name" name="sender_name" class="form-control" required minlength="2">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="sender_contact">Email / WhatsApp (Opsional)</label>
-            <input id="sender_contact" name="sender_contact" class="form-control">
-          </div>
+          <div class="form-group"><label class="form-label" for="sender_name">Nama Lengkap</label><input id="sender_name" name="sender_name" class="form-control" required minlength="2"></div>
+          <div class="form-group"><label class="form-label" for="sender_contact">Email / WhatsApp (Opsional)</label><input id="sender_contact" name="sender_contact" class="form-control"></div>
         </div>
+        <div class="form-group"><label class="form-label" for="subject">Perihal</label><input id="subject" name="subject" class="form-control" placeholder="Contoh: Informasi SPMB"></div>
+        <div class="form-group"><label class="form-label" for="message">Pesan</label><textarea id="message" name="message" class="form-textarea" required minlength="10"></textarea></div>
         <div class="form-group">
-          <label class="form-label" for="subject">Perihal</label>
-          <input id="subject" name="subject" class="form-control" placeholder="Contoh: Informasi SPMB">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="message">Pesan</label>
-          <textarea id="message" name="message" class="form-textarea" required minlength="10"></textarea>
-        </div>
-        <div class="form-group">
-          <label style="display:flex;gap:0.5rem;align-items:flex-start;font-size:0.83rem;color:var(--vx-text-muted)">
-            <input type="checkbox" name="privacy_consent" value="1" required style="margin-top:0.25rem">
+          <label style="display:flex;gap:0.45rem;align-items:flex-start;font-size:12px;color:var(--vx-muted)">
+            <input type="checkbox" name="privacy_consent" value="1" required style="margin-top:0.2rem">
             <span>Saya menyetujui pesan ini disimpan dan dimoderasi oleh pihak sekolah untuk keperluan pelayanan informasi.</span>
           </label>
         </div>
@@ -40,27 +35,34 @@
       </form>
     </div></div>
 
-    <aside style="display:grid;gap:1.15rem">
-      <div class="card"><div class="card-body">
-        <h3 class="card-title" style="margin-bottom:0.65rem">Alamat &amp; Kontak</h3>
-        <p style="font-size:0.86rem;color:var(--vx-text-muted)">{{ profile.address }}</p>
-        <p style="font-size:0.86rem;margin-bottom:0.35rem">Email: <strong>{{ profile.email }}</strong></p>
-        <p style="font-size:0.86rem;margin-bottom:1rem">Telepon: <strong>{{ profile.phone }}</strong></p>
-        <a href="https://wa.me/{{ profile.whatsapp }}" target="_blank" rel="noopener" class="btn btn-success" style="width:100%">WhatsApp Layanan</a>
+    <aside style="display:grid;gap:1rem">
+      <div class="card"><div class="card-body" style="text-align:center">
+        <img src="/static/img/vectors/contact-support.svg" alt="Layanan Kontak" style="width:180px;margin:0 auto 0.65rem">
+        <h3 class="card-title" style="margin-bottom:0.45rem">Alamat &amp; Kontak</h3>
+        <p style="font-size:12px;color:var(--vx-muted)">{{ profile.address }}</p>
+        <p style="font-size:12px;margin-bottom:0.25rem">Email: <strong>{{ profile.email }}</strong></p>
+        <p style="font-size:12px;margin-bottom:0.85rem">Telepon: <strong>{{ profile.phone }}</strong></p>
+        <a href="https://wa.me/{{ profile.whatsapp }}" target="_blank" rel="noopener" class="btn btn-success btn-sm" style="width:100%">WhatsApp Layanan</a>
       </div></div>
+
+      {% if !profile.maps_embed_url.is_empty() %}
+      <div class="card"><div class="card-body" style="padding:0.5rem">
+        <iframe src="{{ profile.maps_embed_url }}" width="100%" height="200" style="border:0;border-radius:6px" loading="lazy"></iframe>
+      </div></div>
+      {% endif %}
 
       <div class="card">
         <div class="card-header"><h3 class="card-title">Buku Tamu Terpilih</h3></div>
-        <div class="card-body" style="display:grid;gap:0.85rem">
+        <div class="card-body" style="display:grid;gap:0.75rem">
           {% if approved_messages.is_empty() %}
-            <p style="margin:0;font-size:0.85rem;color:var(--vx-text-muted)">Belum ada pesan yang ditampilkan.</p>
+            <p style="margin:0;font-size:12px;color:var(--vx-muted)">Belum ada pesan yang ditampilkan.</p>
           {% else %}
             {% for m in approved_messages %}
-            <div style="padding-bottom:0.75rem;border-bottom:1px solid var(--vx-border)">
-              <strong style="font-size:0.88rem">{{ m.sender_name }}</strong>
-              <p style="font-size:0.84rem;color:var(--vx-text-muted);margin:0.25rem 0">{{ m.message }}</p>
+            <div style="padding-bottom:0.65rem;border-bottom:1px solid var(--vx-border)">
+              <strong style="font-size:12.5px">{{ m.sender_name }}</strong>
+              <p style="font-size:12px;color:var(--vx-muted);margin:0.2rem 0">{{ m.message }}</p>
               {% if !m.admin_reply.is_empty() %}
-                <div style="background:var(--vx-primary-soft);padding:0.5rem 0.7rem;border-radius:6px;font-size:0.8rem"><strong>Admin:</strong> {{ m.admin_reply }}</div>
+                <div style="background:var(--vx-primary-soft);padding:0.45rem 0.65rem;border-radius:6px;font-size:11.75px"><strong>Admin:</strong> {{ m.admin_reply }}</div>
               {% endif %}
             </div>
             {% endfor %}

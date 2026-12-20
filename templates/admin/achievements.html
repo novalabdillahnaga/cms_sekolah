@@ -1,18 +1,29 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div class="alert alert-info"><strong>Perlindungan Data Anak (UU PDP Pasal 25):</strong> Prestasi kategori Peserta Didik wajib memiliki status izin orang tua/wali <strong>Terverifikasi</strong> sebelum dapat diterbitkan ke publik.</div>
-<div class="grid grid-sidebar">
+<div class="alert alert-info"><strong>Perlindungan Data Anak (UU PDP Pasal 25):</strong> Prestasi kategori Peserta Didik wajib memiliki izin orang tua/wali <strong>Terverifikasi</strong> sebelum tampil ke publik.</div>
+<div class="grid grid-admin-split">
   <div class="card">
     <div class="card-header"><h2 class="card-title">Daftar Prestasi</h2></div>
     <div class="table-wrap"><table class="vx-table">
-      <thead><tr><th>Judul</th><th>Peraih</th><th>Izin Ortu</th><th>Status</th></tr></thead>
+      <thead><tr><th>Prestasi</th><th>Izin Ortu</th><th>Status</th><th>Aksi</th></tr></thead>
       <tbody>
         {% for a in items %}
         <tr>
-          <td><strong>{{ a.title }}</strong><br><small>{{ a.competition_name }} ({{ a.year }})</small></td>
-          <td>{{ a.recipient_label }}</td>
+          <td><strong>{{ a.title }}</strong><br><small style="color:var(--vx-muted)">{{ a.recipient_label }} &middot; {{ a.level }} ({{ a.year }})</small></td>
           <td><span class="badge {% if a.consent_status == "verified" %}badge-success{% else %}badge-warning{% endif %}">{{ a.consent_status }}</span></td>
           <td><span class="badge badge-primary">{{ a.status }}</span></td>
+          <td style="white-space:nowrap">
+            {% if a.status != "published" %}
+            <form method="post" action="/admin/prestasi/{{ a.id }}/publish" style="display:inline">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+              <button type="submit" class="btn btn-success-soft btn-xs">Verifikasi &amp; Terbit</button>
+            </form>
+            {% endif %}
+            <form method="post" action="/admin/prestasi/{{ a.id }}/hapus" data-confirm="Hapus prestasi ini?" style="display:inline">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+              <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+            </form>
+          </td>
         </tr>
         {% endfor %}
       </tbody>
@@ -20,7 +31,7 @@
   </div>
 
   <div class="card"><div class="card-body">
-    <h3 class="card-title" style="margin-bottom:1rem">Catat Prestasi</h3>
+    <h3 class="card-title" style="margin-bottom:0.9rem">Catat Prestasi Baru</h3>
     <form method="post" action="/admin/prestasi">
       <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
       <div class="form-group"><label class="form-label">Judul Prestasi</label><input name="title" class="form-control" required></div>
@@ -35,11 +46,16 @@
         <div class="form-group"><label class="form-label">Peringkat</label><input name="result_rank" class="form-control" value="Juara 1"></div>
       </div>
       <div class="form-group">
-        <label class="form-label">Status Izin Orang Tua (UU PDP)</label>
-        <select name="consent_status" class="form-select"><option value="pending">Menunggu Izin</option><option value="verified">Terverifikasi</option><option value="not_required">Tidak Perlu (Non-Siswa)</option></select>
+        <label class="form-label">Foto Dokumentasi (Opsional — Kosong = Vektor Piala)</label>
+        <input id="achPhotoInput" name="photo_url" class="form-control" style="margin-bottom:0.4rem">
+        <input type="file" accept="image/*" class="form-control" data-webp-upload data-folder="achievements" data-target-input="achPhotoInput" data-status-el="achPhotoStatus">
+        <div id="achPhotoStatus" class="form-hint">WebP otomatis di browser.</div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Status Izin Ortu</label><select name="consent_status" class="form-select"><option value="pending">Menunggu Izin</option><option value="verified">Terverifikasi</option><option value="not_required">Non-Siswa</option></select></div>
+        <div class="form-group"><label class="form-label">Status</label><select name="status" class="form-select"><option value="draft">Draf</option><option value="published">Terbit</option></select></div>
       </div>
       <div class="form-group"><label class="form-label">Nomor / Bukti Izin</label><input name="consent_reference" class="form-control" placeholder="Mis. Surat Izin Wali #012"></div>
-      <div class="form-group"><label class="form-label">Status Publikasi</label><select name="status" class="form-select"><option value="draft">Draf</option><option value="published">Terbit</option></select></div>
       <button type="submit" class="btn btn-primary" style="width:100%">Simpan Prestasi</button>
     </form>
   </div></div>

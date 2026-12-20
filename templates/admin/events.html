@@ -1,27 +1,41 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div class="grid grid-sidebar">
+<div class="grid grid-admin-split">
   <div class="card">
-    <div class="card-header"><h2 class="card-title">Daftar Agenda</h2></div>
+    <div class="card-header"><h2 class="card-title">Daftar Agenda Kegiatan</h2></div>
     <div class="table-wrap"><table class="vx-table">
-      <thead><tr><th>Kegiatan</th><th>Mulai (WIB)</th><th>Lokasi</th></tr></thead>
+      <thead><tr><th>Kegiatan</th><th>Mulai (WIB)</th><th>Lokasi</th><th>Aksi</th></tr></thead>
       <tbody>
         {% for ev in items %}
-        <tr><td><strong>{{ ev.title }}</strong></td><td>{{ ev.start_at|wib_datetime }}</td><td>{{ ev.location }}</td></tr>
+        <tr>
+          <td><strong>{{ ev.title }}</strong><br><small style="color:var(--vx-muted)">{{ ev.category }}</small></td>
+          <td style="white-space:nowrap">{{ ev.start_at|wib_datetime }}</td>
+          <td>{{ ev.location }}</td>
+          <td>
+            <form method="post" action="/admin/agenda/{{ ev.id }}/hapus" data-confirm="Hapus agenda ini?">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+              <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+            </form>
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table></div>
   </div>
 
   <div class="card"><div class="card-body">
-    <h3 class="card-title" style="margin-bottom:1rem">Tambah Agenda Baru</h3>
+    <h3 class="card-title" style="margin-bottom:0.9rem">Tambah Agenda Baru</h3>
     <form method="post" action="/admin/agenda">
       <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
       <div class="form-group"><label class="form-label">Nama Kegiatan</label><input name="title" class="form-control" required></div>
-      <div class="form-group"><label class="form-label">Kategori</label><input name="category" class="form-control" value="Kegiatan Sekolah"></div>
-      <div class="form-group"><label class="form-label">Lokasi</label><input name="location" class="form-control" value="SDN 2 Baderan"></div>
-      <div class="form-group"><label class="form-label">Mulai (WIB)</label><input name="start_at" type="datetime-local" class="form-control" required></div>
-      <div class="form-group"><label class="form-label">Selesai (WIB)</label><input name="end_at" type="datetime-local" class="form-control" required></div>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Kategori</label><input name="category" class="form-control" value="Kegiatan Sekolah"></div>
+        <div class="form-group"><label class="form-label">Lokasi</label><input name="location" class="form-control" value="SDN 2 Baderan"></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Mulai (WIB)</label><input name="start_at" type="datetime-local" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Selesai (WIB)</label><input name="end_at" type="datetime-local" class="form-control" required></div>
+      </div>
       <div class="form-group"><label class="form-label">Deskripsi</label><textarea name="description" class="form-textarea"></textarea></div>
       <button type="submit" class="btn btn-primary" style="width:100%">Simpan Agenda</button>
     </form>

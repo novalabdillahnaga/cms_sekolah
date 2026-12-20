@@ -1,27 +1,51 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<div class="card">
-  <div class="card-header">
-    <h2 class="card-title">Daftar Berita &amp; Artikel</h2>
-    <a href="/admin/berita/baru" class="btn btn-primary btn-sm">Tulis Berita Baru</a>
+<div class="grid grid-sidebar">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Daftar Berita &amp; Artikel</h2>
+      <a href="/admin/berita/baru" class="btn btn-primary btn-sm">Tulis Berita Baru</a>
+    </div>
+    <div class="table-wrap"><table class="vx-table">
+      <thead><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Terbit</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% if items.is_empty() %}
+          <tr><td colspan="5" style="text-align:center;color:var(--vx-muted);padding:1.5rem">Belum ada berita.</td></tr>
+        {% else %}
+          {% for item in items %}
+          <tr>
+            <td><strong>{{ item.title }}</strong><br><small style="color:var(--vx-muted)">/berita/{{ item.slug }}</small></td>
+            <td>{% if let Some(cat) = item.category_name %}<span class="badge badge-neutral">{{ cat }}</span>{% else %}-{% endif %}</td>
+            <td><span class="badge {% if item.status == "published" %}badge-success{% else %}badge-warning{% endif %}">{{ item.status }}</span></td>
+            <td style="white-space:nowrap">{{ item.published_at|opt_wib_date }}</td>
+            <td style="white-space:nowrap">
+              <a href="/admin/berita/{{ item.id }}/edit" class="btn btn-soft btn-xs">Sunting</a>
+              <form method="post" action="/admin/berita/{{ item.id }}/hapus" data-confirm="Hapus berita ini?" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+                <button type="submit" class="btn btn-danger-soft btn-xs">Hapus</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        {% endif %}
+      </tbody>
+    </table></div>
   </div>
-  <div class="table-wrap"><table class="vx-table">
-    <thead><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Terbit</th><th>Aksi</th></tr></thead>
-    <tbody>
-      {% if items.is_empty() %}
-        <tr><td colspan="5" style="text-align:center;color:var(--vx-text-muted)">Belum ada berita.</td></tr>
-      {% else %}
-        {% for item in items %}
-        <tr>
-          <td><strong>{{ item.title }}</strong><br><small style="color:var(--vx-text-muted)">/berita/{{ item.slug }}</small></td>
-          <td>{% if let Some(cat) = item.category_name %}{{ cat }}{% else %}-{% endif %}</td>
-          <td><span class="badge {% if item.status == "published" %}badge-success{% else %}badge-warning{% endif %}">{{ item.status }}</span></td>
-          <td>{{ item.published_at|opt_wib_date }}</td>
-          <td><a href="/admin/berita/{{ item.id }}/edit" class="btn btn-soft btn-sm">Sunting</a></td>
-        </tr>
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Kategori Berita</h3></div>
+    <div class="card-body">
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1rem">
+        {% for c in categories %}
+          <span class="badge badge-primary">{{ c.name }}</span>
         {% endfor %}
-      {% endif %}
-    </tbody>
-  </table></div>
+      </div>
+      <form method="post" action="/admin/berita/kategori">
+        <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+        <div class="form-group"><label class="form-label">Tambah Kategori Baru</label><input name="name" class="form-control" placeholder="Mis. Pojok Literasi" required></div>
+        <button type="submit" class="btn btn-soft btn-sm" style="width:100%">Simpan Kategori</button>
+      </form>
+    </div>
+  </div>
 </div>
 {% endblock %}

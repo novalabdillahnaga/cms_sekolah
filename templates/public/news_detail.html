@@ -14,27 +14,28 @@
 <section class="section">
   <div class="container grid grid-sidebar">
     <article class="card">
-      {% if !item.cover_url.is_empty() %}
-      <div class="thumb-ratio"><img src="{{ item.cover_url }}" alt="{{ item.title }}"></div>
-      {% endif %}
-      <div class="card-body" style="padding:2rem">
+      <div class="thumb-ratio">
+        <img src="{{ item.cover() }}" alt="{{ item.title }}" class="{% if item.is_vector_cover() %}vector-art{% endif %}">
+      </div>
+      <div class="card-body" style="padding:1.65rem">
+        <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><a href="/berita">Berita</a><span>/</span><span>Detail</span></div>
         <div class="meta-row">
           {% if let Some(cat) = item.category_name %}<span class="badge badge-primary">{{ cat }}</span>{% endif %}
           <span>{{ item.published_at|opt_wib_date }}</span>
           <span>Penulis: {{ item.author_name }}</span>
         </div>
-        <h1 class="section-title" style="margin-bottom:1rem">{{ item.title }}</h1>
+        <h1 class="section-title" style="margin-bottom:0.85rem">{{ item.title }}</h1>
         <div class="prose">{{ item.content_html|safe }}</div>
       </div>
     </article>
 
     <aside class="card">
       <div class="card-header"><h3 class="card-title">Berita Lainnya</h3></div>
-      <div class="card-body" style="display:grid;gap:0.9rem">
+      <div class="card-body" style="display:grid;gap:0.8rem">
         {% for r in recent %}
-        <div style="padding-bottom:0.8rem;border-bottom:1px solid var(--vx-border)">
-          <small style="color:var(--vx-text-muted)">{{ r.published_at|opt_wib_date }}</small>
-          <a href="/berita/{{ r.slug }}" style="display:block;font-weight:600;color:var(--vx-text-strong);margin-top:0.2rem">{{ r.title }}</a>
+        <div style="padding-bottom:0.7rem;border-bottom:1px solid var(--vx-border)">
+          <small style="color:var(--vx-muted);font-size:11.5px">{{ r.published_at|opt_wib_date }}</small>
+          <a href="/berita/{{ r.slug }}" style="display:block;font-weight:600;font-size:12.75px;color:var(--vx-heading);margin-top:0.15rem">{{ r.title }}</a>
         </div>
         {% endfor %}
       </div>

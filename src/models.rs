@@ -19,6 +19,19 @@ impl AuthUser {
     pub fn can_manage_settings(&self) -> bool {
         matches!(self.role_code.as_str(), "super_admin" | "operator")
     }
+    pub fn initials(&self) -> String {
+        let mut out = String::new();
+        for part in self.full_name.split_whitespace().take(2) {
+            if let Some(ch) = part.chars().next() {
+                out.push(ch.to_ascii_uppercase());
+            }
+        }
+        if out.is_empty() {
+            "AD".to_string()
+        } else {
+            out
+        }
+    }
 }
 
 #[derive(Clone, Debug, FromRow, Serialize)]
@@ -49,6 +62,23 @@ pub struct SchoolProfile {
     pub maps_embed_url: String,
 }
 
+impl SchoolProfile {
+    pub fn hero_img(&self) -> &str {
+        if self.hero_image_url.trim().is_empty() {
+            "/static/img/vectors/hero-school.svg"
+        } else {
+            self.hero_image_url.as_str()
+        }
+    }
+    pub fn principal_img(&self) -> &str {
+        if self.principal_photo_url.trim().is_empty() {
+            "/static/img/vectors/principal-avatar.svg"
+        } else {
+            self.principal_photo_url.as_str()
+        }
+    }
+}
+
 #[derive(Clone, Debug, FromRow, Serialize)]
 pub struct Teacher {
     pub id: Uuid,
@@ -61,6 +91,16 @@ pub struct Teacher {
     pub is_published: bool,
 }
 
+impl Teacher {
+    pub fn avatar(&self) -> &str {
+        if self.photo_url.trim().is_empty() {
+            "/static/img/vectors/teacher-male.svg"
+        } else {
+            self.photo_url.as_str()
+        }
+    }
+}
+
 #[derive(Clone, Debug, FromRow, Serialize)]
 pub struct Facility {
     pub id: Uuid,
@@ -70,6 +110,16 @@ pub struct Facility {
     pub condition_label: String,
     pub photo_url: String,
     pub sort_order: i32,
+}
+
+impl Facility {
+    pub fn img(&self) -> &str {
+        if self.photo_url.trim().is_empty() {
+            "/static/img/vectors/facility-school.svg"
+        } else {
+            self.photo_url.as_str()
+        }
+    }
 }
 
 #[derive(Clone, Debug, FromRow, Serialize)]
@@ -103,6 +153,16 @@ pub struct Extracurricular {
     pub schedule_text: String,
     pub description: String,
     pub photo_url: String,
+}
+
+impl Extracurricular {
+    pub fn img(&self) -> &str {
+        if self.photo_url.trim().is_empty() {
+            "/static/img/vectors/gallery-kids.svg"
+        } else {
+            self.photo_url.as_str()
+        }
+    }
 }
 
 #[derive(Clone, Debug, FromRow, Serialize)]
@@ -139,6 +199,29 @@ pub struct NewsItem {
     pub is_featured: bool,
     pub published_at: Option<DateTime<Utc>>,
     pub author_name: String,
+    pub created_at: DateTime<Utc>,
+}
+
+impl NewsItem {
+    pub fn cover(&self) -> &str {
+        if self.cover_url.trim().is_empty() {
+            "/static/img/vectors/news-activity.svg"
+        } else {
+            self.cover_url.as_str()
+        }
+    }
+    pub fn is_vector_cover(&self) -> bool {
+        self.cover().ends_with(".svg")
+    }
+    pub fn has_category(&self, id: &Uuid) -> bool {
+        self.category_id.as_ref() == Some(id)
+    }
+}
+
+#[derive(Clone, Debug, FromRow, Serialize)]
+pub struct NewsRevision {
+    pub id: Uuid,
+    pub title: String,
     pub created_at: DateTime<Utc>,
 }
 
@@ -181,6 +264,19 @@ pub struct Gallery {
     pub published_at: DateTime<Utc>,
 }
 
+impl Gallery {
+    pub fn cover(&self) -> &str {
+        if self.cover_url.trim().is_empty() {
+            "/static/img/vectors/gallery-kids.svg"
+        } else {
+            self.cover_url.as_str()
+        }
+    }
+    pub fn is_vector_cover(&self) -> bool {
+        self.cover().ends_with(".svg")
+    }
+}
+
 #[derive(Clone, Debug, FromRow, Serialize)]
 pub struct GalleryImage {
     pub id: Uuid,
@@ -210,6 +306,16 @@ pub struct Achievement {
     pub status: String,
 }
 
+impl Achievement {
+    pub fn img(&self) -> &str {
+        if self.photo_url.trim().is_empty() {
+            "/static/img/vectors/achievement-trophy.svg"
+        } else {
+            self.photo_url.as_str()
+        }
+    }
+}
+
 #[derive(Clone, Debug, FromRow, Serialize)]
 pub struct StudentWork {
     pub id: Uuid,
@@ -222,6 +328,16 @@ pub struct StudentWork {
     pub consent_status: String,
     pub consent_reference: String,
     pub status: String,
+}
+
+impl StudentWork {
+    pub fn img(&self) -> &str {
+        if self.media_url.trim().is_empty() {
+            "/static/img/vectors/student-work.svg"
+        } else {
+            self.media_url.as_str()
+        }
+    }
 }
 
 #[derive(Clone, Debug, FromRow, Serialize)]
@@ -272,10 +388,14 @@ pub struct AuditLogRow {
 
 #[derive(Clone, Debug, Serialize)]
 pub struct SiteMeta {
+    pub site_meta_title: String,
+    pub site_meta_description: String,
     pub simba_url: String,
     pub simba_label: String,
     pub tryout_url: String,
     pub tryout_label: String,
+    pub social_youtube: String,
+    pub social_instagram: String,
     pub last_backup_at: String,
     pub base_url: String,
 }
