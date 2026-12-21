@@ -97,8 +97,8 @@ pub async fn home(State(state): State<AppState>) -> Result<impl IntoResponse, Ap
     let achievements: Vec<Achievement> = sqlx::query_as(
         r#"
         SELECT id, title, recipient_label, category, competition_name, level, year,
-               result_rank, photo_url, consent_status, consent_reference, status
-        FROM achievements
+			   result_rank, photo_url, og_image_url, consent_status, consent_reference, status
+		FROM achievements
         WHERE status = 'published'
         ORDER BY year DESC, created_at DESC
         LIMIT 3
