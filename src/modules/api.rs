@@ -72,7 +72,7 @@ pub async fn admin_media_upload(
         if name == "folder" {
             let val = field.text().await.unwrap_or_default();
             folder = match val.as_str() {
-                "news" | "galleries" | "profile" | "achievements" | "student-works" => val,
+                "news" | "galleries" | "profile" | "achievements" | "student-works" | "branding" => val,
                 _ => "general".into(),
             };
         } else if name == "file" {

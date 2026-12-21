@@ -1365,3 +1365,254 @@ input[type="file"] {
   .vx-swal-title { font-size: 13.8px !important; }
   .vx-swal-text { font-size: 11.4px !important; }
 }
+
+
+/* ============================================================================
+   KABAR SDUBA v2.5 PRECISION STYLING
+   1. SIMBA-Exact Smartphone Dashboard Layout (2-Col Pair on Row 1 + Hero Art)
+   2. Full-Bleed Login Left Stage (Tanpa Card)
+   3. Landing Stats Band & Vision Quote
+   4. White-Label Logo Upload Preview Box
+   ============================================================================ */
+
+/* POINT 2: Full-Bleed Login Left Stage (No Card Wrapper!) */
+.ks-auth-full {
+  min-height: 100vh;
+  grid-template-columns: 1.55fr 1fr;
+}
+.ks-auth-left-full {
+  padding: 0 !important;
+  position: relative;
+  min-height: 100vh;
+  background: var(--vx-hero-grad);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-right: 1px solid var(--vx-border);
+}
+.ks-auth-left-full::before {
+  content: '';
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(115, 103, 240, 0.16) 0%, transparent 70%);
+  top: -110px;
+  left: -100px;
+  pointer-events: none;
+}
+.ks-auth-left-full::after {
+  content: '';
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 186, 209, 0.14) 0%, transparent 70%);
+  bottom: -90px;
+  right: -80px;
+  pointer-events: none;
+}
+.ks-auth-top-brand {
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ks-auth-hero-art {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 560px;
+  padding: 72px 36px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ks-auth-hero-art img {
+  width: 100%;
+  max-height: 440px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 18px 30px rgba(47, 43, 61, 0.14));
+}
+[data-theme="dark"] .ks-auth-hero-art img {
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.42));
+}
+.ks-auth-bottom-meta {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 24px 32px;
+}
+
+/* POINT 3: Landing Key Stats Band & Vision Quote */
+.ks-stats-band {
+  padding-top: 28px !important;
+  padding-bottom: 18px !important;
+}
+.ks-vision-quote {
+  padding: 10px 14px;
+  border-left: 3px solid var(--vx-primary);
+  background: var(--vx-primary-soft);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  line-height: 1.55;
+}
+
+/* POINT 4: White-Label Logo Upload Box in Settings */
+.ks-logo-upload-box {
+  padding: 12px;
+  border: 1px solid var(--vx-border);
+  border-radius: var(--r-sm);
+  background: var(--vx-paper-alt);
+}
+.ks-logo-prev-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ks-logo-prev-row img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: var(--r-xs);
+  background: var(--vx-paper);
+  border: 1px solid var(--vx-border);
+  padding: 3px;
+  flex-shrink: 0;
+}
+
+/* POINT 1: SIMBA-Matched Smartphone Dashboard Layout (<= 767.98px) */
+.ks-dash-pct { font-size: 11.4px; white-space: nowrap; }
+.ks-hero-copy { min-width: 0; flex: 1 1 auto; position: relative; z-index: 2; }
+
+@media (max-width: 767.98px) {
+  /* Row 1: Hero Full Width + 2 Compact Cards Side-by-Side (1 Baris 2 Kolom seperti foto SIMBA!) */
+  .vx-dash-r1 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin-bottom: 12px !important;
+  }
+  .vx-dash-r1 > .vx-hero-card {
+    grid-column: 1 / -1 !important;
+    position: relative;
+    overflow: hidden;
+    padding: 15px 14px !important;
+  }
+  .vx-dash-r1 > .vx-hero-card .ks-hero-copy {
+    max-width: 68%;
+  }
+  .vx-dash-r1 > .vx-hero-card .vx-hero-visual {
+    display: flex !important;
+    position: absolute !important;
+    right: -10px !important;
+    bottom: -8px !important;
+    width: 136px !important;
+    max-width: 40% !important;
+    height: 120px !important;
+    margin: 0 !important;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.96;
+  }
+  .vx-dash-r1 > .vx-hero-card .vx-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px 6px !important;
+  }
+  .vx-dash-r1 > .vx-hero-card .vx-hero-stat {
+    gap: 6px !important;
+  }
+  .vx-dash-r1 > .vx-hero-card .vx-hero-pill {
+    min-width: 28px !important;
+    height: 24px !important;
+    padding: 0 6px !important;
+    font-size: 11px !important;
+  }
+  .vx-dash-r1 > .vx-hero-card .vx-hero-lbl {
+    font-size: 10.6px !important;
+    line-height: 1.2;
+  }
+
+  /* Row 1 Paired Cards: Clean, Symmetrical, Zero Overflow */
+  .vx-dash-r1 > .ks-r1-pair {
+    padding: 12px !important;
+    min-width: 0 !important;
+  }
+  .ks-r1-pair .ks-dash-toprow {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+  .ks-r1-pair .ks-dash-meta {
+    font-size: 11.2px !important;
+    line-height: 1.25;
+  }
+  .ks-r1-pair .ks-dash-pct {
+    font-size: 10.2px !important;
+  }
+  .ks-r1-pair .ks-dash-kpi {
+    font-size: 19px !important;
+  }
+  .ks-r1-pair .ks-hide-sm {
+    display: none !important;
+  }
+  .ks-r1-pair .ks-vs-compact {
+    gap: 4px !important;
+    margin: 10px 0 8px !important;
+  }
+  .ks-r1-pair .vx-vs-badge {
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 8.5px !important;
+  }
+  .ks-r1-pair .ks-dash-lbl-row {
+    font-size: 10.4px !important;
+  }
+  .ks-r1-pair .ks-dash-subkpi {
+    font-size: 13.5px !important;
+  }
+  .ks-r1-pair .ks-dash-sub {
+    font-size: 9.8px !important;
+    line-height: 1.3;
+  }
+
+  /* Row 2 & Row 3: Clean Full-Width Cards (Tidak Dipaksakan 2 Kolom) */
+  .vx-dash-r2,
+  .vx-dash-r3 {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    margin-bottom: 12px !important;
+  }
+  .ks-earn-cell .ks-dash-lbl-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  .ks-earn-cell .ks-ico-mini {
+    width: 20px !important;
+    height: 20px !important;
+  }
+  .ks-earn-cell .ks-dash-item-title {
+    font-size: 10.2px !important;
+  }
+  .ks-earn-cell .ks-dash-subkpi {
+    font-size: 14.5px !important;
+    margin-top: 6px !important;
+  }
+  #gaugeVuexyTracker svg {
+    width: 152px !important;
+  }
+}
+
+@media (max-width: 375px) {
+  .vx-dash-r1 > .vx-hero-card .ks-hero-copy { max-width: 100%; }
+  .vx-dash-r1 > .vx-hero-card .vx-hero-visual { opacity: 0.24 !important; }
+}

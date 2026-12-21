@@ -112,6 +112,8 @@ pub fn build_router(state: AppState) -> Router {
         .route("/admin/komentar/:id/moderasi", post(admin::comment_moderate))
         .route("/admin/komentar/:id/hapus", post(admin::comment_delete))
         .route("/admin/pengaturan", get(admin::settings_page).post(admin::settings_update))
+        .route("/admin/pengaturan/branding", post(admin::settings_branding_update))
+        .route("/admin/pengaturan/beranda", post(admin::settings_landing_update))
         .route("/admin/pengguna", post(admin::users_create))
         .route("/admin/pengguna/:id/edit", post(admin::user_update))
         .route("/admin/pengguna/:id/toggle", post(admin::user_toggle_active))

@@ -84,7 +84,8 @@ pub async fn dashboard(State(state): State<AppState>, jar: CookieJar) -> Result<
         total_users,
         publish_pct,
         compliance_pct,
-        last_backup_at: site.last_backup_at,
+        last_backup_at: site.last_backup_at.clone(),
+        site,
         recent_audits,
         upcoming_events,
     })
@@ -118,6 +119,7 @@ pub async fn news_list(State(state): State<AppState>, jar: CookieJar) -> Result<
         active_menu: "berita",
         page_title: "Kelola Berita & Kategori",
         user,
+        site: load_site_meta(&state).await,
         items,
         categories,
     })
@@ -165,6 +167,7 @@ pub async fn news_new_form(State(state): State<AppState>, jar: CookieJar) -> Res
         active_menu: "berita",
         page_title: "Tulis Berita Baru",
         user,
+        site: load_site_meta(&state).await,
         categories,
         item: None,
         revisions: vec![],
@@ -209,6 +212,7 @@ pub async fn news_edit_form(
         active_menu: "berita",
         page_title: "Sunting Berita",
         user,
+        site: load_site_meta(&state).await,
         categories,
         item: Some(item),
         revisions,
@@ -387,6 +391,7 @@ pub async fn announcements_page(State(state): State<AppState>, jar: CookieJar) -
         active_menu: "pengumuman",
         page_title: "Kelola Pengumuman",
         user,
+        site: load_site_meta(&state).await,
         items,
     })
     .into_response())
@@ -480,6 +485,7 @@ pub async fn events_page(State(state): State<AppState>, jar: CookieJar) -> Resul
         active_menu: "agenda",
         page_title: "Kelola Agenda",
         user,
+        site: load_site_meta(&state).await,
         items,
     })
     .into_response())
@@ -566,6 +572,7 @@ pub async fn galleries_page(State(state): State<AppState>, jar: CookieJar) -> Re
         active_menu: "galeri",
         page_title: "Kelola Galeri & Album",
         user,
+        site: load_site_meta(&state).await,
         items,
     })
     .into_response())
@@ -638,6 +645,7 @@ pub async fn gallery_detail(
         active_menu: "galeri",
         page_title: "Kelola Foto Album",
         user,
+        site: load_site_meta(&state).await,
         gallery,
         images,
     })
@@ -730,6 +738,7 @@ pub async fn achievements_page(State(state): State<AppState>, jar: CookieJar) ->
         active_menu: "prestasi",
         page_title: "Prestasi & Privasi Anak",
         user,
+        site: load_site_meta(&state).await,
         items,
     })
     .into_response())
@@ -834,6 +843,7 @@ pub async fn student_works_page(State(state): State<AppState>, jar: CookieJar) -
         active_menu: "karya",
         page_title: "Kelola Karya Siswa",
         user,
+        site: load_site_meta(&state).await,
         items,
     })
     .into_response())
@@ -927,6 +937,7 @@ pub async fn academic_page(State(state): State<AppState>, jar: CookieJar) -> Res
         active_menu: "akademik",
         page_title: "Kelola Akademik & Ekskul",
         user,
+        site: load_site_meta(&state).await,
         programs,
         extracurriculars,
         calendars,
@@ -1057,6 +1068,7 @@ pub async fn spmb_form(State(state): State<AppState>, jar: CookieJar) -> Result<
         active_menu: "spmb",
         page_title: "Kelola Halaman SPMB",
         user,
+        site: load_site_meta(&state).await,
         page,
     })
     .into_response())
@@ -1117,6 +1129,7 @@ pub async fn profile_form(State(state): State<AppState>, jar: CookieJar) -> Resu
         active_menu: "profil",
         page_title: "Profil, GTK & Fasilitas",
         user,
+        site: load_site_meta(&state).await,
         profile,
         teachers,
         facilities,
@@ -1287,6 +1300,7 @@ pub async fn documents_page(State(state): State<AppState>, jar: CookieJar) -> Re
         active_menu: "unduhan",
         page_title: "Pusat Unduhan",
         user,
+        site: load_site_meta(&state).await,
         items,
     })
     .into_response())
@@ -1399,6 +1413,7 @@ pub async fn messages_page(State(state): State<AppState>, jar: CookieJar) -> Res
         active_menu: "pesan",
         page_title: "Moderasi Pesan & Komentar",
         user,
+        site: load_site_meta(&state).await,
         items,
         comments,
     })
@@ -1627,6 +1642,7 @@ pub async fn audit_page(State(state): State<AppState>, jar: CookieJar) -> Result
         active_menu: "audit",
         page_title: "Log Audit Aktivitas",
         user,
+        site: load_site_meta(&state).await,
         logs,
     })
     .into_response())
@@ -2028,6 +2044,7 @@ pub async fn services_page(State(state): State<AppState>, jar: CookieJar) -> Res
         active_menu: "layanan",
         page_title: "Kelola Layanan Digital",
         user,
+        site: load_site_meta(&state).await,
         items,
     })
     .into_response())
@@ -2158,4 +2175,146 @@ pub async fn comment_delete(
     sqlx::query("DELETE FROM news_comments WHERE id = $1").bind(id).execute(&state.db).await?;
     write_audit(&state.db, Some(user.id), &user.full_name, "DELETE", "news_comment", &id.to_string(), "Menghapus komentar berita").await;
     Ok(Redirect::to("/admin/pesan?ok=deleted").into_response())
+}
+
+
+// ======================= 18. WHITE-LABEL BRAND, LOGO & TEKS BERANDA =======================
+#[derive(Deserialize)]
+pub struct BrandingSettingsForm {
+    pub csrf_token: String,
+    pub school_name: String,
+    pub school_address: String,
+    pub brand_name: String,
+    pub brand_tagline: String,
+    pub brand_logo_url: String,
+    pub school_logo_url: String,
+    pub favicon_url: String,
+    pub footer_copyright: String,
+    pub footer_note: String,
+    pub nav_cta_label: String,
+    pub nav_cta_url: String,
+}
+
+pub async fn settings_branding_update(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Form(form): Form<BrandingSettingsForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    if !user.can_manage_settings() {
+        return Err(AppError::Forbidden);
+    }
+
+    if !form.school_name.trim().is_empty() {
+        sqlx::query("UPDATE school_profile SET school_name = $1, address = $2, updated_at = NOW() WHERE id = 1")
+            .bind(form.school_name.trim())
+            .bind(form.school_address.trim())
+            .execute(&state.db)
+            .await?;
+    }
+
+    let pairs = [
+        ("brand_name", form.brand_name.trim()),
+        ("brand_tagline", form.brand_tagline.trim()),
+        ("brand_logo_url", form.brand_logo_url.trim()),
+        ("school_logo_url", form.school_logo_url.trim()),
+        ("favicon_url", form.favicon_url.trim()),
+        ("footer_copyright", form.footer_copyright.trim()),
+        ("footer_note", form.footer_note.trim()),
+        ("nav_cta_label", form.nav_cta_label.trim()),
+        ("nav_cta_url", form.nav_cta_url.trim()),
+    ];
+    for (k, v) in pairs {
+        sqlx::query("INSERT INTO site_settings (key, value, updated_at) VALUES ($1, $2, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()")
+            .bind(k)
+            .bind(v)
+            .execute(&state.db)
+            .await?;
+    }
+
+    write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "site_settings", "branding", "Memperbarui identitas brand, logo & footer").await;
+    Ok(Redirect::to("/admin/pengaturan?ok=updated").into_response())
+}
+
+#[derive(Deserialize)]
+pub struct LandingCopyForm {
+    pub csrf_token: String,
+    pub hero_cta1_label: String,
+    pub hero_cta1_url: String,
+    pub hero_cta2_label: String,
+    pub hero_cta2_url: String,
+    pub hero_cta3_label: String,
+    pub hero_cta3_url: String,
+    pub hero_badge_right_sub: String,
+    pub sec_news_title: String,
+    pub sec_news_sub: String,
+    pub sec_prog_title: String,
+    pub sec_prog_sub: String,
+    pub sec_ach_title: String,
+    pub sec_ach_sub: String,
+    pub sec_gtk_title: String,
+    pub faq_title: String,
+    pub faq1_q: String,
+    pub faq1_a: String,
+    pub faq2_q: String,
+    pub faq2_a: String,
+    pub faq3_q: String,
+    pub faq3_a: String,
+    pub cta_tag: String,
+    pub cta_title: String,
+    pub cta_desc: String,
+    pub cta_btn1_label: String,
+    pub cta_btn1_url: String,
+}
+
+pub async fn settings_landing_update(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Form(form): Form<LandingCopyForm>,
+) -> Result<Response, AppError> {
+    let user = require_auth(&state.db, &jar).await?;
+    verify_csrf(&user, &form.csrf_token)?;
+    if !user.can_manage_settings() {
+        return Err(AppError::Forbidden);
+    }
+
+    let pairs = [
+        ("hero_cta1_label", form.hero_cta1_label.trim()),
+        ("hero_cta1_url", form.hero_cta1_url.trim()),
+        ("hero_cta2_label", form.hero_cta2_label.trim()),
+        ("hero_cta2_url", form.hero_cta2_url.trim()),
+        ("hero_cta3_label", form.hero_cta3_label.trim()),
+        ("hero_cta3_url", form.hero_cta3_url.trim()),
+        ("hero_badge_right_sub", form.hero_badge_right_sub.trim()),
+        ("sec_news_title", form.sec_news_title.trim()),
+        ("sec_news_sub", form.sec_news_sub.trim()),
+        ("sec_prog_title", form.sec_prog_title.trim()),
+        ("sec_prog_sub", form.sec_prog_sub.trim()),
+        ("sec_ach_title", form.sec_ach_title.trim()),
+        ("sec_ach_sub", form.sec_ach_sub.trim()),
+        ("sec_gtk_title", form.sec_gtk_title.trim()),
+        ("faq_title", form.faq_title.trim()),
+        ("faq1_q", form.faq1_q.trim()),
+        ("faq1_a", form.faq1_a.trim()),
+        ("faq2_q", form.faq2_q.trim()),
+        ("faq2_a", form.faq2_a.trim()),
+        ("faq3_q", form.faq3_q.trim()),
+        ("faq3_a", form.faq3_a.trim()),
+        ("cta_tag", form.cta_tag.trim()),
+        ("cta_title", form.cta_title.trim()),
+        ("cta_desc", form.cta_desc.trim()),
+        ("cta_btn1_label", form.cta_btn1_label.trim()),
+        ("cta_btn1_url", form.cta_btn1_url.trim()),
+    ];
+    for (k, v) in pairs {
+        sqlx::query("INSERT INTO site_settings (key, value, updated_at) VALUES ($1, $2, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()")
+            .bind(k)
+            .bind(v)
+            .execute(&state.db)
+            .await?;
+    }
+
+    write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "site_settings", "landing", "Memperbarui teks beranda, FAQ & CTA").await;
+    Ok(Redirect::to("/admin/pengaturan?ok=updated").into_response())
 }

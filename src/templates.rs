@@ -279,7 +279,7 @@ pub struct SearchTemplate {
 #[derive(Template)]
 #[template(path = "admin/login.html")]
 pub struct AdminLoginTemplate {
-    pub school_name: String,
+    pub site: SiteMeta,
     pub error: Option<String>,
 }
 
@@ -289,6 +289,7 @@ pub struct AdminDashboardTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub news_published: i64,
     pub news_draft: i64,
     pub pending_messages: i64,
@@ -314,6 +315,7 @@ pub struct AdminNewsListTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub items: Vec<NewsItem>,
     pub categories: Vec<NewsCategory>,
 }
@@ -324,6 +326,7 @@ pub struct AdminNewsFormTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub categories: Vec<NewsCategory>,
     pub item: Option<NewsItem>,
     pub revisions: Vec<NewsRevision>,
@@ -336,6 +339,7 @@ pub struct AdminAnnouncementsTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub items: Vec<Announcement>,
 }
 
@@ -345,6 +349,7 @@ pub struct AdminEventsTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub items: Vec<EventItem>,
 }
 
@@ -354,6 +359,7 @@ pub struct AdminGalleriesTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub items: Vec<Gallery>,
 }
 
@@ -363,6 +369,7 @@ pub struct AdminGalleryDetailTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub gallery: Gallery,
     pub images: Vec<GalleryImage>,
 }
@@ -373,6 +380,7 @@ pub struct AdminAchievementsTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub items: Vec<Achievement>,
 }
 
@@ -382,6 +390,7 @@ pub struct AdminStudentWorksTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub items: Vec<StudentWork>,
 }
 
@@ -391,6 +400,7 @@ pub struct AdminAcademicTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub programs: Vec<Program>,
     pub extracurriculars: Vec<Extracurricular>,
     pub calendars: Vec<AcademicCalendar>,
@@ -402,6 +412,7 @@ pub struct AdminSpmbTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub page: PageItem,
 }
 
@@ -411,6 +422,7 @@ pub struct AdminProfileTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub profile: SchoolProfile,
     pub teachers: Vec<Teacher>,
     pub facilities: Vec<Facility>,
@@ -422,6 +434,7 @@ pub struct AdminDocumentsTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub items: Vec<DocumentItem>,
 }
 
@@ -431,6 +444,7 @@ pub struct AdminMessagesTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub items: Vec<ContactMessage>,
     pub comments: Vec<NewsCommentAdminRow>,
 }
@@ -441,6 +455,7 @@ pub struct AdminServicesTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub items: Vec<SchoolService>,
 }
 
@@ -460,5 +475,6 @@ pub struct AdminAuditTemplate {
     pub active_menu: &'static str,
     pub page_title: &'static str,
     pub user: AuthUser,
+    pub site: SiteMeta,
     pub logs: Vec<AuditLogRow>,
 }

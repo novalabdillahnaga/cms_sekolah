@@ -397,6 +397,50 @@ pub struct AuditLogRow {
 
 #[derive(Clone, Debug, Serialize)]
 pub struct SiteMeta {
+    // Identitas Lembaga (sinkron dari school_profile)
+    pub school_name: String,
+    pub school_address: String,
+    // White-Label Brand & Logo
+    pub brand_name: String,
+    pub brand_tagline: String,
+    pub brand_logo_url: String,
+    pub school_logo_url: String,
+    pub favicon_url: String,
+    pub footer_copyright: String,
+    pub footer_note: String,
+    // Navigasi & Hero CTA
+    pub nav_cta_label: String,
+    pub nav_cta_url: String,
+    pub hero_cta1_label: String,
+    pub hero_cta1_url: String,
+    pub hero_cta2_label: String,
+    pub hero_cta2_url: String,
+    pub hero_cta3_label: String,
+    pub hero_cta3_url: String,
+    pub hero_badge_right_sub: String,
+    // Judul Bagian Beranda
+    pub sec_news_title: String,
+    pub sec_news_sub: String,
+    pub sec_prog_title: String,
+    pub sec_prog_sub: String,
+    pub sec_ach_title: String,
+    pub sec_ach_sub: String,
+    pub sec_gtk_title: String,
+    // FAQ Dinamis (3 pasang)
+    pub faq_title: String,
+    pub faq1_q: String,
+    pub faq1_a: String,
+    pub faq2_q: String,
+    pub faq2_a: String,
+    pub faq3_q: String,
+    pub faq3_a: String,
+    // CTA Banner Bawah
+    pub cta_tag: String,
+    pub cta_title: String,
+    pub cta_desc: String,
+    pub cta_btn1_label: String,
+    pub cta_btn1_url: String,
+    // SEO & Ekosistem
     pub site_meta_title: String,
     pub site_meta_description: String,
     pub simba_url: String,

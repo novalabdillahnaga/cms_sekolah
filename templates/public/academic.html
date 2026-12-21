@@ -5,14 +5,21 @@
     <div>
       <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>Akademik</b></div>
       <h1>Akademik, Program &amp; Ekstrakurikuler</h1>
-      <p>Program pembiasaan, ekstrakurikuler, dan kalender pendidikan.</p>
+      <p>Program pembiasaan, ekstrakurikuler, dan kalender pendidikan {{ profile.school_name }}.</p>
     </div>
     <img class="lp-page-art" src="/static/img/illustrations/classroom-activity.webp" alt="Akademik" />
   </div>
 </section>
 
 <div class="lp-container">
-  <div class="mb-4">
+  <div class="ks-pill-row">
+    <a href="#program" class="ks-pill-link active">Program Unggulan</a>
+    <a href="#ekskul" class="ks-pill-link">Ekstrakurikuler</a>
+    <a href="#kalender" class="ks-pill-link">Kalender Pendidikan</a>
+    <a href="/karya-siswa" class="ks-pill-link">Karya Siswa</a>
+  </div>
+
+  <div id="program" class="mb-4">
     <h2 class="vx-page-title mb-3">Program Unggulan &amp; Pembiasaan</h2>
     <div class="lp-grid-3">
       {% for p in programs %}

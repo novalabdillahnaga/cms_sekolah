@@ -13,7 +13,7 @@ use crate::{
     db::write_audit,
     errors::AppError,
     middleware::{client_ip_hash, get_current_user, require_auth, verify_csrf},
-    modules::load_profile,
+    modules::load_site_meta,
     security::{generate_random_hex_token, sha256_hex, verify_password, SESSION_COOKIE_NAME},
     state::AppState,
     templates::{AdminLoginTemplate, HtmlTemplate},
@@ -37,9 +37,9 @@ pub async fn login_page(
     if get_current_user(&state.db, &jar).await.is_some() {
         return Ok(Redirect::to("/admin").into_response());
     }
-    let profile = load_profile(&state.db).await?;
+    let site = load_site_meta(&state).await;
     Ok(HtmlTemplate(AdminLoginTemplate {
-        school_name: profile.school_name,
+        site,
         error: None,
     })
     .into_response())
@@ -51,7 +51,7 @@ pub async fn login_submit(
     jar: CookieJar,
     Form(form): Form<LoginForm>,
 ) -> Result<Response, AppError> {
-    let profile = load_profile(&state.db).await?;
+    let site = load_site_meta(&state).await;
     let ip_h = client_ip_hash(&headers);
     let email = form.email.trim().to_lowercase();
 
@@ -61,7 +61,7 @@ pub async fn login_submit(
         state.config.login_window_seconds,
     ) {
         return Ok(HtmlTemplate(AdminLoginTemplate {
-            school_name: profile.school_name,
+            site,
             error: Some("Terlalu banyak percobaan masuk. Tunggu beberapa menit sebelum mencoba lagi.".into()),
         })
         .into_response());
@@ -76,7 +76,7 @@ pub async fn login_submit(
 
     let Some((user_id, full_name, password_hash, _role, is_active)) = user_row else {
         return Ok(HtmlTemplate(AdminLoginTemplate {
-            school_name: profile.school_name,
+            site,
             error: Some("Email atau kata sandi tidak sesuai.".into()),
         })
         .into_response());
@@ -84,7 +84,7 @@ pub async fn login_submit(
 
     if !is_active {
         return Ok(HtmlTemplate(AdminLoginTemplate {
-            school_name: profile.school_name,
+            site,
             error: Some("Akun ini dinonaktifkan. Hubungi Super Admin.".into()),
         })
         .into_response());
@@ -93,7 +93,7 @@ pub async fn login_submit(
     let valid = verify_password(form.password, password_hash, &state.argon2_semaphore).await?;
     if !valid {
         return Ok(HtmlTemplate(AdminLoginTemplate {
-            school_name: profile.school_name,
+            site,
             error: Some("Email atau kata sandi tidak sesuai.".into()),
         })
         .into_response());

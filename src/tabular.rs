@@ -145,6 +145,7 @@ fn xml_escape(s: &str) -> String {
 /// Menghasilkan berkas Excel SpreadsheetML (.xls) berkop KABAR SDUBA / SDN 2 Baderan
 pub fn excel_download_response(
     filename: &str,
+    org_header: &str,
     sheet_title: &str,
     headers: &[&str],
     rows: &[Vec<String>],
@@ -192,8 +193,9 @@ pub fn excel_download_response(
     }
 
     xml.push_str(&format!(
-        "   <Row ss:Height=\"26\"><Cell ss:MergeAcross=\"{}\" ss:StyleID=\"Title\"><Data ss:Type=\"String\">KABAR SDUBA — SD NEGERI 2 BADERAN | {}</Data></Cell></Row>\n",
+        "   <Row ss:Height=\"26\"><Cell ss:MergeAcross=\"{}\" ss:StyleID=\"Title\"><Data ss:Type=\"String\">{} | {}</Data></Cell></Row>\n",
         col_count.saturating_sub(1),
+        xml_escape(org_header),
         xml_escape(sheet_title)
     ));
     xml.push_str("   <Row ss:Height=\"8\"/>\n");

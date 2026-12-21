@@ -1,10 +1,10 @@
 {% extends "layouts/admin_base.html" %}
 {% block content %}
-<!-- Row 1: Hero | Status Publikasi (VS) | Unduhan & Sistem -->
+<!-- Row 1: Purple Hero (Full) | Status Publikasi (Col 1) | Unduhan & Sistem (Col 2) -->
 <div class="vx-dash-r1">
   <div class="vx-hero-card">
-    <div>
-      <h3>Ringkasan KABAR SDUBA</h3>
+    <div class="ks-hero-copy">
+      <h3>Ringkasan {{ site.brand_name }}</h3>
       <div class="vx-hero-sub">Halo {{ user.full_name }} &bull; Kepatuhan UU PDP {{ compliance_pct }}%</div>
       <div class="vx-hero-stats">
         <a href="/admin/berita" class="vx-hero-stat">
@@ -26,40 +26,40 @@
       </div>
     </div>
     <div class="vx-hero-visual">
-      <img class="vx-illus-img" src="/static/img/illustrations/admin-welcome.webp" alt="Dashboard KABAR SDUBA" />
+      <img class="vx-illus-img" src="/static/img/illustrations/admin-welcome.webp" alt="Dashboard {{ site.brand_name }}" />
     </div>
   </div>
 
-  <!-- Status Publikasi Card -->
-  <div class="vx-card ks-dash-card">
+  <!-- Status Publikasi Card (Compact 2-Col Partner on Smartphone) -->
+  <div class="vx-card ks-dash-card ks-r1-pair">
     <div>
       <div class="ks-dash-toprow">
-        <span class="ks-dash-meta">Status Publikasi</span>
-        <span class="text-success fw-600 ks-dash-meta">{{ publish_pct }}% Terbit</span>
+        <span class="ks-dash-meta fw-500 text-heading">Status Publikasi</span>
+        <span class="text-success fw-600 ks-dash-pct">{{ publish_pct }}% Terbit</span>
       </div>
-      <div class="ks-dash-kpi mt-1">{{ news_published + news_draft }} Artikel</div>
+      <div class="ks-dash-kpi mt-1">{{ news_published + news_draft }}</div>
     </div>
 
-    <div class="vx-vs-grid">
+    <div class="vx-vs-grid ks-vs-compact">
       <div>
         <div class="ks-dash-lbl-row">
-          <span class="vx-ico-badge bg-label-info ks-ico-mini">
+          <span class="vx-ico-badge bg-label-info ks-ico-mini ks-hide-sm">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
           </span>
           <span>Terbit</span>
         </div>
-        <div class="ks-dash-subkpi mt-2">{{ publish_pct }}%</div>
+        <div class="ks-dash-subkpi mt-1">{{ publish_pct }}%</div>
         <div class="ks-dash-sub">{{ news_published }} berita</div>
       </div>
       <div class="vx-vs-badge">VS</div>
       <div style="text-align:right;">
         <div class="ks-dash-lbl-row" style="justify-content:flex-end;">
           <span>Draf</span>
-          <span class="vx-ico-badge bg-label-primary ks-ico-mini">
+          <span class="vx-ico-badge bg-label-primary ks-ico-mini ks-hide-sm">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           </span>
         </div>
-        <div class="ks-dash-subkpi mt-2">{{ 100 - publish_pct }}%</div>
+        <div class="ks-dash-subkpi mt-1">{{ 100 - publish_pct }}%</div>
         <div class="ks-dash-sub">{{ news_draft }} draf</div>
       </div>
     </div>
@@ -70,12 +70,12 @@
     </div>
   </div>
 
-  <!-- Unduhan & Sistem Card -->
-  <div class="vx-card ks-dash-card" style="padding-bottom:10px;">
+  <!-- Unduhan & Sistem Card (Compact 2-Col Partner on Smartphone) -->
+  <div class="vx-card ks-dash-card ks-r1-pair" style="padding-bottom:10px;">
     <div>
-      <div class="vx-card-title">Unduhan &amp; Sistem</div>
-      <div class="vx-card-sub">{{ total_users }} operator aktif &middot; {{ last_backup_at }}</div>
-      <div class="ks-dash-kpi mt-2">{{ total_downloads }}x Unduh</div>
+      <div class="ks-dash-meta fw-600 text-heading">Unduhan &amp; Sistem</div>
+      <div class="ks-dash-sub mt-1">{{ total_users }} operator &middot; {{ last_backup_at }}</div>
+      <div class="ks-dash-kpi mt-2">{{ total_downloads }}</div>
     </div>
     <div id="sparkTuntas" data-series="2,3,4,4,6,5,7,6,8,7,9,{{ total_downloads + 3 }}" style="margin-top:8px;"></div>
   </div>
@@ -87,7 +87,7 @@
     <div class="vx-card-head" style="margin-bottom:10px;">
       <div>
         <h3 class="vx-card-title">Distribusi Konten Portal</h3>
-        <p class="vx-card-sub">Ringkasan konten aktif</p>
+        <p class="vx-card-sub">Ringkasan konten aktif saat ini</p>
       </div>
       <a href="/admin/berita/baru" class="btn btn-label-primary btn-xs">Tulis Berita</a>
     </div>
@@ -97,7 +97,7 @@
           <span class="ks-dash-kpi-lg">{{ news_published + total_announcements + total_events + total_galleries }}</span>
           <span class="badge b-green">Aktif</span>
         </div>
-        <p class="ks-dash-sub mt-2" style="margin-bottom:0;">Total konten yang tayang saat ini.</p>
+        <p class="ks-dash-sub mt-2" style="margin-bottom:0;">Total berita, pengumuman, agenda, dan album yang tayang.</p>
       </div>
       <div id="chartEarnBars" data-labels="Brt,Png,Agd,Prs,Glr,Kry,GTK" data-series="{{ news_published }},{{ total_announcements }},{{ total_events }},{{ total_achievements }},{{ total_galleries }},{{ total_works }},{{ total_teachers }}"></div>
     </div>
@@ -170,7 +170,11 @@
       <a href="/admin/agenda" class="btn btn-label-primary btn-xs">Kelola</a>
     </div>
     {% if upcoming_events.is_empty() %}
-      <p class="ks-dash-sub" style="margin:0;">Belum ada agenda mendatang.</p>
+      <div class="ks-empty-box" style="padding:18px 10px;">
+        <img src="/static/img/illus-empty-table.svg" alt="Kosong" style="width:128px;" />
+        <h4>Belum Ada Agenda Mendatang</h4>
+        <p>Jadwal kegiatan mendatang akan tampil di sini.</p>
+      </div>
     {% else %}
       {% for ev in upcoming_events %}
       <div class="ks-list-row">
@@ -194,14 +198,18 @@
     <div class="table-wrap"><table class="data-table">
       <thead><tr><th>Waktu</th><th>Operator</th><th>Aksi</th><th>Ringkasan</th></tr></thead>
       <tbody>
-        {% for log in recent_audits %}
-        <tr>
-          <td style="white-space:nowrap;">{{ log.created_at|wib_datetime }}</td>
-          <td class="fw-600 text-heading">{{ log.actor_label }}</td>
-          <td><span class="badge b-indigo">{{ log.action }}</span></td>
-          <td>{{ log.summary }}</td>
-        </tr>
-        {% endfor %}
+        {% if recent_audits.is_empty() %}
+          <tr class="vx-empty-row"><td colspan="4" class="ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Aktivitas</h4></td></tr>
+        {% else %}
+          {% for log in recent_audits %}
+          <tr>
+            <td style="white-space:nowrap;">{{ log.created_at|wib_datetime }}</td>
+            <td class="fw-600 text-heading">{{ log.actor_label }}</td>
+            <td><span class="badge b-indigo">{{ log.action }}</span></td>
+            <td>{{ log.summary }}</td>
+          </tr>
+          {% endfor %}
+        {% endif %}
       </tbody>
     </table></div>
   </div>

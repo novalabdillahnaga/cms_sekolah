@@ -55,7 +55,7 @@
       <div class="mb-3">
         <label>Gambar Sampul</label>
         <div class="ks-form-grid-2">
-          <input id="coverUrlInput" name="cover_url" placeholder="Kosong = ilustrasi KABAR SDUBA" value="{% if let Some(n) = item %}{{ n.cover_url }}{% endif %}" />
+          <input id="coverUrlInput" name="cover_url" placeholder="Kosong = ilustrasi bawaan" value="{% if let Some(n) = item %}{{ n.cover_url }}{% endif %}" />
           <input type="file" accept="image/*" data-webp-upload data-folder="news" data-target-input="coverUrlInput" data-status-el="coverUploadStatus" />
         </div>
         <div id="coverUploadStatus" class="field-hint">Opsional. Jika kosong, tampilan publik memakai ilustrasi bawaan.</div>

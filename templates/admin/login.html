@@ -3,56 +3,57 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Masuk Pengelola | KABAR SDUBA</title>
-  <link rel="icon" type="image/png" href="/static/img/favicon-ks.png" />
+  <title>Masuk Pengelola | {{ site.brand_name }}</title>
+  <link rel="icon" type="image/png" href="{{ site.favicon_url }}" />
   <script>try{var t=localStorage.getItem('vx_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="/static/css/style.css?v=2.4" />
-  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.4" />
+  <link rel="stylesheet" href="/static/css/style.css?v=2.5" />
+  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.5" />
 </head>
 <body>
-  <div class="auth-cover-shell">
-    <div class="auth-cover-left">
-      <div class="auth-cover-stage">
-        <div class="auth-stage-brand">
-          <img src="/static/img/logo-sekolah.png" alt="Logo Sekolah" style="width:36px;height:36px;object-fit:contain;" />
-          <div>
-            <div class="fw-700 text-heading" style="font-size:14px;line-height:1.2;">{{ school_name }}</div>
-            <div class="text-muted" style="font-size:11px;">KABAR SDUBA &middot; Portal Informasi Sekolah</div>
-          </div>
+  <div class="auth-cover-shell ks-auth-full">
+    <!-- Left Full-Bleed Illustration Stage (Tanpa Card) -->
+    <div class="auth-cover-left ks-auth-left-full">
+      <div class="ks-auth-top-brand">
+        <img src="{{ site.school_logo_url }}" alt="Logo {{ site.school_name }}" style="width:40px;height:40px;object-fit:contain;" />
+        <div>
+          <div class="fw-700 text-heading" style="font-size:14.5px;line-height:1.2;">{{ site.school_name }}</div>
+          <div class="text-muted" style="font-size:11.2px;">{{ site.brand_name }} &middot; {{ site.footer_note }}</div>
         </div>
+      </div>
 
-        <div class="auth-cover-visual">
-          <img class="vx-illus-img" src="/static/img/illustrations/simba-collab-batik.webp" alt="Portal Pengelola KABAR SDUBA" />
-          <div class="auth-cover-caption">
-            <span class="badge b-indigo">Impor / Ekspor Excel</span>
-            <span class="badge b-green">Perlindungan UU PDP</span>
-            <span class="badge b-teal">Kompresi WebP Otomatis</span>
-          </div>
-        </div>
+      <div class="ks-auth-hero-art">
+        <img src="/static/img/illustrations/simba-collab-batik.webp" alt="Portal Pengelola {{ site.brand_name }}" />
+      </div>
+
+      <div class="ks-auth-bottom-meta">
+        <span class="badge b-indigo">Impor / Ekspor Excel</span>
+        <span class="badge b-green">Perlindungan UU PDP</span>
+        <span class="badge b-teal">Kompresi WebP Otomatis</span>
       </div>
     </div>
 
+    <!-- Right Login Form Panel -->
     <div class="auth-cover-right">
       <div class="auth-form-box">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
-          <div style="display:flex;align-items:center;gap:11px;" title="KABAR SDUBA">
-            <img class="vx-brand-logo-ks" src="/static/img/logo-kabar-sduba.webp" alt="Logo KABAR SDUBA" />
-            <span class="vx-brand-text" style="font-size:17px;">KABAR SDUBA</span>
+          <div style="display:flex;align-items:center;gap:11px;" title="{{ site.brand_name }}">
+            <img class="vx-brand-logo-ks" src="{{ site.brand_logo_url }}" alt="Logo {{ site.brand_name }}" />
+            <span class="vx-brand-text" style="font-size:17px;">{{ site.brand_name }}</span>
           </div>
           <button type="button" class="vx-icon-btn" onclick="toggleTheme()" title="Ganti Tema" data-theme-btn>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
         </div>
 
-        <h2 style="margin:0 0 6px;font-size:21px;">Selamat Datang!</h2>
-        <p class="text-muted" style="margin:0 0 22px;font-size:13px;">Masuk dengan akun pengelola yang terdaftar.</p>
+        <h2 style="margin:0 0 6px;font-size:20px;">Selamat Datang!</h2>
+        <p class="text-muted" style="margin:0 0 22px;font-size:12.6px;">Masuk dengan akun pengelola yang terdaftar di {{ site.school_name }}.</p>
 
         {% if let Some(err) = error %}<div class="ks-alert ks-alert-danger">{{ err }}</div>{% endif %}
 
         <form method="post" action="/admin/login">
           <div class="mb-3">
             <label for="email">Email Pengelola</label>
-            <input id="email" name="email" type="email" required autofocus autocomplete="username" placeholder="admin@sdn2baderan.my.id" />
+            <input id="email" name="email" type="email" required autofocus autocomplete="username" placeholder="admin@sekolah.sch.id" />
           </div>
           <div class="mb-2">
             <label for="loginPass">Kata Sandi</label>
@@ -66,14 +67,14 @@
           <button type="submit" class="btn btn-primary mt-3" style="width:100%;">Masuk ke Dashboard</button>
         </form>
 
-        <div class="mt-4" style="text-align:center;font-size:12.8px;">
+        <div class="mt-4" style="text-align:center;font-size:12.4px;">
           <a href="/" class="text-primary fw-500">Kembali ke Halaman Depan</a>
         </div>
       </div>
     </div>
   </div>
   <div id="swalRoot"></div>
-  <script src="/static/js/swalVuexy.js?v=2.4"></script>
-  <script src="/static/js/portal.js?v=2.4"></script>
+  <script src="/static/js/swalVuexy.js?v=2.5"></script>
+  <script src="/static/js/portal.js?v=2.5"></script>
 </body>
 </html>

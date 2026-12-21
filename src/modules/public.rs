@@ -639,7 +639,7 @@ pub async fn services_page(State(state): State<AppState>) -> Result<impl IntoRes
     Ok(HtmlTemplate(ServicesTemplate {
         active_nav: "layanan",
         page_title: format!("Layanan Digital Sekolah | {}", profile.school_name),
-        meta_description: "Layanan digital dan informasi resmi SD Negeri 2 Baderan.".into(),
+        meta_description: format!("Layanan digital dan informasi resmi {}.", profile.school_name),
         profile,
         site,
         docs_count,
@@ -852,8 +852,12 @@ pub async fn rss_xml(State(state): State<AppState>) -> impl IntoResponse {
     .await
     .unwrap_or_default();
 
+    let site = load_site_meta(&state).await;
     let mut xml = format!(
-        r#"<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Berita SDN 2 Baderan</title><link>{base}</link><description>Kabar dan publikasi resmi SD Negeri 2 Baderan</description>"#
+        r#"<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{brand} — {school}</title><link>{base}</link><description>Kabar dan publikasi resmi {school}</description>"#,
+        brand = site.brand_name,
+        school = site.school_name,
+        base = base
     );
     for (title, slug, excerpt) in items {
         xml.push_str(&format!(

@@ -15,6 +15,7 @@ use crate::{
     errors::AppError,
     middleware::{require_auth, verify_csrf},
     models::*,
+    modules::load_site_meta,
     security::hash_password,
     state::AppState,
     tabular::{csv_download_response, excel_download_response, get_field, parse_csv_rows},
@@ -45,6 +46,7 @@ fn verify_json_csrf(user: &AuthUser, headers: &HeaderMap) -> Result<(), AppError
 
 fn export_by_format(
     format: Option<&str>,
+    org_header: &str,
     base_name: &str,
     title: &str,
     headers: &[&str],
@@ -53,7 +55,7 @@ fn export_by_format(
     if format == Some("csv") {
         csv_download_response(&format!("{base_name}.csv"), headers, rows)
     } else {
-        excel_download_response(&format!("{base_name}.xls"), title, headers, rows)
+        excel_download_response(&format!("{base_name}.xls"), org_header, title, headers, rows)
     }
 }
 
@@ -476,6 +478,8 @@ pub async fn export_entity_data(
 ) -> Result<Response, AppError> {
     let user = require_auth(&state.db, &jar).await?;
     let fmt = q.format.as_deref();
+    let site = load_site_meta(&state).await;
+    let org_header = format!("{} — {}", site.brand_name, site.school_name.to_uppercase());
     let wib = chrono::FixedOffset::east_opt(7 * 3600).unwrap();
 
     let resp = match entity.as_str() {
@@ -491,7 +495,7 @@ pub async fn export_entity_data(
                 i.published_at.map(|d| d.with_timezone(&wib).format("%Y-%m-%d %H:%M").to_string()).unwrap_or_else(|| "-".into()),
                 format!("/berita/{}", i.slug),
             ]).collect();
-            export_by_format(fmt, "ekspor-berita-kabar-sduba", "Daftar Berita & Artikel Sekolah", &["Judul", "Kategori", "Status", "Penulis", "Tanggal Terbit (WIB)", "URL"], &rows)
+            export_by_format(fmt, &org_header, "ekspor-berita-kabar-sduba", "Daftar Berita & Artikel Sekolah", &["Judul", "Kategori", "Status", "Penulis", "Tanggal Terbit (WIB)", "URL"], &rows)
         }
         "pengumuman" => {
             let items: Vec<Announcement> = sqlx::query_as(
@@ -505,7 +509,7 @@ pub async fn export_entity_data(
                 a.published_at.map(|d| d.with_timezone(&wib).format("%Y-%m-%d").to_string()).unwrap_or_else(|| "-".into()),
                 a.expires_at.map(|d| d.with_timezone(&wib).format("%Y-%m-%d").to_string()).unwrap_or_else(|| "-".into()),
             ]).collect();
-            export_by_format(fmt, "ekspor-pengumuman-kabar-sduba", "Daftar Pengumuman Resmi", &["Judul", "Prioritas", "Pin", "Status", "Terbit", "Berlaku s.d."], &rows)
+            export_by_format(fmt, &org_header, "ekspor-pengumuman-kabar-sduba", "Daftar Pengumuman Resmi", &["Judul", "Prioritas", "Pin", "Status", "Terbit", "Berlaku s.d."], &rows)
         }
         "agenda" => {
             let items: Vec<EventItem> = sqlx::query_as(
@@ -519,7 +523,7 @@ pub async fn export_entity_data(
                 e.end_at.with_timezone(&wib).format("%Y-%m-%d %H:%M").to_string(),
                 e.description.clone(),
             ]).collect();
-            export_by_format(fmt, "ekspor-agenda-kabar-sduba", "Daftar Agenda Kegiatan Sekolah", &["Kegiatan", "Kategori", "Lokasi", "Mulai (WIB)", "Selesai (WIB)", "Deskripsi"], &rows)
+            export_by_format(fmt, &org_header, "ekspor-agenda-kabar-sduba", "Daftar Agenda Kegiatan Sekolah", &["Kegiatan", "Kategori", "Lokasi", "Mulai (WIB)", "Selesai (WIB)", "Deskripsi"], &rows)
         }
         "prestasi" => {
             let items: Vec<Achievement> = sqlx::query_as(
@@ -536,7 +540,7 @@ pub async fn export_entity_data(
                 a.consent_status.clone(),
                 a.status.clone(),
             ]).collect();
-            export_by_format(fmt, "ekspor-prestasi-kabar-sduba", "Rekam Prestasi Sekolah", &["Judul Prestasi", "Peraih", "Kategori", "Nama Lomba", "Tingkat", "Tahun", "Peringkat", "Izin UU PDP", "Status"], &rows)
+            export_by_format(fmt, &org_header, "ekspor-prestasi-kabar-sduba", "Rekam Prestasi Sekolah", &["Judul Prestasi", "Peraih", "Kategori", "Nama Lomba", "Tingkat", "Tahun", "Peringkat", "Izin UU PDP", "Status"], &rows)
         }
         "karya-siswa" => {
             let items: Vec<StudentWork> = sqlx::query_as(
@@ -551,7 +555,7 @@ pub async fn export_entity_data(
                 w.status.clone(),
                 w.description.clone(),
             ]).collect();
-            export_by_format(fmt, "ekspor-karya-siswa-kabar-sduba", "Rekap Karya Peserta Didik", &["Judul Karya", "Kategori", "Atribusi", "Kelas", "Izin UU PDP", "Status", "Deskripsi"], &rows)
+            export_by_format(fmt, &org_header, "ekspor-karya-siswa-kabar-sduba", "Rekap Karya Peserta Didik", &["Judul Karya", "Kategori", "Atribusi", "Kelas", "Izin UU PDP", "Status", "Deskripsi"], &rows)
         }
         "gtk" => {
             let items: Vec<Teacher> = sqlx::query_as(
@@ -564,7 +568,7 @@ pub async fn export_entity_data(
                 t.bio_short.clone(),
                 t.sort_order.to_string(),
             ]).collect();
-            export_by_format(fmt, "ekspor-gtk-kabar-sduba", "Direktori Guru & Tenaga Kependidikan", &["Nama Lengkap", "Jabatan", "Bidang Tugas", "Biodata Singkat", "Urutan"], &rows)
+            export_by_format(fmt, &org_header, "ekspor-gtk-kabar-sduba", "Direktori Guru & Tenaga Kependidikan", &["Nama Lengkap", "Jabatan", "Bidang Tugas", "Biodata Singkat", "Urutan"], &rows)
         }
         "fasilitas" => {
             let items: Vec<Facility> = sqlx::query_as(
@@ -576,7 +580,7 @@ pub async fn export_entity_data(
                 f.condition_label.clone(),
                 f.description.clone(),
             ]).collect();
-            export_by_format(fmt, "ekspor-fasilitas-kabar-sduba", "Daftar Sarana & Prasarana Sekolah", &["Nama Fasilitas", "Kategori", "Kondisi", "Deskripsi"], &rows)
+            export_by_format(fmt, &org_header, "ekspor-fasilitas-kabar-sduba", "Daftar Sarana & Prasarana Sekolah", &["Nama Fasilitas", "Kategori", "Kondisi", "Deskripsi"], &rows)
         }
         "kalender" => {
             let items: Vec<AcademicCalendar> = sqlx::query_as(
@@ -590,7 +594,7 @@ pub async fn export_entity_data(
                 c.end_date.to_string(),
                 c.notes.clone(),
             ]).collect();
-            export_by_format(fmt, "ekspor-kalender-pendidikan", "Kalender Pendidikan Sekolah", &["Tahun Ajaran", "Semester", "Kegiatan", "Tanggal Mulai", "Tanggal Selesai", "Catatan"], &rows)
+            export_by_format(fmt, &org_header, "ekspor-kalender-pendidikan", "Kalender Pendidikan Sekolah", &["Tahun Ajaran", "Semester", "Kegiatan", "Tanggal Mulai", "Tanggal Selesai", "Catatan"], &rows)
         }
         "unduhan" => {
             let items: Vec<DocumentItem> = sqlx::query_as(
@@ -604,7 +608,7 @@ pub async fn export_entity_data(
                 d.download_count.to_string(),
                 d.description.clone(),
             ]).collect();
-            export_by_format(fmt, "ekspor-unduhan-kabar-sduba", "Rekap Pusat Unduhan Dokumen", &["Judul Dokumen", "Kategori", "Tahun", "Ukuran", "Total Unduhan", "Deskripsi"], &rows)
+            export_by_format(fmt, &org_header, "ekspor-unduhan-kabar-sduba", "Rekap Pusat Unduhan Dokumen", &["Judul Dokumen", "Kategori", "Tahun", "Ukuran", "Total Unduhan", "Deskripsi"], &rows)
         }
         "pesan" => {
             let items: Vec<ContactMessage> = sqlx::query_as(
@@ -619,7 +623,7 @@ pub async fn export_entity_data(
                 m.moderation_status.clone(),
                 m.admin_reply.clone(),
             ]).collect();
-            export_by_format(fmt, "ekspor-pesan-buku-tamu", "Rekap Pesan & Buku Tamu", &["Waktu (WIB)", "Pengirim", "Kontak", "Perihal", "Pesan", "Status", "Balasan Admin"], &rows)
+            export_by_format(fmt, &org_header, "ekspor-pesan-buku-tamu", "Rekap Pesan & Buku Tamu", &["Waktu (WIB)", "Pengirim", "Kontak", "Perihal", "Pesan", "Status", "Balasan Admin"], &rows)
         }
         "pengguna" => {
             if !user.can_manage_settings() {
@@ -635,7 +639,7 @@ pub async fn export_entity_data(
                 if u.is_active { "Aktif".into() } else { "Nonaktif".into() },
                 u.last_login_at.map(|d| d.with_timezone(&wib).format("%Y-%m-%d %H:%M").to_string()).unwrap_or_else(|| "-".into()),
             ]).collect();
-            export_by_format(fmt, "ekspor-pengguna-kabar-sduba", "Daftar Akun Pengelola Portal", &["Nama Lengkap", "Email", "Role", "Status", "Login Terakhir (WIB)"], &rows)
+            export_by_format(fmt, &org_header, "ekspor-pengguna-kabar-sduba", "Daftar Akun Pengelola Portal", &["Nama Lengkap", "Email", "Role", "Status", "Login Terakhir (WIB)"], &rows)
         }
         "audit" => {
             let items: Vec<AuditLogRow> = sqlx::query_as(
@@ -648,7 +652,7 @@ pub async fn export_entity_data(
                 l.entity_type.clone(),
                 l.summary.clone(),
             ]).collect();
-            export_by_format(fmt, "ekspor-audit-kabar-sduba", "Laporan Audit Aktivitas Sistem", &["Waktu (WIB)", "Operator", "Aksi", "Modul", "Ringkasan"], &rows)
+            export_by_format(fmt, &org_header, "ekspor-audit-kabar-sduba", "Laporan Audit Aktivitas Sistem", &["Waktu (WIB)", "Operator", "Aksi", "Modul", "Ringkasan"], &rows)
         }
         "ekskul" => {
             let items: Vec<Extracurricular> = sqlx::query_as(
@@ -660,7 +664,7 @@ pub async fn export_entity_data(
                 e.schedule_text.clone(),
                 e.description.clone(),
             ]).collect();
-            export_by_format(fmt, "ekspor-ekstrakurikuler", "Daftar Ekstrakurikuler Sekolah", &["Nama Ekstrakurikuler", "Pembina", "Jadwal", "Deskripsi"], &rows)
+            export_by_format(fmt, &org_header, "ekspor-ekstrakurikuler", "Daftar Ekstrakurikuler Sekolah", &["Nama Ekstrakurikuler", "Pembina", "Jadwal", "Deskripsi"], &rows)
         }
         _ => return Err(AppError::NotFound),
     };

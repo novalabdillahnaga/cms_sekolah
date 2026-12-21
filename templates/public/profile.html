@@ -3,7 +3,7 @@
 <section class="lp-page-header">
   <div class="lp-page-header-inner">
     <div>
-      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>Profil Sekolah</b></div>
+      <div class="vx-breadcrumb"><a href="/">Beranda</a> / <b>Tentang Sekolah</b></div>
       <h1>Profil {{ profile.school_name }}</h1>
       <p>{{ profile.accreditation }} &middot; {{ profile.address }}</p>
     </div>
@@ -12,6 +12,23 @@
 </section>
 
 <div class="lp-container">
+  <!-- Quick Jump Pills -->
+  <div class="ks-pill-row">
+    <a href="#sambutan" class="ks-pill-link active">Sambutan</a>
+    <a href="#visi-misi" class="ks-pill-link">Visi &amp; Misi</a>
+    <a href="#gtk" class="ks-pill-link">Direktori GTK</a>
+    <a href="#fasilitas" class="ks-pill-link">Sarana &amp; Prasarana</a>
+  </div>
+
+  <!-- 1. Ringkasan Angka Sekolah -->
+  <div class="funfacts-grid mb-4">
+    <div class="funfact-tile b-p"><div class="funfact-num">{{ profile.students_count }}</div><div class="funfact-lbl">Peserta Didik</div></div>
+    <div class="funfact-tile b-s"><div class="funfact-num">{{ profile.teachers_count }}</div><div class="funfact-lbl">Guru &amp; Tendik</div></div>
+    <div class="funfact-tile b-i"><div class="funfact-num">{{ profile.classes_count }}</div><div class="funfact-lbl">Rombongan Belajar</div></div>
+    <div class="funfact-tile b-w"><div class="funfact-num">{{ profile.extracurriculars_count }}</div><div class="funfact-lbl">Ekstrakurikuler</div></div>
+  </div>
+
+  <!-- 2. Sambutan Kepala Sekolah -->
   <div id="sambutan" class="vx-card">
     <div class="ks-principal-card">
       <div class="ks-principal-art"><img src="{{ profile.principal_img() }}" alt="{{ profile.principal_name }}" /></div>
@@ -23,7 +40,8 @@
     </div>
   </div>
 
-  <div class="lp-grid-2 mb-4">
+  <!-- 3. Visi, Misi, Tujuan & Sejarah -->
+  <div id="visi-misi" class="lp-grid-2 mb-4">
     <div class="vx-card" style="margin-bottom:0;">
       <span class="sec-tag mb-2">Visi &amp; Sejarah</span>
       <h3 style="margin:0 0 8px;font-size:16.5px;">Visi Sekolah</h3>
@@ -43,25 +61,8 @@
     </div>
   </div>
 
-  <div id="fasilitas" class="mb-4">
-    <div class="vx-card-head">
-      <div><h2 class="vx-page-title">Sarana &amp; Prasarana Sekolah</h2><p class="vx-card-sub">Ruang dan fasilitas pendukung belajar.</p></div>
-    </div>
-    <div class="lp-grid-4">
-      {% for f in facilities %}
-      <div class="ks-card">
-        <div class="ks-card-media is-illus"><img src="{{ f.img() }}" alt="{{ f.name }}" loading="lazy" /></div>
-        <div class="ks-card-body">
-          <div class="ks-card-meta"><span class="badge b-teal">{{ f.category }}</span><span class="badge b-green">{{ f.condition_label }}</span></div>
-          <h4 class="ks-card-title">{{ f.name }}</h4>
-          <p class="ks-card-excerpt">{{ f.description }}</p>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-
-  <div id="gtk">
+  <!-- 4. Direktori Guru & Tendik -->
+  <div id="gtk" class="mb-4">
     <div class="vx-card-head">
       <div><h2 class="vx-page-title">Direktori Guru &amp; Tenaga Kependidikan</h2><p class="vx-card-sub">Pendidik dan tenaga kependidikan {{ profile.school_name }}</p></div>
     </div>
@@ -83,6 +84,25 @@
         {% endfor %}
       </div>
     {% endif %}
+  </div>
+
+  <!-- 5. Sarana & Prasarana -->
+  <div id="fasilitas">
+    <div class="vx-card-head">
+      <div><h2 class="vx-page-title">Sarana &amp; Prasarana Sekolah</h2><p class="vx-card-sub">Ruang dan fasilitas pendukung belajar.</p></div>
+    </div>
+    <div class="lp-grid-4">
+      {% for f in facilities %}
+      <div class="ks-card">
+        <div class="ks-card-media is-illus"><img src="{{ f.img() }}" alt="{{ f.name }}" loading="lazy" /></div>
+        <div class="ks-card-body">
+          <div class="ks-card-meta"><span class="badge b-teal">{{ f.category }}</span><span class="badge b-green">{{ f.condition_label }}</span></div>
+          <h4 class="ks-card-title">{{ f.name }}</h4>
+          <p class="ks-card-excerpt">{{ f.description }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
   </div>
 </div>
 {% endblock %}

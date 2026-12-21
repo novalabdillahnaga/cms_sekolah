@@ -2,44 +2,179 @@
 {% block content %}
 <div class="vx-page-banner">
   <div>
-    <div class="vx-breadcrumb mb-1">Sistem / <b>Pengaturan &amp; Akun</b></div>
-    <h2 class="vx-page-title">Pengaturan SEO, Ekosistem &amp; Pengguna</h2>
-    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Atur tautan layanan, akun pengelola, dan kata sandi.</p>
+    <div class="vx-breadcrumb mb-1">Sistem / <b>Pengaturan &amp; Brand</b></div>
+    <h2 class="vx-page-title">Pengaturan Brand, Teks Beranda, SEO &amp; Akun</h2>
+    <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Ubah identitas lembaga, nama brand, logo, teks beranda, FAQ, tautan layanan, dan akun pengelola.</p>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/simba-admin-classic.webp" alt="Pengaturan" />
 </div>
 
 <div>
   <div class="ks-tab-bar" data-ks-tabs>
-    <button type="button" class="ks-tab-btn active" data-tab-target="tabSeo">SEO &amp; Ekosistem Digital</button>
-    <button type="button" class="ks-tab-btn" data-tab-target="tabUsers">Pengguna &amp; RBAC ({{ users.len() }})</button>
-    <button type="button" class="ks-tab-btn" data-tab-target="tabPass">Ganti Kata Sandi Saya</button>
+    <button type="button" class="ks-tab-btn active" data-tab-target="tabBrand">Brand &amp; Logo</button>
+    <button type="button" class="ks-tab-btn" data-tab-target="tabLanding">Teks Beranda &amp; FAQ</button>
+    <button type="button" class="ks-tab-btn" data-tab-target="tabSeo">SEO &amp; Ekosistem</button>
+    <button type="button" class="ks-tab-btn" data-tab-target="tabUsers">Pengguna ({{ users.len() }})</button>
+    <button type="button" class="ks-tab-btn" data-tab-target="tabPass">Kata Sandi</button>
   </div>
 
-  <div id="tabSeo" class="ks-tab-pane active">
+  <!-- TAB 1: BRAND, LOGO, IDENTITAS SINGKAT & FOOTER -->
+  <div id="tabBrand" class="ks-tab-pane active">
     <div class="vx-card">
-      <div class="vx-card-head"><h3 class="vx-card-title">Pengaturan Situs &amp; Tautan Layanan</h3></div>
+      <div class="vx-card-head">
+        <div>
+          <h3 class="vx-card-title">Identitas Lembaga, Brand &amp; Logo</h3>
+          <p class="vx-card-sub">Perubahan di sini otomatis memperbarui navbar, sidebar, halaman login, footer, dan kop ekspor Excel.</p>
+        </div>
+        <a href="/admin/profil" class="btn btn-label-primary btn-xs">Edit Profil Lengkap</a>
+      </div>
+      <form method="post" action="/admin/pengaturan/branding">
+        <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Nama Sekolah / Lembaga *</label><input name="school_name" value="{{ site.school_name }}" required /></div>
+          <div><label>Alamat Sekolah (Tampil di Footer &amp; Kontak) *</label><input name="school_address" value="{{ site.school_address }}" required /></div>
+        </div>
+
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Nama Brand Portal *</label><input name="brand_name" value="{{ site.brand_name }}" placeholder="Mis. KABAR SDUBA" required /></div>
+          <div><label>Tagline Brand</label><input name="brand_tagline" value="{{ site.brand_tagline }}" placeholder="Keterangan singkat di bawah nama brand" /></div>
+        </div>
+
+        <div class="ks-form-grid-3 mb-3">
+          <div class="ks-logo-upload-box">
+            <label>Logo Brand Portal</label>
+            <div class="ks-logo-prev-row mb-2">
+              <img id="prevBrandLogo" src="{{ site.brand_logo_url }}" alt="Logo Brand" />
+              <input id="inpBrandLogo" name="brand_logo_url" value="{{ site.brand_logo_url }}" />
+            </div>
+            <input type="file" accept="image/*" data-webp-upload data-folder="branding" data-target-input="inpBrandLogo" data-preview-el="prevBrandLogo" data-status-el="stBrandLogo" />
+            <div id="stBrandLogo" class="field-hint">Format PNG/WebP transparan disarankan.</div>
+          </div>
+
+          <div class="ks-logo-upload-box">
+            <label>Logo Sekolah / Instansi</label>
+            <div class="ks-logo-prev-row mb-2">
+              <img id="prevSchoolLogo" src="{{ site.school_logo_url }}" alt="Logo Sekolah" />
+              <input id="inpSchoolLogo" name="school_logo_url" value="{{ site.school_logo_url }}" />
+            </div>
+            <input type="file" accept="image/*" data-webp-upload data-folder="branding" data-target-input="inpSchoolLogo" data-preview-el="prevSchoolLogo" data-status-el="stSchoolLogo" />
+            <div id="stSchoolLogo" class="field-hint">Tampil pada footer publik &amp; halaman login.</div>
+          </div>
+
+          <div class="ks-logo-upload-box">
+            <label>Ikon Tab Browser (Favicon)</label>
+            <div class="ks-logo-prev-row mb-2">
+              <img id="prevFavicon" src="{{ site.favicon_url }}" alt="Favicon" />
+              <input id="inpFavicon" name="favicon_url" value="{{ site.favicon_url }}" />
+            </div>
+            <input type="file" accept="image/*" data-webp-upload data-folder="branding" data-target-input="inpFavicon" data-preview-el="prevFavicon" data-status-el="stFavicon" />
+            <div id="stFavicon" class="field-hint">Rasio 1:1 (persegi).</div>
+          </div>
+        </div>
+
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Tahun Hak Cipta Footer</label><input name="footer_copyright" value="{{ site.footer_copyright }}" placeholder="2026" /></div>
+          <div><label>Keterangan Footer</label><input name="footer_note" value="{{ site.footer_note }}" placeholder="Portal Informasi Sekolah" /></div>
+        </div>
+
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Teks Tombol Utama Navbar</label><input name="nav_cta_label" value="{{ site.nav_cta_label }}" placeholder="SPMB / PPDB" /></div>
+          <div><label>Tujuan URL Tombol Utama Navbar</label><input name="nav_cta_url" value="{{ site.nav_cta_url }}" placeholder="/spmb" /></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Simpan Identitas &amp; Brand</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TAB 2: TEKS BERANDA, JUDUL SEKSI, FAQ & CTA BANNER -->
+  <div id="tabLanding" class="ks-tab-pane">
+    <div class="vx-card">
+      <div class="vx-card-head">
+        <div>
+          <h3 class="vx-card-title">Kustomisasi Teks Beranda, FAQ &amp; Banner CTA</h3>
+          <p class="vx-card-sub">Sesuaikan seluruh label tombol, judul bagian, pertanyaan FAQ, dan ajakan layanan sesuai karakter lembaga Anda.</p>
+        </div>
+      </div>
+      <form method="post" action="/admin/pengaturan/beranda">
+        <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
+
+        <div class="fw-600 text-heading mb-2" style="font-size:13px;">1. Tombol Aksi &amp; Lencana Hero</div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Teks Tombol Hero 1 (Utama)</label><input name="hero_cta1_label" value="{{ site.hero_cta1_label }}" /></div>
+          <div><label>URL Tombol Hero 1</label><input name="hero_cta1_url" value="{{ site.hero_cta1_url }}" /></div>
+          <div><label>Teks Tombol Hero 2</label><input name="hero_cta2_label" value="{{ site.hero_cta2_label }}" /></div>
+          <div><label>URL Tombol Hero 2</label><input name="hero_cta2_url" value="{{ site.hero_cta2_url }}" /></div>
+          <div><label>Teks Tombol Hero 3</label><input name="hero_cta3_label" value="{{ site.hero_cta3_label }}" /></div>
+          <div><label>URL Tombol Hero 3</label><input name="hero_cta3_url" value="{{ site.hero_cta3_url }}" /></div>
+        </div>
+        <div class="mb-4"><label>Keterangan Lencana Kanan Hero</label><input name="hero_badge_right_sub" value="{{ site.hero_badge_right_sub }}" placeholder="Mis. SPMB Tanpa Tes Calistung / Sekolah Ramah Anak" /></div>
+
+        <div class="fw-600 text-heading mb-2" style="font-size:13px;">2. Judul &amp; Subjudul Bagian Beranda</div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Judul Bagian Berita</label><input name="sec_news_title" value="{{ site.sec_news_title }}" /></div>
+          <div><label>Subjudul Bagian Berita</label><input name="sec_news_sub" value="{{ site.sec_news_sub }}" /></div>
+          <div><label>Judul Bagian Prestasi</label><input name="sec_ach_title" value="{{ site.sec_ach_title }}" /></div>
+          <div><label>Subjudul Bagian Prestasi</label><input name="sec_ach_sub" value="{{ site.sec_ach_sub }}" /></div>
+          <div><label>Judul Bagian Program</label><input name="sec_prog_title" value="{{ site.sec_prog_title }}" /></div>
+          <div><label>Subjudul Bagian Program</label><input name="sec_prog_sub" value="{{ site.sec_prog_sub }}" /></div>
+        </div>
+        <div class="mb-4"><label>Judul Bagian Direktori GTK</label><input name="sec_gtk_title" value="{{ site.sec_gtk_title }}" /></div>
+
+        <div class="fw-600 text-heading mb-2" style="font-size:13px;">3. Pertanyaan yang Sering Diajukan (FAQ)</div>
+        <div class="mb-3"><label>Judul Seksi FAQ</label><input name="faq_title" value="{{ site.faq_title }}" /></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Pertanyaan FAQ 1</label><input name="faq1_q" value="{{ site.faq1_q }}" /></div>
+          <div><label>Jawaban FAQ 1</label><textarea name="faq1_a" rows="2">{{ site.faq1_a }}</textarea></div>
+          <div><label>Pertanyaan FAQ 2</label><input name="faq2_q" value="{{ site.faq2_q }}" /></div>
+          <div><label>Jawaban FAQ 2</label><textarea name="faq2_a" rows="2">{{ site.faq2_a }}</textarea></div>
+          <div><label>Pertanyaan FAQ 3</label><input name="faq3_q" value="{{ site.faq3_q }}" /></div>
+          <div><label>Jawaban FAQ 3</label><textarea name="faq3_a" rows="2">{{ site.faq3_a }}</textarea></div>
+        </div>
+
+        <div class="fw-600 text-heading mb-2 mt-4" style="font-size:13px;">4. Banner Ajakan Layanan Bawah (CTA)</div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Tag Kecil Banner CTA</label><input name="cta_tag" value="{{ site.cta_tag }}" /></div>
+          <div><label>Judul Banner CTA</label><input name="cta_title" value="{{ site.cta_title }}" /></div>
+        </div>
+        <div class="mb-3"><label>Deskripsi Banner CTA</label><textarea name="cta_desc" rows="2">{{ site.cta_desc }}</textarea></div>
+        <div class="ks-form-grid-2 mb-3">
+          <div><label>Teks Tombol Utama Banner CTA</label><input name="cta_btn1_label" value="{{ site.cta_btn1_label }}" /></div>
+          <div><label>URL Tombol Utama Banner CTA</label><input name="cta_btn1_url" value="{{ site.cta_btn1_url }}" /></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Simpan Teks Beranda &amp; FAQ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TAB 3: SEO & TAUTAN EKOSISTEM -->
+  <div id="tabSeo" class="ks-tab-pane">
+    <div class="vx-card">
+      <div class="vx-card-head"><h3 class="vx-card-title">Pengaturan SEO &amp; Tautan Layanan Footer</h3></div>
       <form method="post" action="/admin/pengaturan">
         <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
         <div class="mb-3"><label>Meta Title Beranda *</label><input name="site_meta_title" value="{{ site.site_meta_title }}" required /></div>
         <div class="mb-3"><label>Meta Description Global</label><textarea name="site_meta_description" rows="2">{{ site.site_meta_description }}</textarea></div>
         <div class="ks-form-grid-2 mb-3">
-          <div><label>Label Layanan SIMBA</label><input name="simba_label" value="{{ site.simba_label }}" /></div>
-          <div><label>URL Aplikasi SIMBA</label><input name="simba_url" value="{{ site.simba_url }}" /></div>
+          <div><label>Label Layanan Utama 1</label><input name="simba_label" value="{{ site.simba_label }}" /></div>
+          <div><label>URL Layanan Utama 1</label><input name="simba_url" value="{{ site.simba_url }}" /></div>
         </div>
         <div class="ks-form-grid-2 mb-3">
-          <div><label>Label Portal Evaluasi/Tryout</label><input name="tryout_label" value="{{ site.tryout_label }}" /></div>
-          <div><label>URL Portal Evaluasi/Tryout</label><input name="tryout_url" value="{{ site.tryout_url }}" /></div>
+          <div><label>Label Layanan Utama 2</label><input name="tryout_label" value="{{ site.tryout_label }}" /></div>
+          <div><label>URL Layanan Utama 2</label><input name="tryout_url" value="{{ site.tryout_url }}" /></div>
         </div>
         <div class="ks-form-grid-2 mb-3">
           <div><label>YouTube Resmi</label><input name="social_youtube" value="{{ site.social_youtube }}" /></div>
           <div><label>Instagram Resmi</label><input name="social_instagram" value="{{ site.social_instagram }}" /></div>
         </div>
-        <button type="submit" class="btn btn-primary">Simpan Pengaturan Situs</button>
+        <button type="submit" class="btn btn-primary">Simpan Pengaturan SEO</button>
       </form>
     </div>
   </div>
 
+  <!-- TAB 4: PENGGUNA & RBAC -->
   <div id="tabUsers" class="ks-tab-pane">
     <div class="ks-admin-split">
       <div class="vx-card" id="tblUsersCard" data-simba-dt data-per-page="25" style="margin-bottom:0;">
@@ -107,6 +242,7 @@
     </div>
   </div>
 
+  <!-- TAB 5: GANTI KATA SANDI -->
   <div id="tabPass" class="ks-tab-pane">
     <div class="vx-card" style="max-width:460px;">
       <div class="vx-card-head"><h3 class="vx-card-title">Ganti Kata Sandi Akun Saya</h3></div>

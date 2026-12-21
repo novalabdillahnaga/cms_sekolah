@@ -4,11 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ user.csrf_token }}" />
-  <title>{{ page_title }} | KABAR SDUBA Admin</title>
-  <link rel="icon" type="image/png" href="/static/img/favicon-ks.png" />
+  <title>{{ page_title }} | {{ site.brand_name }} Admin</title>
+  <link rel="icon" type="image/png" href="{{ site.favicon_url }}" />
   <script>try{var t=localStorage.getItem('vx_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="/static/css/style.css?v=2.4" />
-  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.4" />
+  <link rel="stylesheet" href="/static/css/style.css?v=2.5" />
+  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.5" />
 </head>
 <body>
   <form id="globalLogoutForm" method="post" action="/admin/logout" class="hidden">
@@ -18,12 +18,12 @@
   <div id="appView" class="vx-shell">
     <div id="sidebarBackdrop" class="vx-backdrop" onclick="toggleSidebar(false)"></div>
 
-    <!-- SIMBA v6.3 EXACT VERTICAL SIDEBAR -->
+    <!-- VERTICAL SIDEBAR -->
     <aside id="sidebar" class="vx-sidebar">
       <div class="vx-sidebar-head">
-        <a href="/admin" class="vx-brand" title="KABAR SDUBA | Kanal Aktivitas, Berita, Agenda, dan Rekam Prestasi SD Negeri 2 Baderan">
-          <img class="vx-brand-logo-ks" src="/static/img/logo-kabar-sduba.webp" alt="Logo KABAR SDUBA" />
-          <span class="vx-brand-text" style="font-size:15px;">KABAR SDUBA</span>
+        <a href="/admin" class="vx-brand" title="{{ site.brand_name }} | {{ site.school_name }}">
+          <img class="vx-brand-logo-ks" src="{{ site.brand_logo_url }}" alt="Logo {{ site.brand_name }}" />
+          <span class="vx-brand-text" style="font-size:15px;">{{ site.brand_name }}</span>
         </a>
         <button type="button" class="vx-pin-btn" onclick="toggleCollapseSidebar()" title="Sematkan / Ciutkan Menu" id="btnPinSidebar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
@@ -31,13 +31,13 @@
       </div>
 
       <nav class="vx-menu" aria-label="Navigasi Admin">
-        <div class="vx-menu-header">Dashboard</div>
+        <div class="vx-menu-header">Utama</div>
         <a href="/admin" class="vx-nav-item {% if active_menu == "dashboard" %}active{% endif %}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           <span class="vx-nav-label">Beranda</span>
         </a>
 
-        <div class="vx-menu-header">Publikasi &amp; Media</div>
+        <div class="vx-menu-header">Kabar &amp; Publikasi</div>
         <a href="/admin/berita" class="vx-nav-item {% if active_menu == "berita" %}active{% endif %}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>
           <span class="vx-nav-label">Berita &amp; Kategori</span>
@@ -69,7 +69,7 @@
           <span class="vx-nav-label">Akademik &amp; Ekskul</span>
         </a>
 
-        <div class="vx-menu-header">Profil &amp; Layanan</div>
+        <div class="vx-menu-header">Identitas &amp; Layanan</div>
         <a href="/admin/profil" class="vx-nav-item {% if active_menu == "profil" %}active{% endif %}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
           <span class="vx-nav-label">Profil, GTK &amp; Sarpras</span>
@@ -91,10 +91,10 @@
           <span class="vx-nav-label">Moderasi Pesan</span>
         </a>
 
-        <div class="vx-menu-header">Arsip &amp; Sistem</div>
+        <div class="vx-menu-header">Sistem</div>
         <a href="/admin/pengaturan" class="vx-nav-item {% if active_menu == "pengaturan" %}active{% endif %}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span class="vx-nav-label">Pengaturan &amp; Akun</span>
+          <span class="vx-nav-label">Pengaturan &amp; Brand</span>
         </a>
         <a href="/admin/audit" class="vx-nav-item {% if active_menu == "audit" %}active{% endif %}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -102,7 +102,7 @@
         </a>
       </nav>
 
-      <!-- SIMBA v6.3 Merged Bottom Account & Sign Out Card -->
+      <!-- Bottom Account & Sign Out Card -->
       <div class="vx-sidebar-foot">
         <div class="vx-sb-user-card">
           <div class="vx-sb-user-left" title="Akun aktif">
@@ -116,13 +116,13 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           </button>
         </div>
-        <div class="vx-sb-brand-note">Kanal Aktivitas, Berita, Agenda &amp; Prestasi</div>
+        <div class="vx-sb-brand-note">{{ site.brand_tagline }}</div>
       </div>
     </aside>
 
     <!-- MAIN COLUMN -->
     <div class="vx-main">
-      <!-- SIMBA v6.3 FLOATING GLASS NAVBAR -->
+      <!-- FLOATING GLASS NAVBAR -->
       <div class="vx-navbar-wrap">
         <header class="vx-navbar">
           <div class="vx-nav-left">
@@ -141,14 +141,13 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             </button>
 
-            <!-- SIMBA Quick Shortcuts Grid -->
             <button type="button" class="vx-icon-btn" onclick="toggleDropdown('ddShortcuts', event)" title="Pintasan Cepat">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
             </button>
             <div id="ddShortcuts" class="vx-dropdown vx-dd-shortcuts">
               <div class="vx-sc-head">
                 <span class="fw-600 text-heading" style="font-size:12.5px;">Pintasan Cepat</span>
-                <span class="text-muted" style="font-size:10.5px;">KABAR SDUBA</span>
+                <span class="text-muted" style="font-size:10.5px;">{{ site.brand_name }}</span>
               </div>
               <div class="vx-shortcuts-grid">
                 <a href="/admin/berita/baru" class="vx-shortcut-tile">
@@ -167,9 +166,9 @@
                   <span class="vx-sc-ico bg-label-warning"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
                   <span class="vx-sc-lbl">Unggah PDF</span>
                 </a>
-                <a href="/admin/profil" class="vx-shortcut-tile">
-                  <span class="vx-sc-ico bg-label-primary"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18"/></svg></span>
-                  <span class="vx-sc-lbl">Profil &amp; GTK</span>
+                <a href="/admin/pengaturan" class="vx-shortcut-tile">
+                  <span class="vx-sc-ico bg-label-primary"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v10M4.22 4.22l4.24 4.24m7.08 7.08l4.24 4.24M1 12h6m6 0h10M4.22 19.78l4.24-4.24m7.08-7.08l4.24-4.24"/></svg></span>
+                  <span class="vx-sc-lbl">Brand &amp; Situs</span>
                 </a>
                 <a href="/" target="_blank" class="vx-shortcut-tile">
                   <span class="vx-sc-ico bg-label-danger"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
@@ -178,7 +177,6 @@
               </div>
             </div>
 
-            <!-- User Avatar Dropdown -->
             <button type="button" class="vx-avatar-btn" onclick="toggleDropdown('ddUser', event)">
               <div class="vx-avatar vx-avatar-online">{{ user.initials() }}</div>
             </button>
@@ -203,28 +201,26 @@
         {% block content %}{% endblock %}
       </main>
 
-      <!-- SIMBA v6.3 Fixed Soft Footer -->
       <footer class="vx-footer">
         <div class="vx-footer-inner">
           <div class="vx-footer-brand">
-            <img src="/static/img/logo-kabar-sduba.webp" alt="KABAR SDUBA" class="vx-footer-logo" />
+            <img src="{{ site.brand_logo_url }}" alt="{{ site.brand_name }}" class="vx-footer-logo" />
             <div class="vx-footer-copy">
               <div class="vx-footer-title">
-                &copy; 2026 <b>KABAR SDUBA</b> <span class="vx-footer-sep">|</span> SD Negeri 2 Baderan
+                &copy; {{ site.footer_copyright }} <b>{{ site.brand_name }}</b> <span class="vx-footer-sep">|</span> {{ site.school_name }}
               </div>
-              <div class="vx-footer-desc">Jl. Argopuro No. 50 Tlogosari, Sumbermalang</div>
+              <div class="vx-footer-desc">{{ site.school_address }}</div>
             </div>
           </div>
           <div class="vx-footer-meta">
-            <span class="vx-footer-tagline">Portal Informasi Sekolah</span>
-            <span class="vx-footer-ver">v2.4</span>
+            <span class="vx-footer-tagline">{{ site.footer_note }}</span>
+            <span class="vx-footer-ver">v2.5</span>
           </div>
         </div>
       </footer>
     </div>
   </div>
 
-  <!-- SIMBA GLOBAL MODAL -->
   <div id="modalWrap" class="modal-backdrop" onclick="if(event.target===this)tutupModal()">
     <div id="modalBox" class="modal-box">
       <div class="vx-card-head" style="margin-bottom:14px;">
@@ -238,8 +234,8 @@
   <div id="toastStack" class="toast-stack"></div>
   <div id="swalRoot"></div>
 
-  <script src="/static/js/swalVuexy.js?v=2.4"></script>
-  <script src="/static/js/tabularClient.js?v=2.4"></script>
-  <script src="/static/js/portal.js?v=2.4"></script>
+  <script src="/static/js/swalVuexy.js?v=2.5"></script>
+  <script src="/static/js/tabularClient.js?v=2.5"></script>
+  <script src="/static/js/portal.js?v=2.5"></script>
 </body>
 </html>
