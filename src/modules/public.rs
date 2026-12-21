@@ -680,7 +680,7 @@ pub async fn download_document(
 }
 
 pub async fn contact_page(State(state): State<AppState>, headers: HeaderMap) -> Result<impl IntoResponse, AppError> {
-    render_contact(&state, None, None).await
+    render_contact(&state, &headers, None, None).await
 }
 
 pub async fn submit_contact(
@@ -689,13 +689,14 @@ pub async fn submit_contact(
     Form(form): Form<ContactForm>,
 ) -> Result<impl IntoResponse, AppError> {
     if !form.website_hp.as_deref().unwrap_or("").trim().is_empty() {
-        return render_contact(&state, Some("Terima kasih, pesan Anda telah diterima.".into()), None).await;
+        return render_contact(&state, &headers, Some("Terima kasih, pesan Anda telah diterima.".into()), None).await;
     }
 
     let ip_h = client_ip_hash(&headers);
     if !state.check_rate_limit(&format!("contact:{ip_h}"), 5, 600) {
         return render_contact(
             &state,
+            &headers,
             None,
             Some("Terlalu banyak pengiriman pesan dalam waktu singkat. Coba beberapa menit lagi.".into()),
         )
@@ -705,6 +706,7 @@ pub async fn submit_contact(
     if form.sender_name.trim().len() < 2 || form.message.trim().len() < 10 {
         return render_contact(
             &state,
+            &headers,
             None,
             Some("Nama minimal 2 karakter dan isi pesan minimal 10 karakter.".into()),
         )
@@ -713,6 +715,7 @@ pub async fn submit_contact(
     if form.privacy_consent.is_none() {
         return render_contact(
             &state,
+            &headers,
             None,
             Some("Mohon centang persetujuan privasi sebelum mengirim pesan.".into()),
         )
@@ -733,6 +736,7 @@ pub async fn submit_contact(
 
     render_contact(
         &state,
+        &headers,
         Some("Pesan Anda berhasil dikirim dan menunggu moderasi admin sekolah.".into()),
         None,
     )
@@ -741,11 +745,12 @@ pub async fn submit_contact(
 
 async fn render_contact(
     state: &AppState,
+    headers: &HeaderMap,
     flash_success: Option<String>,
     flash_error: Option<String>,
 ) -> Result<HtmlTemplate<ContactTemplate>, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(state).await;
+    let site = load_site_meta_req(state, headers).await;
     let approved_messages: Vec<ContactMessage> = sqlx::query_as(
         "SELECT id, sender_name, sender_contact, subject, message, moderation_status, admin_reply, created_at FROM contact_messages WHERE moderation_status = 'approved' ORDER BY created_at DESC LIMIT 12"
     )
