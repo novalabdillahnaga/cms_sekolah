@@ -128,6 +128,9 @@
         scope.querySelectorAll(':scope > .ks-tab-pane').forEach((p) => {
           p.classList.toggle('active', p.id === id);
         });
+        document.querySelectorAll('[data-banner-tab]').forEach((grp) => {
+          grp.classList.toggle('active', grp.dataset.bannerTab === id);
+        });
       });
     });
   });
@@ -540,7 +543,20 @@
         if (!res.ok) throw new Error(json?.error?.message || 'Gagal mengunggah gambar.');
         if (targetEl) targetEl.value = json.data.url;
         if (previewEl) previewEl.src = json.data.url;
-        if (statusEl) statusEl.textContent = `Berhasil (${Math.round(json.data.size_bytes / 1024)} KB): ${json.data.url}`;
+        let ogNote = '';
+        const ogTargetId = input.dataset.ogTarget || '';
+        const ogTargetEl = ogTargetId ? document.getElementById(ogTargetId) : null;
+        if (ogTargetEl && typeof window.buildAndUploadWatermarkedOg === 'function') {
+          try {
+            if (statusEl) statusEl.textContent = 'Membuat thumbnail Open Graph 1200x630 berwatermark...';
+            const ogUrl = await window.buildAndUploadWatermarkedOg(file);
+            if (ogUrl) {
+              ogTargetEl.value = ogUrl;
+              ogNote = ' + OG berwatermark siap';
+            }
+          } catch (_) {}
+        }
+        if (statusEl) statusEl.textContent = `Berhasil (${Math.round(json.data.size_bytes / 1024)} KB${ogNote}): ${json.data.url}`;
       } catch (err) {
         if (statusEl) statusEl.textContent = `Gagal: ${err.message}`;
       }
@@ -837,6 +853,7 @@
           <div><label>Status</label><select name="status">${optSel(d.status,'published','Terbit')}${optSel(d.status,'draft','Draf')}${optSel(d.status,'archived','Arsip')}</select></div>
         </div>
         <div class="mb-3"><label>URL Sampul</label><input name="cover_url" value="${escHtml(d.cover)}" /></div>
+        <div class="mb-3"><label>URL Thumbnail OG (Opsional)</label><input name="og_image_url" value="${escHtml(d.og || '')}" placeholder="Otomatis jika dikosongkan" /></div>
         <div class="mb-3"><label>Embed Video YouTube (Opsional)</label><input name="video_embed_url" value="${escHtml(d.video)}" /></div>
         <div class="mb-3"><label>Deskripsi</label><textarea name="description" rows="3">${escHtml(d.description)}</textarea></div>
       `;
@@ -1035,4 +1052,168 @@
       setTimeout(() => window.swalNotify(errAlert.textContent.trim(), 'error', { title: 'Perhatian', timer: 0 }), 100);
     }
   })();
+
+  // 19. Client-Side 1200x630 Watermarked Open Graph (OG) Thumbnail Generator
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function loadHtmlImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  window.buildAndUploadWatermarkedOg = async function (sourceFileOrUrl) {
+    const W = 1200, H = 630;
+    const brandName = (document.querySelector('meta[name="brand-name"]')?.content || 'KABAR SDUBA').trim();
+    const schoolName = (document.querySelector('meta[name="school-name"]')?.content || 'SD Negeri 2 Baderan').trim();
+    const brandLogoUrl = (document.querySelector('meta[name="brand-logo"]')?.content || '').trim();
+
+    let srcW = 0, srcH = 0, drawable = null, cleanup = null;
+    if (typeof sourceFileOrUrl === 'string') {
+      const img = await loadHtmlImage(sourceFileOrUrl);
+      srcW = img.naturalWidth || img.width;
+      srcH = img.naturalHeight || img.height;
+      drawable = img;
+    } else {
+      const bmp = await createImageBitmap(sourceFileOrUrl);
+      srcW = bmp.width;
+      srcH = bmp.height;
+      drawable = bmp;
+      cleanup = () => bmp.close();
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Fill soft pastel base
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, '#eae8fd');
+    bgGrad.addColorStop(1, '#e5f7fa');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Center-crop photo (cover mode)
+    const scale = Math.max(W / srcW, H / srcH);
+    const drawW = srcW * scale;
+    const drawH = srcH * scale;
+    ctx.drawImage(drawable, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+    if (cleanup) cleanup();
+
+    // Subtle dark gradient scrim along bottom for crystal-clear watermark readability
+    const scrim = ctx.createLinearGradient(0, H - 175, 0, H);
+    scrim.addColorStop(0, 'rgba(20, 18, 36, 0)');
+    scrim.addColorStop(1, 'rgba(20, 18, 36, 0.72)');
+    ctx.fillStyle = scrim;
+    ctx.fillRect(0, H - 175, W, 175);
+
+    // Subtle top-right translucent corner watermark
+    ctx.save();
+    ctx.font = '700 18px Poppins, system-ui, sans-serif';
+    const topTxt = brandName.toUpperCase();
+    const topW = ctx.measureText(topTxt).width + 34;
+    drawRoundedRect(ctx, W - topW - 28, 24, topW, 38, 10);
+    ctx.fillStyle = 'rgba(28, 25, 48, 0.54)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(topTxt, W - topW - 11, 43);
+    ctx.restore();
+
+    // Bottom-left school & brand stamp with logo
+    let textX = 36;
+    if (brandLogoUrl) {
+      try {
+        const lg = await loadHtmlImage(brandLogoUrl);
+        drawRoundedRect(ctx, 32, H - 78, 48, 48, 10);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.fill();
+        ctx.drawImage(lg, 38, H - 72, 36, 36);
+        textX = 94;
+      } catch (_) {}
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 24px Poppins, system-ui, sans-serif';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(brandName, textX, H - 54);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+    ctx.font = '500 16px Poppins, system-ui, sans-serif';
+    ctx.fillText(schoolName, textX, H - 30);
+
+    // Bottom-right vibrant accent pill watermark
+    ctx.save();
+    ctx.font = '700 17px Poppins, system-ui, sans-serif';
+    const wmTxt = brandName.toUpperCase();
+    const pillW = ctx.measureText(wmTxt).width + 44;
+    const px = W - pillW - 32;
+    const py = H - 72;
+    drawRoundedRect(ctx, px, py, pillW, 40, 10);
+    ctx.fillStyle = 'rgba(115, 103, 240, 0.94)';
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.beginPath();
+    ctx.arc(px + 18, py + 20, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(wmTxt, px + 30, py + 20);
+    ctx.restore();
+
+    // Crisp accent line along bottom edge
+    ctx.fillStyle = '#7367f0';
+    ctx.fillRect(0, H - 8, W, 8);
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.84));
+    if (!blob) throw new Error('Gagal menghasilkan gambar OG.');
+
+    const ogFile = new File([blob], `og-${Date.now()}.jpg`, { type: 'image/jpeg' });
+    const fd = new FormData();
+    fd.append('file', ogFile);
+    fd.append('folder', 'og');
+    const res = await fetch('/api/v1/admin/media/upload', {
+      method: 'POST',
+      headers: { 'X-CSRF-Token': CSRF() },
+      body: fd,
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json?.error?.message || 'Gagal mengunggah thumbnail OG.');
+    return json.data.url;
+  };
+
+  window.generateOgFromCover = async function (coverInputId, ogInputId, statusElId) {
+    const coverEl = document.getElementById(coverInputId);
+    const ogEl = document.getElementById(ogInputId);
+    const stEl = document.getElementById(statusElId);
+    const src = (coverEl?.value || '').trim();
+    if (!src) {
+      if (window.swalNotify) window.swalNotify('Unggah atau isi URL gambar sampul terlebih dahulu.', 'warning');
+      return;
+    }
+    try {
+      if (stEl) stEl.textContent = 'Membuat thumbnail OG 1200x630 berwatermark...';
+      const url = await window.buildAndUploadWatermarkedOg(src);
+      if (ogEl) ogEl.value = url;
+      if (stEl) stEl.textContent = `Thumbnail OG berwatermark siap: ${url}`;
+      if (window.swalNotify) window.swalNotify('Thumbnail Open Graph berwatermark berhasil dibuat.', 'success', { timer: 1900 });
+    } catch (err) {
+      if (stEl) stEl.textContent = `Gagal membuat OG: ${err.message}`;
+      if (window.swalNotify) window.swalNotify(err.message || 'Gagal membuat thumbnail OG.', 'error');
+    }
+  };
 })();
