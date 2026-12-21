@@ -222,14 +222,28 @@ impl NewsItem {
     }
     pub fn og_image(&self) -> &str {
         let og = self.og_image_url.trim();
-        if !og.is_empty() {
+        let og_low = og.to_ascii_lowercase();
+        if !og.is_empty() && !og_low.ends_with(".webp") && !og_low.ends_with(".svg") {
             return og;
         }
         let cov = self.cover_url.trim();
-        if cov.starts_with("/media/") || cov.starts_with("http://") || cov.starts_with("https://") {
+        let cov_low = cov.to_ascii_lowercase();
+        if (cov_low.ends_with(".jpg") || cov_low.ends_with(".jpeg") || cov_low.ends_with(".png"))
+            && (cov.starts_with("/media/") || cov.starts_with("http://") || cov.starts_with("https://"))
+        {
             return cov;
         }
-        "/static/img/og/berita.jpg"
+        "/static/img/og/berita.jpg?v=27"
+    }
+    pub fn og_image_abs(&self, base_url: &str) -> String {
+        resolve_abs_url(base_url, self.og_image())
+    }
+    pub fn og_image_mime(&self) -> &'static str {
+        if self.og_image().to_ascii_lowercase().contains(".png") {
+            "image/png"
+        } else {
+            "image/jpeg"
+        }
     }
     pub fn has_category(&self, id: impl std::borrow::Borrow<Uuid>) -> bool {
         self.category_id.as_ref() == Some(id.borrow())
@@ -286,14 +300,28 @@ pub struct Gallery {
 impl Gallery {
     pub fn og_image(&self) -> &str {
         let og = self.og_image_url.trim();
-        if !og.is_empty() {
+        let og_low = og.to_ascii_lowercase();
+        if !og.is_empty() && !og_low.ends_with(".webp") && !og_low.ends_with(".svg") {
             return og;
         }
         let cov = self.cover_url.trim();
-        if cov.starts_with("/media/") || cov.starts_with("http://") || cov.starts_with("https://") {
+        let cov_low = cov.to_ascii_lowercase();
+        if (cov_low.ends_with(".jpg") || cov_low.ends_with(".jpeg") || cov_low.ends_with(".png"))
+            && (cov.starts_with("/media/") || cov.starts_with("http://") || cov.starts_with("https://"))
+        {
             return cov;
         }
-        "/static/img/og/galeri.jpg"
+        "/static/img/og/galeri.jpg?v=27"
+    }
+    pub fn og_image_abs(&self, base_url: &str) -> String {
+        resolve_abs_url(base_url, self.og_image())
+    }
+    pub fn og_image_mime(&self) -> &'static str {
+        if self.og_image().to_ascii_lowercase().contains(".png") {
+            "image/png"
+        } else {
+            "image/jpeg"
+        }
     }
     pub fn cover(&self) -> &str {
         let s = self.cover_url.trim();
@@ -598,5 +626,19 @@ impl AdminStatItem {
             target_card,
             filter_val,
         }
+    }
+}
+
+
+pub fn resolve_abs_url(base_url: &str, path: &str) -> String {
+    let p = path.trim();
+    if p.starts_with("http://") || p.starts_with("https://") {
+        return p.to_string();
+    }
+    let b = base_url.trim().trim_end_matches('/');
+    if p.starts_with('/') {
+        format!("{b}{p}")
+    } else {
+        format!("{b}/{p}")
     }
 }

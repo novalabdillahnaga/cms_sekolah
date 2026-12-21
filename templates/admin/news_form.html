@@ -60,18 +60,25 @@
         <label>Gambar Sampul</label>
         <div class="ks-form-grid-2">
           <input id="coverUrlInput" name="cover_url" placeholder="Kosong = ilustrasi bawaan" value="{% if let Some(n) = item %}{{ n.cover_url }}{% endif %}" />
-          <input type="file" accept="image/*" data-webp-upload data-folder="news" data-target-input="coverUrlInput" data-og-target="ogImageUrlInput" data-status-el="coverUploadStatus" />
+          <input type="file" accept="image/*" data-webp-upload data-folder="news" data-target-input="coverUrlInput" data-og-target="ogImageUrlInput" data-og-preview="ogPreviewImg" data-status-el="coverUploadStatus" />
         </div>
         <div id="coverUploadStatus" class="field-hint">Foto otomatis dikompresi WebP sekaligus dibuatkan thumbnail OG 1200x630 berwatermark.</div>
       </div>
 
       <div class="mb-3">
-        <label>Thumbnail Share / Open Graph (Otomatis Berwatermark)</label>
+        <label>Thumbnail Share / Open Graph (1200&times;630 JPEG Otomatis Berwatermark)</label>
         <div class="ks-form-grid-2">
-          <input id="ogImageUrlInput" name="og_image_url" placeholder="Otomatis dari gambar sampul atau default OG" value="{% if let Some(n) = item %}{{ n.og_image_url }}{% endif %}" />
-          <button type="button" class="btn btn-label-primary btn-sm" onclick="generateOgFromCover('coverUrlInput','ogImageUrlInput','ogGenStatus')">Buat Ulang OG Berwatermark</button>
+          <input id="ogImageUrlInput" name="og_image_url" placeholder="Otomatis saat unggah sampul atau klik tombol di samping" value="{% if let Some(n) = item %}{{ n.og_image_url }}{% endif %}" />
+          <button type="button" class="btn btn-label-primary btn-sm" onclick="generateOgFromCover('coverUrlInput','ogImageUrlInput','ogGenStatus','ogPreviewImg')">Buat Ulang OG Berwatermark</button>
         </div>
-        <div id="ogGenStatus" class="field-hint">Ditampilkan sebagai thumbnail saat tautan berita dibagikan ke WhatsApp, Facebook, X, atau Telegram.</div>
+        <div id="ogGenStatus" class="field-hint">Format JPEG (&lt; 260 KB) agar tampil optimal di WhatsApp, Facebook, X, dan Telegram.</div>
+        <div class="ks-og-preview-card mt-2">
+          <img id="ogPreviewImg" src="{% if let Some(n) = item %}{{ n.og_image() }}{% else %}/static/img/og/berita.jpg?v=27{% endif %}" alt="Pratinjau Thumbnail Open Graph" />
+          <div class="ks-og-preview-meta">
+            <span class="badge b-indigo">Pratinjau Share WA &amp; Facebook</span>
+            <span class="text-muted" style="font-size:11.2px;">Thumbnail ini otomatis disematkan pada metadata Open Graph (<code>og:image</code>) ketika tautan berita dibagikan.</span>
+          </div>
+        </div>
       </div>
 
       <div class="mb-3">

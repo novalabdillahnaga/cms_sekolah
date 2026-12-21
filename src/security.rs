@@ -177,7 +177,18 @@ pub fn strip_jpeg_exif(input: &[u8]) -> Vec<u8> {
             out.extend_from_slice(&input[i..]);
             break;
         }
+        while i + 1 < input.len() && input[i + 1] == 0xFF {
+            i += 1;
+        }
+        if i + 1 >= input.len() {
+            break;
+        }
         let marker = input[i + 1];
+        if marker == 0x01 || (0xD0..=0xD8).contains(&marker) {
+            out.extend_from_slice(&input[i..i + 2]);
+            i += 2;
+            continue;
+        }
         // SOS (Start of Scan) — salin sisa stream gambar utuh
         if marker == 0xDA {
             out.extend_from_slice(&input[i..]);

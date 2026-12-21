@@ -7,15 +7,18 @@
   <meta property="og:title" content="{{ page_title }}" />
   <meta property="og:description" content="{{ meta_description }}" />
   <meta property="og:url" content="{{ site.base_url }}/berita/{{ item.slug }}" />
-  <meta property="og:image" content="{{ site.base_url }}{{ item.og_image() }}" />
+  <meta property="og:image" content="{{ item.og_image_abs(site.base_url.as_str()) }}" />
+  <meta property="og:image:secure_url" content="{{ item.og_image_abs(site.base_url.as_str()) }}" />
+  <meta property="og:image:type" content="{{ item.og_image_mime() }}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="{{ item.title }}" />
   <meta property="article:author" content="{{ item.author_name }}" />
+  <link itemprop="thumbnailUrl" href="{{ item.og_image_abs(site.base_url.as_str()) }}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{{ page_title }}" />
   <meta name="twitter:description" content="{{ meta_description }}" />
-  <meta name="twitter:image" content="{{ site.base_url }}{{ item.og_image() }}" />
+  <meta name="twitter:image" content="{{ item.og_image_abs(site.base_url.as_str()) }}" />
 {% endblock %}
 {% block head_extra %}
 <script type="application/ld+json">
@@ -23,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "NewsArticle",
   "headline": "{{ item.title }}",
-  "image": "{{ site.base_url }}{{ item.og_image() }}",
+  "image": "{{ item.og_image_abs(site.base_url.as_str()) }}",
   "author": { "@type": "Person", "name": "{{ item.author_name }}" },
   "publisher": { "@type": "Organization", "name": "{{ profile.school_name }}" }
 }

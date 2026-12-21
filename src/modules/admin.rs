@@ -120,7 +120,7 @@ pub async fn news_list(State(state): State<AppState>, jar: CookieJar) -> Result<
     let stats = vec![
         AdminStatItem::filter_card("Total Berita", items.len().to_string(), "Semua status", "primary", "doc", "tblNewsCard", ""),
         AdminStatItem::filter_card("Terbit Publik", pub_cnt.to_string(), "Tayang di portal", "success", "check", "tblNewsCard", "published"),
-        AdminStatItem::filter_card("Draf & Review", draft_cnt.to_string(), "Belum tayang", "warning", "clock", "tblNewsCard", "draft"),
+        AdminStatItem::filter_card("Draf & Review", draft_cnt.to_string(), "Belum tayang", "warning", "clock", "tblNewsCard", "draft|review"),
         AdminStatItem::static_card("Kategori Aktif", categories.len().to_string(), "Topik berita", "info", "tag"),
     ];
     Ok(HtmlTemplate(AdminNewsListTemplate {
@@ -431,7 +431,7 @@ pub async fn announcements_page(State(state): State<AppState>, jar: CookieJar) -
         AdminStatItem::filter_card("Total Pengumuman", items.len().to_string(), "Semua data", "primary", "doc", "tblAnnCard", ""),
         AdminStatItem::static_card("Masih Berlaku", active_cnt.to_string(), "Aktif tayang", "success", "check"),
         AdminStatItem::static_card("Disematkan (Pin)", pinned_cnt.to_string(), "Posisi teratas", "info", "star"),
-        AdminStatItem::filter_card("Penting / Mendesak", urgent_cnt.to_string(), "Prioritas tinggi", "warning", "clock", "tblAnnCard", "penting"),
+        AdminStatItem::filter_card("Penting / Mendesak", urgent_cnt.to_string(), "Prioritas tinggi", "warning", "clock", "tblAnnCard", "penting|mendesak"),
     ];
     Ok(HtmlTemplate(AdminAnnouncementsTemplate {
         active_menu: "pengumuman",
@@ -820,7 +820,7 @@ pub async fn achievements_page(State(state): State<AppState>, jar: CookieJar) ->
     let stats = vec![
         AdminStatItem::filter_card("Total Prestasi", items.len().to_string(), "Semua data", "primary", "trophy", "tblAchCard", ""),
         AdminStatItem::filter_card("Tayang Publik", pub_cnt.to_string(), "Tampil di web", "info", "check", "tblAchCard", "published"),
-        AdminStatItem::filter_card("Izin Aman", ver_cnt.to_string(), "Sesuai UU PDP", "success", "shield", "tblAchCard", "verified"),
+        AdminStatItem::filter_card("Izin Aman", ver_cnt.to_string(), "Sesuai UU PDP", "success", "shield", "tblAchCard", "verified|not_required"),
         AdminStatItem::filter_card("Menunggu Izin", pend_cnt.to_string(), "Perlu verifikasi", "warning", "clock", "tblAchCard", "pending"),
     ];
     Ok(HtmlTemplate(AdminAchievementsTemplate {
@@ -1799,9 +1799,9 @@ pub async fn audit_page(State(state): State<AppState>, jar: CookieJar) -> Result
     let io_cnt = logs.iter().filter(|l| l.action == "IMPORT" || l.action == "EXPORT").count();
     let stats = vec![
         AdminStatItem::filter_card("Log Tampil", logs.len().to_string(), "Aktivitas terbaru", "primary", "shield", "tblAuditCard", ""),
-        AdminStatItem::filter_card("Tambah & Ubah", mut_cnt.to_string(), "Perubahan data", "success", "edit", "tblAuditCard", "UPDATE"),
-        AdminStatItem::filter_card("Hapus Data", del_cnt.to_string(), "Satuan & massal", "warning", "clock", "tblAuditCard", "DELETE"),
-        AdminStatItem::filter_card("Impor / Ekspor", io_cnt.to_string(), "Operasi massal", "info", "download", "tblAuditCard", "EXPORT"),
+        AdminStatItem::filter_card("Tambah & Ubah", mut_cnt.to_string(), "Perubahan data", "success", "edit", "tblAuditCard", "CREATE|UPDATE|UPLOAD|PUBLISH|MODERATE"),
+        AdminStatItem::filter_card("Hapus Data", del_cnt.to_string(), "Satuan & massal", "warning", "clock", "tblAuditCard", "DELETE|BULK_DELETE"),
+        AdminStatItem::filter_card("Impor / Ekspor", io_cnt.to_string(), "Operasi massal", "info", "download", "tblAuditCard", "IMPORT|EXPORT"),
     ];
     Ok(HtmlTemplate(AdminAuditTemplate {
         active_menu: "audit",

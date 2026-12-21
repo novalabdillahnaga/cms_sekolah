@@ -5,8 +5,10 @@ pub mod auth;
 pub mod public;
 
 use std::collections::HashMap;
+use axum::http::HeaderMap;
 use sqlx::PgPool;
 use crate::{
+    middleware::resolve_public_base_url,
     errors::AppError,
     models::{SchoolProfile, SiteMeta},
     state::AppState,
@@ -116,4 +118,11 @@ pub async fn load_site_meta(state: &AppState) -> SiteMeta {
         last_backup_at: g("last_backup_at", "Belum dijadwalkan"),
         base_url: state.config.base_url.clone(),
     }
+}
+
+
+pub async fn load_site_meta_req(state: &AppState, headers: &HeaderMap) -> SiteMeta {
+    let mut meta = load_site_meta(state).await;
+    meta.base_url = resolve_public_base_url(&state.config.base_url, headers);
+    meta
 }

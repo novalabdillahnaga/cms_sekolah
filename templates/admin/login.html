@@ -6,8 +6,8 @@
   <title>Masuk Pengelola | {{ site.brand_name }}</title>
   <link rel="icon" type="image/png" href="{{ site.favicon_url }}" />
   <script>try{var t=localStorage.getItem('vx_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="/static/css/style.css?v=2.6" />
-  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.6" />
+  <link rel="stylesheet" href="/static/css/style.css?v=2.7" />
+  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.7" />
 </head>
 <body>
   <div class="auth-cover-shell ks-auth-full">
@@ -35,10 +35,17 @@
     <!-- Right Login Form Panel -->
     <div class="auth-cover-right">
       <div class="auth-form-box">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
-          <div style="display:flex;align-items:center;gap:11px;" title="{{ site.brand_name }}">
+        <div class="ks-auth-mobile-school">
+          <img src="{{ site.school_logo_url }}" alt="Logo {{ site.school_name }}" />
+          <div style="min-width:0;">
+            <div class="fw-700 text-heading" style="font-size:12.5px;line-height:1.2;">{{ site.school_name }}</div>
+            <div class="text-muted" style="font-size:10.5px;">{{ site.footer_note }}</div>
+          </div>
+        </div>
+        <div class="ks-auth-form-head">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;" title="{{ site.brand_name }}">
             <img class="vx-brand-logo-ks" src="{{ site.brand_logo_url }}" alt="Logo {{ site.brand_name }}" />
-            <span class="vx-brand-text" style="font-size:17px;">{{ site.brand_name }}</span>
+            <span class="vx-brand-text" style="font-size:16.5px;">{{ site.brand_name }}</span>
           </div>
           <button type="button" class="vx-icon-btn" onclick="toggleTheme()" title="Ganti Tema" data-theme-btn>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -74,7 +81,7 @@
     </div>
   </div>
   <div id="swalRoot"></div>
-  <script src="/static/js/swalVuexy.js?v=2.6"></script>
-  <script src="/static/js/portal.js?v=2.6"></script>
+  <script src="/static/js/swalVuexy.js?v=2.7"></script>
+  <script src="/static/js/portal.js?v=2.7"></script>
 </body>
 </html>

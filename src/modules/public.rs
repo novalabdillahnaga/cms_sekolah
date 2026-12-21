@@ -9,9 +9,9 @@ use uuid::Uuid;
 
 use crate::{
     errors::AppError,
-    middleware::client_ip_hash,
+    middleware::{client_ip_hash, resolve_public_base_url},
     models::*,
-    modules::{load_profile, load_site_meta},
+    modules::{load_profile, load_site_meta_req},
     state::AppState,
     templates::*,
 };
@@ -50,9 +50,9 @@ pub struct NewsCommentForm {
     pub website_hp: Option<String>,
 }
 
-pub async fn home(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+pub async fn home(State(state): State<AppState>, headers: HeaderMap) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
 
     let latest_news: Vec<NewsItem> = sqlx::query_as(
         r#"
@@ -97,8 +97,8 @@ pub async fn home(State(state): State<AppState>) -> Result<impl IntoResponse, Ap
     let achievements: Vec<Achievement> = sqlx::query_as(
         r#"
         SELECT id, title, recipient_label, category, competition_name, level, year,
-			   result_rank, photo_url, og_image_url, consent_status, consent_reference, status
-		FROM achievements
+               result_rank, photo_url, og_image_url, consent_status, consent_reference, status
+        FROM achievements
         WHERE status = 'published'
         ORDER BY year DESC, created_at DESC
         LIMIT 3
@@ -148,9 +148,9 @@ pub async fn home(State(state): State<AppState>) -> Result<impl IntoResponse, Ap
     }))
 }
 
-pub async fn profile_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+pub async fn profile_page(State(state): State<AppState>, headers: HeaderMap) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let teachers: Vec<Teacher> = sqlx::query_as(
         "SELECT id, full_name, position, subject_or_duty, bio_short, photo_url, sort_order, is_published FROM teachers WHERE is_published = TRUE ORDER BY sort_order ASC, full_name ASC"
     )
@@ -173,9 +173,9 @@ pub async fn profile_page(State(state): State<AppState>) -> Result<impl IntoResp
     }))
 }
 
-pub async fn academic_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+pub async fn academic_page(State(state): State<AppState>, headers: HeaderMap) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let programs: Vec<Program> = sqlx::query_as(
         "SELECT id, title, category, summary, schedule_info, sort_order FROM programs WHERE is_published = TRUE ORDER BY sort_order ASC"
     )
@@ -204,9 +204,9 @@ pub async fn academic_page(State(state): State<AppState>) -> Result<impl IntoRes
     }))
 }
 
-pub async fn spmb_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+pub async fn spmb_page(State(state): State<AppState>, headers: HeaderMap) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let page: PageItem = sqlx::query_as(
         "SELECT id, slug, title, subtitle, content_html, meta_title, meta_description, status, updated_at FROM pages WHERE slug = 'spmb' AND status = 'published'"
     )
@@ -229,11 +229,11 @@ pub async fn spmb_page(State(state): State<AppState>) -> Result<impl IntoRespons
 }
 
 pub async fn news_list(
-    State(state): State<AppState>,
+    State(state): State<AppState>, headers: HeaderMap,
     Query(filter): Query<NewsFilter>,
 ) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let categories: Vec<NewsCategory> =
         sqlx::query_as("SELECT id, name, slug FROM news_categories ORDER BY name ASC")
             .fetch_all(&state.db)
@@ -309,7 +309,7 @@ pub async fn news_list(
 }
 
 pub async fn news_detail(
-    State(state): State<AppState>,
+    State(state): State<AppState>, headers: HeaderMap,
     Path(slug): Path<String>,
     Query(q): Query<NewsDetailQuery>,
 ) -> Result<Response, AppError> {
@@ -344,7 +344,7 @@ pub async fn news_detail(
     };
 
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let recent: Vec<NewsItem> = sqlx::query_as(
         r#"
         SELECT n.id, n.title, n.slug, n.excerpt, n.content_html, n.category_id,
@@ -452,9 +452,9 @@ pub async fn submit_news_comment(
     Ok(Redirect::to(&format!("/berita/{slug}?komentar=ok#komentar")).into_response())
 }
 
-pub async fn announcements_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+pub async fn announcements_page(State(state): State<AppState>, headers: HeaderMap) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let active_items: Vec<Announcement> = sqlx::query_as(
         "SELECT id, title, slug, content_html, priority, is_pinned, status, published_at, expires_at, created_at FROM announcements WHERE status = 'published' AND (expires_at IS NULL OR expires_at > NOW()) ORDER BY is_pinned DESC, published_at DESC NULLS LAST"
     )
@@ -477,9 +477,9 @@ pub async fn announcements_page(State(state): State<AppState>) -> Result<impl In
     }))
 }
 
-pub async fn events_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+pub async fn events_page(State(state): State<AppState>, headers: HeaderMap) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let upcoming: Vec<EventItem> = sqlx::query_as(
         "SELECT id, title, description, location, category, start_at, end_at, status FROM events WHERE status = 'published' AND end_at >= NOW() ORDER BY start_at ASC LIMIT 20"
     )
@@ -503,11 +503,11 @@ pub async fn events_page(State(state): State<AppState>) -> Result<impl IntoRespo
 }
 
 pub async fn achievements_page(
-    State(state): State<AppState>,
+    State(state): State<AppState>, headers: HeaderMap,
     Query(filter): Query<AchievementFilter>,
 ) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let selected = filter.kategori.unwrap_or_default();
     let items: Vec<Achievement> = if selected.is_empty() {
         sqlx::query_as(
@@ -535,9 +535,9 @@ pub async fn achievements_page(
     }))
 }
 
-pub async fn galleries_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+pub async fn galleries_page(State(state): State<AppState>, headers: HeaderMap) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let items: Vec<Gallery> = sqlx::query_as(
         "SELECT id, title, slug, category, description, cover_url, og_image_url, video_embed_url, status, published_at FROM galleries WHERE status = 'published' ORDER BY published_at DESC"
     )
@@ -555,11 +555,11 @@ pub async fn galleries_page(State(state): State<AppState>) -> Result<impl IntoRe
 }
 
 pub async fn gallery_detail(
-    State(state): State<AppState>,
+    State(state): State<AppState>, headers: HeaderMap,
     Path(slug): Path<String>,
 ) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let gallery: Gallery = sqlx::query_as(
         "SELECT id, title, slug, category, description, cover_url, og_image_url, video_embed_url, status, published_at FROM galleries WHERE slug = $1 AND status = 'published'"
     )
@@ -586,9 +586,9 @@ pub async fn gallery_detail(
     }))
 }
 
-pub async fn student_works_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+pub async fn student_works_page(State(state): State<AppState>, headers: HeaderMap) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let items: Vec<StudentWork> = sqlx::query_as(
         "SELECT id, title, category, student_attribution, class_label, description, media_url, og_image_url, consent_status, consent_reference, status FROM student_works WHERE status = 'published' AND consent_status = 'verified' ORDER BY created_at DESC"
     )
@@ -605,9 +605,9 @@ pub async fn student_works_page(State(state): State<AppState>) -> Result<impl In
     }))
 }
 
-pub async fn documents_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+pub async fn documents_page(State(state): State<AppState>, headers: HeaderMap) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let items: Vec<DocumentItem> = sqlx::query_as(
         "SELECT id, title, category, description, doc_year, file_ext, file_size_bytes, storage_rel_path, download_count, status FROM documents WHERE status = 'published' ORDER BY doc_year DESC, created_at DESC"
     )
@@ -624,9 +624,9 @@ pub async fn documents_page(State(state): State<AppState>) -> Result<impl IntoRe
     }))
 }
 
-pub async fn services_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+pub async fn services_page(State(state): State<AppState>, headers: HeaderMap) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let (docs_count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM documents WHERE status = 'published'")
         .fetch_one(&state.db)
         .await?;
@@ -679,7 +679,7 @@ pub async fn download_document(
     Ok((StatusCode::OK, headers).into_response())
 }
 
-pub async fn contact_page(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+pub async fn contact_page(State(state): State<AppState>, headers: HeaderMap) -> Result<impl IntoResponse, AppError> {
     render_contact(&state, None, None).await
 }
 
@@ -765,11 +765,11 @@ async fn render_contact(
 }
 
 pub async fn search_page(
-    State(state): State<AppState>,
+    State(state): State<AppState>, headers: HeaderMap,
     Query(q): Query<SearchQuery>,
 ) -> Result<impl IntoResponse, AppError> {
     let profile = load_profile(&state.db).await?;
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let term = q.q.unwrap_or_default().trim().to_string();
 
     let results: Vec<SearchResultRow> = if term.len() >= 2 {
@@ -808,7 +808,7 @@ pub async fn search_page(
     }))
 }
 
-pub async fn robots_txt(State(state): State<AppState>) -> impl IntoResponse {
+pub async fn robots_txt(State(state): State<AppState>, headers: HeaderMap) -> impl IntoResponse {
     let body = format!(
         "User-agent: *
 Allow: /
@@ -816,13 +816,13 @@ Disallow: /admin
 Disallow: /api
 Sitemap: {}/sitemap.xml
 ",
-        state.config.base_url
+        resolve_public_base_url(&state.config.base_url, &headers)
     );
     ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], body)
 }
 
-pub async fn sitemap_xml(State(state): State<AppState>) -> impl IntoResponse {
-    let base = &state.config.base_url;
+pub async fn sitemap_xml(State(state): State<AppState>, headers: HeaderMap) -> impl IntoResponse {
+    let base = resolve_public_base_url(&state.config.base_url, &headers);
     let news_slugs: Vec<(String,)> =
         sqlx::query_as("SELECT slug FROM news WHERE status = 'published' ORDER BY published_at DESC LIMIT 200")
             .fetch_all(&state.db)
@@ -843,8 +843,8 @@ pub async fn sitemap_xml(State(state): State<AppState>) -> impl IntoResponse {
     ([(header::CONTENT_TYPE, "application/xml; charset=utf-8")], xml)
 }
 
-pub async fn rss_xml(State(state): State<AppState>) -> impl IntoResponse {
-    let base = &state.config.base_url;
+pub async fn rss_xml(State(state): State<AppState>, headers: HeaderMap) -> impl IntoResponse {
+    let base = resolve_public_base_url(&state.config.base_url, &headers);
     let items: Vec<(String, String, String)> = sqlx::query_as(
         "SELECT title, slug, excerpt FROM news WHERE status = 'published' ORDER BY published_at DESC NULLS LAST LIMIT 20"
     )
@@ -852,7 +852,7 @@ pub async fn rss_xml(State(state): State<AppState>) -> impl IntoResponse {
     .await
     .unwrap_or_default();
 
-    let site = load_site_meta(&state).await;
+    let site = load_site_meta_req(&state, &headers).await;
     let mut xml = format!(
         r#"<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{brand} — {school}</title><link>{base}</link><description>Kabar dan publikasi resmi {school}</description>"#,
         brand = site.brand_name,
