@@ -100,7 +100,7 @@ pub async fn news_list(State(state): State<AppState>, jar: CookieJar) -> Result<
     let items: Vec<NewsItem> = sqlx::query_as(
         r#"
         SELECT n.id, n.title, n.slug, n.excerpt, n.content_html, n.category_id,
-               c.name AS category_name, n.cover_url, n.seo_title, n.seo_description,
+               c.name AS category_name, n.cover_url, n.og_image_url, n.seo_title, n.seo_description,
                n.status, n.is_featured, n.published_at, n.author_name, n.created_at
         FROM news n
         LEFT JOIN news_categories c ON c.id = n.category_id
@@ -115,10 +115,19 @@ pub async fn news_list(State(state): State<AppState>, jar: CookieJar) -> Result<
             .fetch_all(&state.db)
             .await?;
 
+    let pub_cnt = items.iter().filter(|i| i.status == "published").count();
+    let draft_cnt = items.iter().filter(|i| i.status == "draft" || i.status == "review").count();
+    let stats = vec![
+        AdminStatItem::filter_card("Total Berita", items.len().to_string(), "Semua status", "primary", "doc", "tblNewsCard", ""),
+        AdminStatItem::filter_card("Terbit Publik", pub_cnt.to_string(), "Tayang di portal", "success", "check", "tblNewsCard", "published"),
+        AdminStatItem::filter_card("Draf & Review", draft_cnt.to_string(), "Belum tayang", "warning", "clock", "tblNewsCard", "draft"),
+        AdminStatItem::static_card("Kategori Aktif", categories.len().to_string(), "Topik berita", "info", "tag"),
+    ];
     Ok(HtmlTemplate(AdminNewsListTemplate {
         active_menu: "berita",
         page_title: "Kelola Berita & Kategori",
         user,
+        stats,
         site: load_site_meta(&state).await,
         items,
         categories,
@@ -163,10 +172,19 @@ pub async fn news_new_form(State(state): State<AppState>, jar: CookieJar) -> Res
             .fetch_all(&state.db)
             .await?;
 
+    let (pub_total,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM news WHERE status = 'published'").fetch_one(&state.db).await?;
+    let (draft_total,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM news WHERE status IN ('draft','review')").fetch_one(&state.db).await?;
+    let stats = vec![
+        AdminStatItem::static_card("Mode Editor", "Baru".to_string(), "Artikel baru", "primary", "edit"),
+        AdminStatItem::static_card("Berita Terbit", pub_total.to_string(), "Sudah tayang", "success", "check"),
+        AdminStatItem::static_card("Draf Tersimpan", draft_total.to_string(), "Menunggu terbit", "warning", "clock"),
+        AdminStatItem::static_card("Pilihan Kategori", categories.len().to_string(), "Topik tersedia", "info", "tag"),
+    ];
     Ok(HtmlTemplate(AdminNewsFormTemplate {
         active_menu: "berita",
         page_title: "Tulis Berita Baru",
         user,
+        stats,
         site: load_site_meta(&state).await,
         categories,
         item: None,
@@ -191,7 +209,7 @@ pub async fn news_edit_form(
     let item: NewsItem = sqlx::query_as(
         r#"
         SELECT n.id, n.title, n.slug, n.excerpt, n.content_html, n.category_id,
-               c.name AS category_name, n.cover_url, n.seo_title, n.seo_description,
+               c.name AS category_name, n.cover_url, n.og_image_url, n.seo_title, n.seo_description,
                n.status, n.is_featured, n.published_at, n.author_name, n.created_at
         FROM news n LEFT JOIN news_categories c ON c.id = n.category_id WHERE n.id = $1
         "#,
@@ -208,10 +226,25 @@ pub async fn news_edit_form(
     .fetch_all(&state.db)
     .await?;
 
+    let st_label = match item.status.as_str() {
+        "published" => "Terbit",
+        "review" => "Review",
+        "archived" => "Arsip",
+        _ => "Draf",
+    };
+    let st_tone = if item.status == "published" { "success" } else { "warning" };
+    let og_label = if !item.og_image_url.trim().is_empty() { "Khusus" } else if item.cover_url.starts_with("/media/") { "Foto Asli" } else { "Otomatis" };
+    let stats = vec![
+        AdminStatItem::static_card("Status Artikel", st_label.to_string(), "Publikasi saat ini", st_tone, "check"),
+        AdminStatItem::static_card("Riwayat Revisi", revisions.len().to_string(), "Versi tersimpan", "primary", "clock"),
+        AdminStatItem::static_card("Thumbnail OG", og_label.to_string(), "Siap dibagikan", "info", "image"),
+        AdminStatItem::static_card("Pilihan Kategori", categories.len().to_string(), "Topik tersedia", "success", "tag"),
+    ];
     Ok(HtmlTemplate(AdminNewsFormTemplate {
         active_menu: "berita",
         page_title: "Sunting Berita",
         user,
+        stats,
         site: load_site_meta(&state).await,
         categories,
         item: Some(item),
@@ -231,6 +264,7 @@ pub struct NewsFormPayload {
     pub excerpt: String,
     pub content_html: String,
     pub cover_url: Option<String>,
+    pub og_image_url: Option<String>,
     pub status: String,
     pub is_featured: Option<String>,
     pub seo_title: Option<String>,
@@ -308,11 +342,11 @@ pub async fn news_save(
             r#"
             UPDATE news SET
                 title = $1, slug = $2, excerpt = $3, content_html = $4,
-                category_id = $5, cover_url = $6, seo_title = $7, seo_description = $8,
-                status = $9, is_featured = $10,
-                published_at = COALESCE(published_at, $11),
-                updated_by = $12, updated_at = NOW()
-            WHERE id = $13
+                category_id = $5, cover_url = $6, og_image_url = $7, seo_title = $8, seo_description = $9,
+                status = $10, is_featured = $11,
+                published_at = COALESCE(published_at, $12),
+                updated_by = $13, updated_at = NOW()
+            WHERE id = $14
             "#,
         )
         .bind(title)
@@ -321,6 +355,7 @@ pub async fn news_save(
         .bind(&clean_html)
         .bind(cat_id)
         .bind(form.cover_url.unwrap_or_default().trim())
+        .bind(form.og_image_url.unwrap_or_default().trim())
         .bind(form.seo_title.unwrap_or_default().trim())
         .bind(form.seo_description.unwrap_or_default().trim())
         .bind(status)
@@ -336,8 +371,8 @@ pub async fn news_save(
         let new_id = Uuid::now_v7();
         sqlx::query(
             r#"
-            INSERT INTO news (id, title, slug, excerpt, content_html, category_id, cover_url, seo_title, seo_description, status, is_featured, published_at, author_name, created_by)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+            INSERT INTO news (id, title, slug, excerpt, content_html, category_id, cover_url, og_image_url, seo_title, seo_description, status, is_featured, published_at, author_name, created_by)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
             "#,
         )
         .bind(new_id)
@@ -347,6 +382,7 @@ pub async fn news_save(
         .bind(&clean_html)
         .bind(cat_id)
         .bind(form.cover_url.unwrap_or_default().trim())
+        .bind(form.og_image_url.unwrap_or_default().trim())
         .bind(form.seo_title.unwrap_or_default().trim())
         .bind(form.seo_description.unwrap_or_default().trim())
         .bind(status)
@@ -387,10 +423,21 @@ pub async fn announcements_page(State(state): State<AppState>, jar: CookieJar) -
     .fetch_all(&state.db)
     .await?;
 
+    let now = Utc::now();
+    let active_cnt = items.iter().filter(|a| a.expires_at.map(|e| e > now).unwrap_or(true)).count();
+    let pinned_cnt = items.iter().filter(|a| a.is_pinned).count();
+    let urgent_cnt = items.iter().filter(|a| a.priority == "mendesak" || a.priority == "penting").count();
+    let stats = vec![
+        AdminStatItem::filter_card("Total Pengumuman", items.len().to_string(), "Semua data", "primary", "doc", "tblAnnCard", ""),
+        AdminStatItem::static_card("Masih Berlaku", active_cnt.to_string(), "Aktif tayang", "success", "check"),
+        AdminStatItem::static_card("Disematkan (Pin)", pinned_cnt.to_string(), "Posisi teratas", "info", "star"),
+        AdminStatItem::filter_card("Penting / Mendesak", urgent_cnt.to_string(), "Prioritas tinggi", "warning", "clock", "tblAnnCard", "penting"),
+    ];
     Ok(HtmlTemplate(AdminAnnouncementsTemplate {
         active_menu: "pengumuman",
         page_title: "Kelola Pengumuman",
         user,
+        stats,
         site: load_site_meta(&state).await,
         items,
     })
@@ -481,10 +528,21 @@ pub async fn events_page(State(state): State<AppState>, jar: CookieJar) -> Resul
     .fetch_all(&state.db)
     .await?;
 
+    let now = Utc::now();
+    let upcoming_cnt = items.iter().filter(|e| e.end_at >= now).count();
+    let past_cnt = items.len().saturating_sub(upcoming_cnt);
+    let pub_cnt = items.iter().filter(|e| e.status == "published").count();
+    let stats = vec![
+        AdminStatItem::static_card("Total Agenda", items.len().to_string(), "Semua jadwal", "primary", "calendar"),
+        AdminStatItem::static_card("Mendatang", upcoming_cnt.to_string(), "Belum terlaksana", "info", "clock"),
+        AdminStatItem::static_card("Terlaksana", past_cnt.to_string(), "Sudah lewat", "success", "check"),
+        AdminStatItem::static_card("Tayang Publik", pub_cnt.to_string(), "Status terbit", "warning", "star"),
+    ];
     Ok(HtmlTemplate(AdminEventsTemplate {
         active_menu: "agenda",
         page_title: "Kelola Agenda",
         user,
+        stats,
         site: load_site_meta(&state).await,
         items,
     })
@@ -563,15 +621,25 @@ pub async fn galleries_page(State(state): State<AppState>, jar: CookieJar) -> Re
         return Ok(redirect_login());
     };
     let items: Vec<Gallery> = sqlx::query_as(
-        "SELECT id, title, slug, category, description, cover_url, video_embed_url, status, published_at FROM galleries ORDER BY published_at DESC"
+        "SELECT id, title, slug, category, description, cover_url, og_image_url, video_embed_url, status, published_at FROM galleries ORDER BY published_at DESC"
     )
     .fetch_all(&state.db)
     .await?;
 
+    let pub_gal = items.iter().filter(|g| g.status == "published").count();
+    let (total_photos,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM gallery_images").fetch_one(&state.db).await?;
+    let (pub_photos,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM gallery_images WHERE is_published = TRUE").fetch_one(&state.db).await?;
+    let stats = vec![
+        AdminStatItem::filter_card("Total Album", items.len().to_string(), "Semua album", "primary", "folder", "tblGalCard", ""),
+        AdminStatItem::filter_card("Album Terbit", pub_gal.to_string(), "Tayang publik", "success", "check", "tblGalCard", "published"),
+        AdminStatItem::static_card("Total Foto", total_photos.to_string(), "Tersimpan di album", "info", "image"),
+        AdminStatItem::static_card("Foto Publik", pub_photos.to_string(), "Izin terverifikasi", "warning", "shield"),
+    ];
     Ok(HtmlTemplate(AdminGalleriesTemplate {
         active_menu: "galeri",
         page_title: "Kelola Galeri & Album",
         user,
+        stats,
         site: load_site_meta(&state).await,
         items,
     })
@@ -585,6 +653,7 @@ pub struct GalleryForm {
     pub category: String,
     pub description: String,
     pub cover_url: Option<String>,
+    pub og_image_url: Option<String>,
     pub video_embed_url: Option<String>,
     pub status: String,
 }
@@ -601,7 +670,7 @@ pub async fn gallery_create(
     let status = match form.status.as_str() { "draft" | "published" | "archived" => form.status.as_str(), _ => "published" };
 
     sqlx::query(
-        "INSERT INTO galleries (id, title, slug, category, description, cover_url, video_embed_url, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)"
+        "INSERT INTO galleries (id, title, slug, category, description, cover_url, og_image_url, video_embed_url, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)"
     )
     .bind(id)
     .bind(form.title.trim())
@@ -609,6 +678,7 @@ pub async fn gallery_create(
     .bind(form.category.trim())
     .bind(form.description.trim())
     .bind(form.cover_url.unwrap_or_default().trim())
+    .bind(form.og_image_url.unwrap_or_default().trim())
     .bind(form.video_embed_url.unwrap_or_default().trim())
     .bind(status)
     .execute(&state.db)
@@ -627,7 +697,7 @@ pub async fn gallery_detail(
         return Ok(redirect_login());
     };
     let gallery: Gallery = sqlx::query_as(
-        "SELECT id, title, slug, category, description, cover_url, video_embed_url, status, published_at FROM galleries WHERE id = $1"
+        "SELECT id, title, slug, category, description, cover_url, og_image_url, video_embed_url, status, published_at FROM galleries WHERE id = $1"
     )
     .bind(id)
     .fetch_optional(&state.db)
@@ -641,10 +711,20 @@ pub async fn gallery_detail(
     .fetch_all(&state.db)
     .await?;
 
+    let pub_imgs = images.iter().filter(|i| i.is_published).count();
+    let pend_imgs = images.iter().filter(|i| !i.is_published).count();
+    let gal_st = if gallery.status == "published" { "Terbit" } else { "Draf" };
+    let stats = vec![
+        AdminStatItem::static_card("Total Foto Album", images.len().to_string(), "Di album ini", "primary", "image"),
+        AdminStatItem::static_card("Tayang Publik", pub_imgs.to_string(), "Izin aman", "success", "check"),
+        AdminStatItem::static_card("Menunggu Izin", pend_imgs.to_string(), "Belum tayang", "warning", "clock"),
+        AdminStatItem::static_card("Status Album", gal_st.to_string(), "Publikasi album", "info", "folder"),
+    ];
     Ok(HtmlTemplate(AdminGalleryDetailTemplate {
         active_menu: "galeri",
         page_title: "Kelola Foto Album",
         user,
+        stats,
         site: load_site_meta(&state).await,
         gallery,
         images,
@@ -729,15 +809,25 @@ pub async fn achievements_page(State(state): State<AppState>, jar: CookieJar) ->
         return Ok(redirect_login());
     };
     let items: Vec<Achievement> = sqlx::query_as(
-        "SELECT id, title, recipient_label, category, competition_name, level, year, result_rank, photo_url, consent_status, consent_reference, status FROM achievements ORDER BY year DESC, created_at DESC"
+        "SELECT id, title, recipient_label, category, competition_name, level, year, result_rank, photo_url, og_image_url, consent_status, consent_reference, status FROM achievements ORDER BY year DESC, created_at DESC"
     )
     .fetch_all(&state.db)
     .await?;
 
+    let pub_cnt = items.iter().filter(|a| a.status == "published").count();
+    let ver_cnt = items.iter().filter(|a| a.consent_status == "verified" || a.consent_status == "not_required").count();
+    let pend_cnt = items.iter().filter(|a| a.consent_status == "pending").count();
+    let stats = vec![
+        AdminStatItem::filter_card("Total Prestasi", items.len().to_string(), "Semua data", "primary", "trophy", "tblAchCard", ""),
+        AdminStatItem::filter_card("Tayang Publik", pub_cnt.to_string(), "Tampil di web", "info", "check", "tblAchCard", "published"),
+        AdminStatItem::filter_card("Izin Aman", ver_cnt.to_string(), "Sesuai UU PDP", "success", "shield", "tblAchCard", "verified"),
+        AdminStatItem::filter_card("Menunggu Izin", pend_cnt.to_string(), "Perlu verifikasi", "warning", "clock", "tblAchCard", "pending"),
+    ];
     Ok(HtmlTemplate(AdminAchievementsTemplate {
         active_menu: "prestasi",
         page_title: "Prestasi & Privasi Anak",
         user,
+        stats,
         site: load_site_meta(&state).await,
         items,
     })
@@ -834,15 +924,25 @@ pub async fn student_works_page(State(state): State<AppState>, jar: CookieJar) -
         return Ok(redirect_login());
     };
     let items: Vec<StudentWork> = sqlx::query_as(
-        "SELECT id, title, category, student_attribution, class_label, description, media_url, consent_status, consent_reference, status FROM student_works ORDER BY created_at DESC"
+        "SELECT id, title, category, student_attribution, class_label, description, media_url, og_image_url, consent_status, consent_reference, status FROM student_works ORDER BY created_at DESC"
     )
     .fetch_all(&state.db)
     .await?;
 
+    let pub_cnt = items.iter().filter(|w| w.status == "published").count();
+    let ver_cnt = items.iter().filter(|w| w.consent_status == "verified").count();
+    let pend_cnt = items.iter().filter(|w| w.consent_status == "pending").count();
+    let stats = vec![
+        AdminStatItem::filter_card("Total Karya", items.len().to_string(), "Semua kiriman", "primary", "edit", "tblWorksCard", ""),
+        AdminStatItem::filter_card("Tayang Publik", pub_cnt.to_string(), "Tampil di galeri", "info", "check", "tblWorksCard", "published"),
+        AdminStatItem::filter_card("Izin Terverifikasi", ver_cnt.to_string(), "Sesuai UU PDP", "success", "shield", "tblWorksCard", "verified"),
+        AdminStatItem::filter_card("Menunggu Izin", pend_cnt.to_string(), "Perlu konfirmasi", "warning", "clock", "tblWorksCard", "pending"),
+    ];
     Ok(HtmlTemplate(AdminStudentWorksTemplate {
         active_menu: "karya",
         page_title: "Kelola Karya Siswa",
         user,
+        stats,
         site: load_site_meta(&state).await,
         items,
     })
@@ -933,10 +1033,18 @@ pub async fn academic_page(State(state): State<AppState>, jar: CookieJar) -> Res
     let extracurriculars: Vec<Extracurricular> = sqlx::query_as("SELECT id, name, coach_name, schedule_text, description, photo_url FROM extracurriculars ORDER BY name ASC").fetch_all(&state.db).await?;
     let calendars: Vec<AcademicCalendar> = sqlx::query_as("SELECT id, academic_year, semester, title, start_date, end_date, notes FROM academic_calendars ORDER BY start_date ASC").fetch_all(&state.db).await?;
 
+    let ay = calendars.last().map(|c| c.academic_year.as_str()).unwrap_or("2026/2027");
+    let stats = vec![
+        AdminStatItem::static_card("Program Sekolah", programs.len().to_string(), "Pembiasaan & unggulan", "primary", "star"),
+        AdminStatItem::static_card("Ekstrakurikuler", extracurriculars.len().to_string(), "Bakat & minat", "info", "users"),
+        AdminStatItem::static_card("Jadwal Kalender", calendars.len().to_string(), "Agenda akademik", "success", "calendar"),
+        AdminStatItem::static_card("Tahun Ajaran", ay.to_string(), "Periode aktif", "warning", "clock"),
+    ];
     Ok(HtmlTemplate(AdminAcademicTemplate {
         active_menu: "akademik",
         page_title: "Kelola Akademik & Ekskul",
         user,
+        stats,
         site: load_site_meta(&state).await,
         programs,
         extracurriculars,
@@ -1064,10 +1172,20 @@ pub async fn spmb_form(State(state): State<AppState>, jar: CookieJar) -> Result<
     .fetch_one(&state.db)
     .await?;
 
+    let (spmb_docs,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM documents WHERE category ILIKE '%spmb%' OR title ILIKE '%spmb%'").fetch_one(&state.db).await?;
+    let prof = load_profile(&state.db).await?;
+    let st_label = if page.status == "published" { "Aktif" } else { "Draf" };
+    let stats = vec![
+        AdminStatItem::static_card("Status Halaman", st_label.to_string(), "Panduan SPMB", "success", "check"),
+        AdminStatItem::static_card("Dokumen SPMB", spmb_docs.to_string(), "Berkas PDF terkait", "primary", "doc"),
+        AdminStatItem::static_card("Peserta Didik", prof.students_count.to_string(), "Saat ini aktif", "info", "users"),
+        AdminStatItem::static_card("Rombongan Belajar", prof.classes_count.to_string(), "Kelas tersedia", "warning", "folder"),
+    ];
     Ok(HtmlTemplate(AdminSpmbTemplate {
         active_menu: "spmb",
         page_title: "Kelola Halaman SPMB",
         user,
+        stats,
         site: load_site_meta(&state).await,
         page,
     })
@@ -1125,10 +1243,17 @@ pub async fn profile_form(State(state): State<AppState>, jar: CookieJar) -> Resu
     .fetch_all(&state.db)
     .await?;
 
+    let stats = vec![
+        AdminStatItem::static_card("Peserta Didik", profile.students_count.to_string(), "Tercatat di profil", "primary", "users"),
+        AdminStatItem::static_card("Guru & Tendik", teachers.len().to_string(), "Di direktori GTK", "info", "shield"),
+        AdminStatItem::static_card("Sarana Prasarana", facilities.len().to_string(), "Fasilitas tercatat", "success", "folder"),
+        AdminStatItem::static_card("Rombongan Belajar", profile.classes_count.to_string(), "Total rombel", "warning", "star"),
+    ];
     Ok(HtmlTemplate(AdminProfileTemplate {
         active_menu: "profil",
         page_title: "Profil, GTK & Fasilitas",
         user,
+        stats,
         site: load_site_meta(&state).await,
         profile,
         teachers,
@@ -1296,10 +1421,21 @@ pub async fn documents_page(State(state): State<AppState>, jar: CookieJar) -> Re
     .fetch_all(&state.db)
     .await?;
 
+    let total_dl: i64 = items.iter().map(|d| d.download_count).sum();
+    let total_bytes: i64 = items.iter().map(|d| d.file_size_bytes).sum();
+    let total_mb = format!("{:.1} MB", (total_bytes as f64) / (1024.0 * 1024.0));
+    let docs_2026 = items.iter().filter(|d| d.doc_year >= 2026).count();
+    let stats = vec![
+        AdminStatItem::static_card("Total Dokumen", items.len().to_string(), "Berkas PDF publik", "primary", "doc"),
+        AdminStatItem::static_card("Total Unduhan", total_dl.to_string(), "Akumulasi unduhan", "success", "download"),
+        AdminStatItem::static_card("Dokumen 2026+", docs_2026.to_string(), "Terbitan terbaru", "info", "calendar"),
+        AdminStatItem::static_card("Total Ukuran", total_mb, "Ruang penyimpanan", "warning", "folder"),
+    ];
     Ok(HtmlTemplate(AdminDocumentsTemplate {
         active_menu: "unduhan",
         page_title: "Pusat Unduhan",
         user,
+        stats,
         site: load_site_meta(&state).await,
         items,
     })
@@ -1409,10 +1545,20 @@ pub async fn messages_page(State(state): State<AppState>, jar: CookieJar) -> Res
     .fetch_all(&state.db)
     .await?;
 
+    let msg_pend = items.iter().filter(|m| m.moderation_status == "pending").count();
+    let msg_ok = items.iter().filter(|m| m.moderation_status == "approved").count();
+    let com_pend = comments.iter().filter(|c| c.moderation_status == "pending").count();
+    let stats = vec![
+        AdminStatItem::filter_card("Total Pesan", items.len().to_string(), "Buku tamu masuk", "primary", "msg", "tblMsgCard", ""),
+        AdminStatItem::filter_card("Pesan Menunggu", msg_pend.to_string(), "Perlu ditinjau", "warning", "clock", "tblMsgCard", "pending"),
+        AdminStatItem::filter_card("Pesan Disetujui", msg_ok.to_string(), "Tampil di web", "success", "check", "tblMsgCard", "approved"),
+        AdminStatItem::static_card("Komentar Pending", com_pend.to_string(), format!("Dari {} komentar", comments.len()), "info", "edit"),
+    ];
     Ok(HtmlTemplate(AdminMessagesTemplate {
         active_menu: "pesan",
         page_title: "Moderasi Pesan & Komentar",
         user,
+        stats,
         site: load_site_meta(&state).await,
         items,
         comments,
@@ -1474,10 +1620,20 @@ pub async fn settings_page(State(state): State<AppState>, jar: CookieJar) -> Res
     .fetch_all(&state.db)
     .await?;
 
+    let active_u = users.iter().filter(|u| u.is_active).count();
+    let priv_u = users.iter().filter(|u| u.role_code == "super_admin" || u.role_code == "operator").count();
+    let (srv_cnt,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM school_services WHERE is_published = TRUE").fetch_one(&state.db).await?;
+    let stats = vec![
+        AdminStatItem::static_card("Total Pengguna", users.len().to_string(), "Akun terdaftar", "primary", "users"),
+        AdminStatItem::static_card("Akun Aktif", active_u.to_string(), "Dapat login", "success", "check"),
+        AdminStatItem::static_card("Admin / Operator", priv_u.to_string(), "Akses kelola", "info", "shield"),
+        AdminStatItem::static_card("Layanan Aktif", srv_cnt.to_string(), "Tampil di portal", "warning", "link"),
+    ];
     Ok(HtmlTemplate(AdminSettingsTemplate {
         active_menu: "pengaturan",
         page_title: "Pengaturan, SEO & Pengguna",
         user,
+        stats,
         site,
         users,
     })
@@ -1638,10 +1794,20 @@ pub async fn audit_page(State(state): State<AppState>, jar: CookieJar) -> Result
     .fetch_all(&state.db)
     .await?;
 
+    let mut_cnt = logs.iter().filter(|l| matches!(l.action.as_str(), "CREATE" | "UPDATE" | "UPLOAD" | "PUBLISH" | "MODERATE")).count();
+    let del_cnt = logs.iter().filter(|l| l.action == "DELETE" || l.action == "BULK_DELETE").count();
+    let io_cnt = logs.iter().filter(|l| l.action == "IMPORT" || l.action == "EXPORT").count();
+    let stats = vec![
+        AdminStatItem::filter_card("Log Tampil", logs.len().to_string(), "Aktivitas terbaru", "primary", "shield", "tblAuditCard", ""),
+        AdminStatItem::filter_card("Tambah & Ubah", mut_cnt.to_string(), "Perubahan data", "success", "edit", "tblAuditCard", "UPDATE"),
+        AdminStatItem::filter_card("Hapus Data", del_cnt.to_string(), "Satuan & massal", "warning", "clock", "tblAuditCard", "DELETE"),
+        AdminStatItem::filter_card("Impor / Ekspor", io_cnt.to_string(), "Operasi massal", "info", "download", "tblAuditCard", "EXPORT"),
+    ];
     Ok(HtmlTemplate(AdminAuditTemplate {
         active_menu: "audit",
         page_title: "Log Audit Aktivitas",
         user,
+        stats,
         site: load_site_meta(&state).await,
         logs,
     })
@@ -1738,12 +1904,13 @@ pub async fn gallery_update(
     let status = match form.status.as_str() { "draft" | "published" | "archived" => form.status.as_str(), _ => "published" };
 
     sqlx::query(
-        "UPDATE galleries SET title = $1, category = $2, description = $3, cover_url = $4, video_embed_url = $5, status = $6 WHERE id = $7"
+        "UPDATE galleries SET title = $1, category = $2, description = $3, cover_url = $4, og_image_url = $5, video_embed_url = $6, status = $7 WHERE id = $8"
     )
     .bind(form.title.trim())
     .bind(form.category.trim())
     .bind(form.description.trim())
     .bind(form.cover_url.unwrap_or_default().trim())
+    .bind(form.og_image_url.unwrap_or_default().trim())
     .bind(form.video_embed_url.unwrap_or_default().trim())
     .bind(status)
     .bind(id)
@@ -2040,10 +2207,20 @@ pub async fn services_page(State(state): State<AppState>, jar: CookieJar) -> Res
     .fetch_all(&state.db)
     .await?;
 
+    let pub_srv = items.iter().filter(|s| s.is_published).count();
+    let ext_srv = items.iter().filter(|s| s.is_external).count();
+    let int_srv = items.len().saturating_sub(ext_srv);
+    let stats = vec![
+        AdminStatItem::static_card("Total Layanan", items.len().to_string(), "Terdaftar", "primary", "link"),
+        AdminStatItem::static_card("Tayang Publik", pub_srv.to_string(), "Aktif di halaman", "success", "check"),
+        AdminStatItem::static_card("Tautan Eksternal", ext_srv.to_string(), "Buka tab baru", "info", "star"),
+        AdminStatItem::static_card("Tautan Internal", int_srv.to_string(), "Halaman lokal", "warning", "doc"),
+    ];
     Ok(HtmlTemplate(AdminServicesTemplate {
         active_menu: "layanan",
         page_title: "Kelola Layanan Digital",
         user,
+        stats,
         site: load_site_meta(&state).await,
         items,
     })
@@ -2247,14 +2424,33 @@ pub struct LandingCopyForm {
     pub hero_cta3_label: String,
     pub hero_cta3_url: String,
     pub hero_badge_right_sub: String,
+    pub sec_search_tag: String,
+    pub sec_search_title: String,
+    pub sec_search_sub: String,
+    pub sec_stats_tag: String,
+    pub sec_stats_title: String,
+    pub sec_stats_sub: String,
+    pub sec_info_tag: String,
+    pub sec_info_title: String,
+    pub sec_info_sub: String,
+    pub sec_principal_tag: String,
+    pub sec_principal_title: String,
+    pub sec_principal_sub: String,
+    pub sec_news_tag: String,
     pub sec_news_title: String,
     pub sec_news_sub: String,
+    pub sec_prog_tag: String,
     pub sec_prog_title: String,
     pub sec_prog_sub: String,
+    pub sec_ach_tag: String,
     pub sec_ach_title: String,
     pub sec_ach_sub: String,
+    pub sec_gtk_tag: String,
     pub sec_gtk_title: String,
+    pub sec_gtk_sub: String,
+    pub faq_tag: String,
     pub faq_title: String,
+    pub faq_sub: String,
     pub faq1_q: String,
     pub faq1_a: String,
     pub faq2_q: String,
@@ -2287,14 +2483,33 @@ pub async fn settings_landing_update(
         ("hero_cta3_label", form.hero_cta3_label.trim()),
         ("hero_cta3_url", form.hero_cta3_url.trim()),
         ("hero_badge_right_sub", form.hero_badge_right_sub.trim()),
+        ("sec_search_tag", form.sec_search_tag.trim()),
+        ("sec_search_title", form.sec_search_title.trim()),
+        ("sec_search_sub", form.sec_search_sub.trim()),
+        ("sec_stats_tag", form.sec_stats_tag.trim()),
+        ("sec_stats_title", form.sec_stats_title.trim()),
+        ("sec_stats_sub", form.sec_stats_sub.trim()),
+        ("sec_info_tag", form.sec_info_tag.trim()),
+        ("sec_info_title", form.sec_info_title.trim()),
+        ("sec_info_sub", form.sec_info_sub.trim()),
+        ("sec_principal_tag", form.sec_principal_tag.trim()),
+        ("sec_principal_title", form.sec_principal_title.trim()),
+        ("sec_principal_sub", form.sec_principal_sub.trim()),
+        ("sec_news_tag", form.sec_news_tag.trim()),
         ("sec_news_title", form.sec_news_title.trim()),
         ("sec_news_sub", form.sec_news_sub.trim()),
+        ("sec_prog_tag", form.sec_prog_tag.trim()),
         ("sec_prog_title", form.sec_prog_title.trim()),
         ("sec_prog_sub", form.sec_prog_sub.trim()),
+        ("sec_ach_tag", form.sec_ach_tag.trim()),
         ("sec_ach_title", form.sec_ach_title.trim()),
         ("sec_ach_sub", form.sec_ach_sub.trim()),
+        ("sec_gtk_tag", form.sec_gtk_tag.trim()),
         ("sec_gtk_title", form.sec_gtk_title.trim()),
+        ("sec_gtk_sub", form.sec_gtk_sub.trim()),
+        ("faq_tag", form.faq_tag.trim()),
         ("faq_title", form.faq_title.trim()),
+        ("faq_sub", form.faq_sub.trim()),
         ("faq1_q", form.faq1_q.trim()),
         ("faq1_a", form.faq1_a.trim()),
         ("faq2_q", form.faq2_q.trim()),

@@ -5,9 +5,27 @@
     <div class="vx-breadcrumb mb-1">Profil / <b>Identitas, GTK &amp; Sarpras</b></div>
     <h2 class="vx-page-title">Profil Sekolah, Direktori GTK &amp; Fasilitas</h2>
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kelola identitas sekolah, data GTK, dan sarana prasarana.</p>
+    <div class="action-group mt-3 ks-banner-tab-acts active" data-banner-tab="tabIdentitas" style="gap:8px;">
+      <button type="submit" form="profileMainForm" class="btn btn-primary btn-sm">Simpan Profil</button>
+      <a href="/profil" target="_blank" class="btn btn-label-primary btn-sm">Lihat Profil Publik</a>
+    </div>
+    <div class="action-group mt-3 ks-banner-tab-acts" data-banner-tab="tabGtk" style="gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddGtk')">+ Tambah GTK</button>
+      <button type="button" class="btn btn-label-primary btn-sm" onclick="bukaModalImporMassal('gtk')">Impor Excel / CSV</button>
+      <a href="/api/v1/admin/export/gtk?format=xls" class="btn btn-sm">Ekspor Excel</a>
+      <a href="/api/v1/admin/export/gtk?format=csv" class="btn btn-sm">Ekspor CSV</a>
+    </div>
+    <div class="action-group mt-3 ks-banner-tab-acts" data-banner-tab="tabFasilitas" style="gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddFac')">+ Tambah Fasilitas</button>
+      <button type="button" class="btn btn-label-primary btn-sm" onclick="bukaModalImporMassal('fasilitas')">Impor Excel / CSV</button>
+      <a href="/api/v1/admin/export/fasilitas?format=xls" class="btn btn-sm">Ekspor Excel</a>
+      <a href="/api/v1/admin/export/fasilitas?format=csv" class="btn btn-sm">Ekspor CSV</a>
+    </div>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/facility-school.webp" alt="Profil Sekolah" />
 </div>
+
+{% include "admin/partials/stat_strip.html" %}
 
 <div>
   <div class="ks-tab-bar" data-ks-tabs>
@@ -19,7 +37,7 @@
   <!-- Tab 1: Identitas -->
   <div id="tabIdentitas" class="ks-tab-pane active">
     <div class="vx-card">
-      <form method="post" action="/admin/profil">
+      <form id="profileMainForm" method="post" action="/admin/profil">
         <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
         <input type="hidden" name="npsn" value="{{ profile.npsn }}" />
         <div class="ks-form-grid-2 mb-3">
@@ -79,10 +97,8 @@
       <div class="vx-card" id="tblGtkCard" data-simba-dt data-bulk-entity="gtk" data-per-page="25" style="margin-bottom:0;">
         <div class="filter-bar">
           <div class="filter-group filter-grid-2">
-            <input data-dt-search placeholder="Cari nama atau jabatan GTK..." style="max-width:220px;" />
-            <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('gtk')">Impor Excel/CSV</button>
-            <a href="/api/v1/admin/export/gtk?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
-            <a href="/api/v1/admin/export/gtk?format=csv" class="btn btn-sm">Ekspor CSV</a>
+            <input data-dt-search placeholder="Cari nama atau jabatan GTK..." style="max-width:240px;" />
+            <select data-dt-limit style="max-width:120px;"><option value="25" selected>25 baris</option><option value="50">50 baris</option></select>
           </div>
         </div>
         <div class="bulk-bar hidden"></div>
@@ -124,7 +140,7 @@
         <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
       </div>
 
-      <div class="vx-card" style="margin-bottom:0;">
+      <div class="vx-card" id="formAddGtk" style="margin-bottom:0;">
         <div class="vx-card-head"><h3 class="vx-card-title">Tambah Guru / Tendik</h3></div>
         <form method="post" action="/admin/profil/gtk">
           <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
@@ -153,10 +169,8 @@
       <div class="vx-card" id="tblFacCard" data-simba-dt data-bulk-entity="fasilitas" data-per-page="25" style="margin-bottom:0;">
         <div class="filter-bar">
           <div class="filter-group filter-grid-2">
-            <input data-dt-search placeholder="Cari nama fasilitas..." style="max-width:220px;" />
-            <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('fasilitas')">Impor Excel/CSV</button>
-            <a href="/api/v1/admin/export/fasilitas?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
-            <a href="/api/v1/admin/export/fasilitas?format=csv" class="btn btn-sm">Ekspor CSV</a>
+            <input data-dt-search placeholder="Cari nama fasilitas..." style="max-width:240px;" />
+            <select data-dt-limit style="max-width:120px;"><option value="25" selected>25 baris</option><option value="50">50 baris</option></select>
           </div>
         </div>
         <div class="bulk-bar hidden"></div>
@@ -192,7 +206,7 @@
         <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
       </div>
 
-      <div class="vx-card" style="margin-bottom:0;">
+      <div class="vx-card" id="formAddFac" style="margin-bottom:0;">
         <div class="vx-card-head"><h3 class="vx-card-title">Tambah Fasilitas Sekolah</h3></div>
         <form method="post" action="/admin/profil/fasilitas">
           <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />

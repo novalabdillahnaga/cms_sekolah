@@ -4,11 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ user.csrf_token }}" />
+  <meta name="brand-name" content="{{ site.brand_name }}" />
+  <meta name="school-name" content="{{ site.school_name }}" />
+  <meta name="brand-logo" content="{{ site.brand_logo_url }}" />
   <title>{{ page_title }} | {{ site.brand_name }} Admin</title>
   <link rel="icon" type="image/png" href="{{ site.favicon_url }}" />
   <script>try{var t=localStorage.getItem('vx_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="/static/css/style.css?v=2.5" />
-  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.5" />
+  <link rel="stylesheet" href="/static/css/style.css?v=2.6" />
+  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.6" />
 </head>
 <body>
   <form id="globalLogoutForm" method="post" action="/admin/logout" class="hidden">
@@ -214,7 +217,7 @@
           </div>
           <div class="vx-footer-meta">
             <span class="vx-footer-tagline">{{ site.footer_note }}</span>
-            <span class="vx-footer-ver">v2.5</span>
+            <span class="vx-footer-ver">v2.6</span>
           </div>
         </div>
       </footer>
@@ -234,8 +237,8 @@
   <div id="toastStack" class="toast-stack"></div>
   <div id="swalRoot"></div>
 
-  <script src="/static/js/swalVuexy.js?v=2.5"></script>
-  <script src="/static/js/tabularClient.js?v=2.5"></script>
-  <script src="/static/js/portal.js?v=2.5"></script>
+  <script src="/static/js/swalVuexy.js?v=2.6"></script>
+  <script src="/static/js/tabularClient.js?v=2.6"></script>
+  <script src="/static/js/portal.js?v=2.6"></script>
 </body>
 </html>

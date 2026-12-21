@@ -1,4 +1,22 @@
 {% extends "layouts/public_base.html" %}
+{% block og_meta %}
+  <link rel="canonical" href="{{ site.base_url }}/karya-siswa" />
+  <meta property="og:site_name" content="{{ site.brand_name }} — {{ profile.school_name }}" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{ page_title }}" />
+  <meta property="og:description" content="{{ meta_description }}" />
+  <meta property="og:url" content="{{ site.base_url }}/karya-siswa" />
+  <meta property="og:image" content="{{ site.base_url }}/static/img/og/karya.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="{{ page_title }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ page_title }}" />
+  <meta name="twitter:description" content="{{ meta_description }}" />
+  <meta name="twitter:image" content="{{ site.base_url }}/static/img/og/karya.jpg" />
+{% endblock %}
 {% block content %}
 <section class="lp-page-header">
   <div class="lp-page-header-inner">

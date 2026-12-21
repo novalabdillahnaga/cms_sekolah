@@ -6,16 +6,20 @@
     <h2 class="vx-page-title">{{ page_title }}</h2>
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Lengkapi judul, kategori, gambar sampul, dan isi berita.</p>
     <div class="action-group mt-3" style="gap:8px;">
+      <button type="submit" form="newsMainForm" class="btn btn-primary btn-sm">Simpan Berita</button>
       <a href="/admin/berita" class="btn btn-label-primary btn-sm">Kembali</a>
+      {% if let Some(n) = item %}{% if n.status == "published" %}<a href="/berita/{{ n.slug }}" target="_blank" class="btn btn-sm">Lihat Publik</a>{% endif %}{% endif %}
     </div>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/simba-admin-work.webp" alt="Tulis Berita" />
 </div>
 
+{% include "admin/partials/stat_strip.html" %}
+
 <div class="ks-admin-split">
   <div class="vx-card" style="margin-bottom:0;">
     {% if let Some(err) = error %}<div class="ks-alert ks-alert-danger">{{ err }}</div>{% endif %}
-    <form method="post" action="/admin/berita">
+    <form id="newsMainForm" method="post" action="/admin/berita">
       <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
       {% if let Some(n) = item %}<input type="hidden" name="id" value="{{ n.id }}" />{% endif %}
 
@@ -56,9 +60,18 @@
         <label>Gambar Sampul</label>
         <div class="ks-form-grid-2">
           <input id="coverUrlInput" name="cover_url" placeholder="Kosong = ilustrasi bawaan" value="{% if let Some(n) = item %}{{ n.cover_url }}{% endif %}" />
-          <input type="file" accept="image/*" data-webp-upload data-folder="news" data-target-input="coverUrlInput" data-status-el="coverUploadStatus" />
+          <input type="file" accept="image/*" data-webp-upload data-folder="news" data-target-input="coverUrlInput" data-og-target="ogImageUrlInput" data-status-el="coverUploadStatus" />
         </div>
-        <div id="coverUploadStatus" class="field-hint">Opsional. Jika kosong, tampilan publik memakai ilustrasi bawaan.</div>
+        <div id="coverUploadStatus" class="field-hint">Foto otomatis dikompresi WebP sekaligus dibuatkan thumbnail OG 1200x630 berwatermark.</div>
+      </div>
+
+      <div class="mb-3">
+        <label>Thumbnail Share / Open Graph (Otomatis Berwatermark)</label>
+        <div class="ks-form-grid-2">
+          <input id="ogImageUrlInput" name="og_image_url" placeholder="Otomatis dari gambar sampul atau default OG" value="{% if let Some(n) = item %}{{ n.og_image_url }}{% endif %}" />
+          <button type="button" class="btn btn-label-primary btn-sm" onclick="generateOgFromCover('coverUrlInput','ogImageUrlInput','ogGenStatus')">Buat Ulang OG Berwatermark</button>
+        </div>
+        <div id="ogGenStatus" class="field-hint">Ditampilkan sebagai thumbnail saat tautan berita dibagikan ke WhatsApp, Facebook, X, atau Telegram.</div>
       </div>
 
       <div class="mb-3">

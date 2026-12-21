@@ -68,6 +68,17 @@ pub mod filters {
     pub fn plain_edit<T: AsRef<str>>(html: T) -> askama::Result<String> {
         Ok(crate::security::html_to_plain_editor(html.as_ref()))
     }
+
+    pub fn urlencode<T: AsRef<str>>(input: T) -> askama::Result<String> {
+        let mut out = String::new();
+        for b in input.as_ref().bytes() {
+            match b {
+                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
+                _ => out.push_str(&format!("%{:02X}", b)),
+            }
+        }
+        Ok(out)
+    }
 }
 
 // ======================= PUBLIC TEMPLATES =======================
@@ -316,6 +327,7 @@ pub struct AdminNewsListTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub items: Vec<NewsItem>,
     pub categories: Vec<NewsCategory>,
 }
@@ -327,6 +339,7 @@ pub struct AdminNewsFormTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub categories: Vec<NewsCategory>,
     pub item: Option<NewsItem>,
     pub revisions: Vec<NewsRevision>,
@@ -340,6 +353,7 @@ pub struct AdminAnnouncementsTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub items: Vec<Announcement>,
 }
 
@@ -350,6 +364,7 @@ pub struct AdminEventsTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub items: Vec<EventItem>,
 }
 
@@ -360,6 +375,7 @@ pub struct AdminGalleriesTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub items: Vec<Gallery>,
 }
 
@@ -370,6 +386,7 @@ pub struct AdminGalleryDetailTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub gallery: Gallery,
     pub images: Vec<GalleryImage>,
 }
@@ -381,6 +398,7 @@ pub struct AdminAchievementsTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub items: Vec<Achievement>,
 }
 
@@ -391,6 +409,7 @@ pub struct AdminStudentWorksTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub items: Vec<StudentWork>,
 }
 
@@ -401,6 +420,7 @@ pub struct AdminAcademicTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub programs: Vec<Program>,
     pub extracurriculars: Vec<Extracurricular>,
     pub calendars: Vec<AcademicCalendar>,
@@ -413,6 +433,7 @@ pub struct AdminSpmbTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub page: PageItem,
 }
 
@@ -423,6 +444,7 @@ pub struct AdminProfileTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub profile: SchoolProfile,
     pub teachers: Vec<Teacher>,
     pub facilities: Vec<Facility>,
@@ -435,6 +457,7 @@ pub struct AdminDocumentsTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub items: Vec<DocumentItem>,
 }
 
@@ -445,6 +468,7 @@ pub struct AdminMessagesTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub items: Vec<ContactMessage>,
     pub comments: Vec<NewsCommentAdminRow>,
 }
@@ -456,6 +480,7 @@ pub struct AdminServicesTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub items: Vec<SchoolService>,
 }
 
@@ -466,6 +491,7 @@ pub struct AdminSettingsTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub users: Vec<UserRow>,
 }
 
@@ -476,5 +502,6 @@ pub struct AdminAuditTemplate {
     pub page_title: &'static str,
     pub user: AuthUser,
     pub site: SiteMeta,
+    pub stats: Vec<AdminStatItem>,
     pub logs: Vec<AuditLogRow>,
 }

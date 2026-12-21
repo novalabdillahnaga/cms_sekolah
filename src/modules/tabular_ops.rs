@@ -485,7 +485,7 @@ pub async fn export_entity_data(
     let resp = match entity.as_str() {
         "berita" => {
             let items: Vec<NewsItem> = sqlx::query_as(
-                "SELECT n.id, n.title, n.slug, n.excerpt, n.content_html, n.category_id, c.name AS category_name, n.cover_url, n.seo_title, n.seo_description, n.status, n.is_featured, n.published_at, n.author_name, n.created_at FROM news n LEFT JOIN news_categories c ON c.id = n.category_id ORDER BY n.created_at DESC LIMIT 500"
+                "SELECT n.id, n.title, n.slug, n.excerpt, n.content_html, n.category_id, c.name AS category_name, n.cover_url, n.og_image_url, n.seo_title, n.seo_description, n.status, n.is_featured, n.published_at, n.author_name, n.created_at FROM news n LEFT JOIN news_categories c ON c.id = n.category_id ORDER BY n.created_at DESC LIMIT 500"
             ).fetch_all(&state.db).await?;
             let rows: Vec<Vec<String>> = items.iter().map(|i| vec![
                 i.title.clone(),
@@ -527,7 +527,7 @@ pub async fn export_entity_data(
         }
         "prestasi" => {
             let items: Vec<Achievement> = sqlx::query_as(
-                "SELECT id, title, recipient_label, category, competition_name, level, year, result_rank, photo_url, consent_status, consent_reference, status FROM achievements ORDER BY year DESC, created_at DESC"
+                "SELECT id, title, recipient_label, category, competition_name, level, year, result_rank, photo_url, og_image_url, consent_status, consent_reference, status FROM achievements ORDER BY year DESC, created_at DESC"
             ).fetch_all(&state.db).await?;
             let rows: Vec<Vec<String>> = items.iter().map(|a| vec![
                 a.title.clone(),
@@ -544,7 +544,7 @@ pub async fn export_entity_data(
         }
         "karya-siswa" => {
             let items: Vec<StudentWork> = sqlx::query_as(
-                "SELECT id, title, category, student_attribution, class_label, description, media_url, consent_status, consent_reference, status FROM student_works ORDER BY created_at DESC"
+                "SELECT id, title, category, student_attribution, class_label, description, media_url, og_image_url, consent_status, consent_reference, status FROM student_works ORDER BY created_at DESC"
             ).fetch_all(&state.db).await?;
             let rows: Vec<Vec<String>> = items.iter().map(|w| vec![
                 w.title.clone(),

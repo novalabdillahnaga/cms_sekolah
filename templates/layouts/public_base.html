@@ -5,14 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ page_title }}</title>
   <meta name="description" content="{{ meta_description }}" />
+  {% block og_meta %}
+  <link rel="canonical" href="{{ site.base_url }}" />
+  <meta property="og:site_name" content="{{ site.brand_name }} — {{ profile.school_name }}" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:type" content="website" />
   <meta property="og:title" content="{{ page_title }}" />
   <meta property="og:description" content="{{ meta_description }}" />
-  <meta property="og:type" content="website" />
+  <meta property="og:url" content="{{ site.base_url }}" />
+  <meta property="og:image" content="{{ site.base_url }}/static/img/og/default.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="{{ page_title }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ page_title }}" />
+  <meta name="twitter:description" content="{{ meta_description }}" />
+  <meta name="twitter:image" content="{{ site.base_url }}/static/img/og/default.jpg" />
+  {% endblock %}
   <link rel="icon" type="image/png" href="{{ site.favicon_url }}" />
   <link rel="alternate" type="application/rss+xml" title="{{ site.brand_name }} — {{ profile.school_name }}" href="/rss.xml" />
   <script>try{var t=localStorage.getItem('vx_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="/static/css/style.css?v=2.5" />
-  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.5" />
+  <link rel="stylesheet" href="/static/css/style.css?v=2.6" />
+  <link rel="stylesheet" href="/static/css/portal-ext.css?v=2.6" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -205,7 +219,7 @@
   </div>
 
   <div id="swalRoot"></div>
-  <script src="/static/js/swalVuexy.js?v=2.5"></script>
-  <script src="/static/js/portal.js?v=2.5"></script>
+  <script src="/static/js/swalVuexy.js?v=2.6"></script>
+  <script src="/static/js/portal.js?v=2.6"></script>
 </body>
 </html>

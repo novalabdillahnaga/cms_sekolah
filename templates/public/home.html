@@ -1,4 +1,22 @@
 {% extends "layouts/public_base.html" %}
+{% block og_meta %}
+  <link rel="canonical" href="{{ site.base_url }}/" />
+  <meta property="og:site_name" content="{{ site.brand_name }} — {{ profile.school_name }}" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{ page_title }}" />
+  <meta property="og:description" content="{{ meta_description }}" />
+  <meta property="og:url" content="{{ site.base_url }}/" />
+  <meta property="og:image" content="{{ site.base_url }}/static/img/og/default.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="{{ site.brand_name }} — {{ profile.school_name }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ page_title }}" />
+  <meta name="twitter:description" content="{{ meta_description }}" />
+  <meta name="twitter:image" content="{{ site.base_url }}/static/img/og/default.jpg" />
+{% endblock %}
 {% block content %}
 <!-- 1. HERO BANNER UTAMA -->
 <section id="lpHero" class="landing-hero">
@@ -38,308 +56,351 @@
   </div>
 </section>
 
-<!-- 2. STRIP STATISTIK KUNCI SEKOLAH (LANGSUNG SETELAH HERO!) -->
-<section class="landing-section ks-stats-band">
-  <div class="funfacts-grid">
-    <div class="funfact-tile b-p">
-      <div class="vx-ico-badge bg-label-primary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
-      <div class="funfact-num">{{ profile.students_count }}</div>
-      <div class="funfact-lbl">Peserta Didik Aktif</div>
+<!-- 2. PENCARIAN CEPAT (URUTAN PERTAMA SETELAH HERO) -->
+<section class="ks-lp-band">
+  <div class="landing-section">
+    <div class="sec-head">
+      <span class="sec-tag">{{ site.sec_search_tag }}</span>
+      <h2 class="sec-title">{{ site.sec_search_title }}</h2>
+      <p class="sec-sub">{{ site.sec_search_sub }}</p>
     </div>
-    <div class="funfact-tile b-s">
-      <div class="vx-ico-badge bg-label-success"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg></div>
-      <div class="funfact-num">{{ profile.teachers_count }}</div>
-      <div class="funfact-lbl">Guru &amp; Tendik</div>
-    </div>
-    <div class="funfact-tile b-i">
-      <div class="vx-ico-badge bg-label-info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/></svg></div>
-      <div class="funfact-num">{{ profile.classes_count }}</div>
-      <div class="funfact-lbl">Rombongan Belajar</div>
-    </div>
-    <div class="funfact-tile b-w">
-      <div class="vx-ico-badge bg-label-warning"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
-      <div class="funfact-num">{{ profile.extracurriculars_count }}</div>
-      <div class="funfact-lbl">Ekstrakurikuler</div>
+    <div class="verify-banner-card ks-search-card">
+      <form method="get" action="/cari" class="verify-input-row">
+        <input name="q" placeholder="Ketik kata kunci (berita, SPMB, kalender, pengumuman, dokumen)..." required />
+        <div class="verify-btn-group">
+          <a href="/unduhan" class="btn btn-label-primary verify-scan-btn">Pusat Unduhan</a>
+          <button type="submit" class="btn btn-primary verify-submit-btn">Cari</button>
+        </div>
+      </form>
     </div>
   </div>
 </section>
 
-<!-- 3. PENCARIAN CEPAT + PAPAN PENGUMUMAN & AGENDA TERDEKAT -->
-<section class="landing-section" style="padding-top:10px;padding-bottom:24px;">
-  <div class="verify-banner-card mb-4">
-    <form method="get" action="/cari" class="verify-input-row">
-      <input name="q" placeholder="Cari berita, pengumuman, agenda, info SPMB, atau dokumen resmi..." required />
-      <div class="verify-btn-group">
-        <a href="/unduhan" class="btn btn-label-primary verify-scan-btn">Pusat Unduhan</a>
-        <button type="submit" class="btn btn-primary verify-submit-btn">Cari</button>
+<!-- 3. STATISTIK SEKOLAH (TEPAT DI BAWAH PENCARIAN) -->
+<section class="ks-lp-band ks-band-soft">
+  <div class="landing-section">
+    <div class="sec-head">
+      <span class="sec-tag">{{ site.sec_stats_tag }}</span>
+      <h2 class="sec-title">{{ site.sec_stats_title }}</h2>
+      <p class="sec-sub">{{ site.sec_stats_sub }}</p>
+    </div>
+    <div class="funfacts-grid ks-home-stats">
+      <div class="funfact-tile b-p">
+        <div class="vx-ico-badge bg-label-primary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div class="funfact-num">{{ profile.students_count }}</div>
+        <div class="funfact-lbl">Peserta Didik Aktif</div>
       </div>
-    </form>
+      <div class="funfact-tile b-s">
+        <div class="vx-ico-badge bg-label-success"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg></div>
+        <div class="funfact-num">{{ profile.teachers_count }}</div>
+        <div class="funfact-lbl">Guru &amp; Tendik</div>
+      </div>
+      <div class="funfact-tile b-i">
+        <div class="vx-ico-badge bg-label-info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/></svg></div>
+        <div class="funfact-num">{{ profile.classes_count }}</div>
+        <div class="funfact-lbl">Rombongan Belajar</div>
+      </div>
+      <div class="funfact-tile b-w">
+        <div class="vx-ico-badge bg-label-warning"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <div class="funfact-num">{{ profile.extracurriculars_count }}</div>
+        <div class="funfact-lbl">Ekstrakurikuler</div>
+      </div>
+    </div>
   </div>
+</section>
 
-  <div class="lp-grid-2">
-    <div class="vx-card" style="margin-bottom:0;">
-      <div class="vx-card-head" style="margin-bottom:10px;">
-        <div>
-          <h3 class="vx-card-title">Pengumuman Resmi Aktif</h3>
-          <p class="vx-card-sub">Informasi penting terbaru untuk orang tua &amp; siswa</p>
+<!-- 4. PAPAN INFORMASI: PENGUMUMAN & AGENDA TERDEKAT -->
+<section class="ks-lp-band">
+  <div class="landing-section">
+    <div class="sec-head">
+      <span class="sec-tag">{{ site.sec_info_tag }}</span>
+      <h2 class="sec-title">{{ site.sec_info_title }}</h2>
+      <p class="sec-sub">{{ site.sec_info_sub }}</p>
+    </div>
+    <div class="lp-grid-2">
+      <div class="vx-card" style="margin-bottom:0;">
+        <div class="vx-card-head" style="margin-bottom:10px;">
+          <div>
+            <h3 class="vx-card-title">Pengumuman Resmi Aktif</h3>
+            <p class="vx-card-sub">Pemberitahuan penting terbaru sekolah</p>
+          </div>
+          <a href="/pengumuman" class="btn btn-label-primary btn-xs">Semua</a>
         </div>
-        <a href="/pengumuman" class="btn btn-label-primary btn-xs">Semua</a>
-      </div>
-      {% if announcements.is_empty() %}
-        <p class="text-muted" style="font-size:12.4px;margin:0;">Belum ada pengumuman aktif saat ini.</p>
-      {% else %}
-        {% for a in announcements %}
-        <div class="ks-list-row">
-          <div style="flex:1;">
-            <div class="ks-card-meta" style="margin-bottom:3px;">
-              {% if a.priority == "mendesak" %}
-                <span class="badge b-red">Mendesak</span>
-              {% else if a.priority == "penting" %}
-                <span class="badge b-amber">Penting</span>
-              {% else %}
-                <span class="badge b-teal">Informasi</span>
-              {% endif %}
-              <span>{{ a.published_at|opt_wib_date }}</span>
+        {% if announcements.is_empty() %}
+          <p class="text-muted" style="font-size:12.4px;margin:0;">Belum ada pengumuman aktif saat ini.</p>
+        {% else %}
+          {% for a in announcements %}
+          <div class="ks-list-row">
+            <div style="flex:1;">
+              <div class="ks-card-meta" style="margin-bottom:3px;">
+                {% if a.priority == "mendesak" %}
+                  <span class="badge b-red">Mendesak</span>
+                {% else if a.priority == "penting" %}
+                  <span class="badge b-amber">Penting</span>
+                {% else %}
+                  <span class="badge b-teal">Informasi</span>
+                {% endif %}
+                <span>{{ a.published_at|opt_wib_date }}</span>
+              </div>
+              <a href="/pengumuman" class="fw-600 text-heading" style="font-size:13px;display:block;">{{ a.title }}</a>
             </div>
-            <a href="/pengumuman" class="fw-600 text-heading" style="font-size:13px;display:block;">{{ a.title }}</a>
           </div>
-        </div>
-        {% endfor %}
-      {% endif %}
-    </div>
-
-    <div class="vx-card" style="margin-bottom:0;">
-      <div class="vx-card-head" style="margin-bottom:10px;">
-        <div>
-          <h3 class="vx-card-title">Agenda Kegiatan Mendatang</h3>
-          <p class="vx-card-sub">Jadwal kegiatan sekolah (WIB)</p>
-        </div>
-        <a href="/agenda" class="btn btn-label-primary btn-xs">Semua</a>
-      </div>
-      {% if upcoming_events.is_empty() %}
-        <p class="text-muted" style="font-size:12.4px;margin:0;">Belum ada jadwal kegiatan mendatang.</p>
-      {% else %}
-        {% for ev in upcoming_events %}
-        <div class="ks-list-row">
-          <span class="vx-ico-badge vx-ico-sm bg-label-primary">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          </span>
-          <div style="min-width:0;">
-            <div class="fw-600 text-heading" style="font-size:13px;">{{ ev.title }}</div>
-            <div class="text-muted" style="font-size:11.6px;">{{ ev.start_at|wib_datetime }} &middot; {{ ev.location }}</div>
-          </div>
-        </div>
-        {% endfor %}
-      {% endif %}
-    </div>
-  </div>
-</section>
-
-<!-- 4. SAMBUTAN KEPALA SEKOLAH & VISI -->
-<section class="landing-section" style="padding-top:16px;padding-bottom:28px;">
-  <div class="vx-card" style="margin-bottom:0;">
-    <div class="ks-principal-card">
-      <div class="ks-principal-art">
-        <img src="{{ profile.principal_img() }}" alt="{{ profile.principal_name }}" />
-      </div>
-      <div>
-        <span class="sec-tag" style="margin-bottom:8px;">Sambutan Kepala Sekolah</span>
-        <h2 style="margin:0 0 6px;font-size:18.5px;">{{ profile.principal_name }}</h2>
-        <p style="font-size:13px;line-height:1.68;margin:0 0 12px;">{{ profile.principal_message }}</p>
-        {% if !profile.vision.is_empty() %}
-        <div class="ks-vision-quote mb-3">
-          <span class="fw-600 text-primary" style="font-size:11.5px;display:block;margin-bottom:2px;">Visi {{ profile.school_name }}</span>
-          <span class="text-heading" style="font-size:12.6px;">"{{ profile.vision }}"</span>
-        </div>
+          {% endfor %}
         {% endif %}
-        <div class="action-group" style="gap:8px;">
-          <a href="/profil" class="btn btn-primary btn-sm">Profil Lengkap</a>
-          <a href="/profil#gtk" class="btn btn-label-primary btn-sm">Direktori GTK</a>
-          <a href="/profil#fasilitas" class="btn btn-label-primary btn-sm">Sarana &amp; Prasarana</a>
+      </div>
+
+      <div class="vx-card" style="margin-bottom:0;">
+        <div class="vx-card-head" style="margin-bottom:10px;">
+          <div>
+            <h3 class="vx-card-title">Agenda Kegiatan Mendatang</h3>
+            <p class="vx-card-sub">Jadwal kegiatan sekolah (WIB)</p>
+          </div>
+          <a href="/agenda" class="btn btn-label-primary btn-xs">Semua</a>
+        </div>
+        {% if upcoming_events.is_empty() %}
+          <p class="text-muted" style="font-size:12.4px;margin:0;">Belum ada jadwal kegiatan mendatang.</p>
+        {% else %}
+          {% for ev in upcoming_events %}
+          <div class="ks-list-row">
+            <span class="vx-ico-badge vx-ico-sm bg-label-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+            <div style="min-width:0;">
+              <div class="fw-600 text-heading" style="font-size:13px;">{{ ev.title }}</div>
+              <div class="text-muted" style="font-size:11.6px;">{{ ev.start_at|wib_datetime }} &middot; {{ ev.location }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. SAMBUTAN KEPALA SEKOLAH & VISI -->
+<section class="ks-lp-band ks-band-soft">
+  <div class="landing-section">
+    <div class="sec-head">
+      <span class="sec-tag">{{ site.sec_principal_tag }}</span>
+      <h2 class="sec-title">{{ site.sec_principal_title }}</h2>
+      <p class="sec-sub">{{ site.sec_principal_sub }}</p>
+    </div>
+    <div class="vx-card" style="margin-bottom:0;">
+      <div class="ks-principal-card">
+        <div class="ks-principal-art">
+          <img src="{{ profile.principal_img() }}" alt="{{ profile.principal_name }}" />
+        </div>
+        <div>
+          <h3 style="margin:0 0 6px;font-size:18.5px;">{{ profile.principal_name }}</h3>
+          <p style="font-size:13px;line-height:1.68;margin:0 0 12px;">{{ profile.principal_message }}</p>
+          {% if !profile.vision.is_empty() %}
+          <div class="ks-vision-quote mb-3">
+            <span class="fw-600 text-primary" style="font-size:11.5px;display:block;margin-bottom:2px;">Visi {{ profile.school_name }}</span>
+            <span class="text-heading" style="font-size:12.6px;">"{{ profile.vision }}"</span>
+          </div>
+          {% endif %}
+          <div class="action-group" style="gap:8px;">
+            <a href="/profil" class="btn btn-primary btn-sm">Profil Lengkap</a>
+            <a href="/profil#gtk" class="btn btn-label-primary btn-sm">Direktori GTK</a>
+            <a href="/profil#fasilitas" class="btn btn-label-primary btn-sm">Sarana &amp; Prasarana</a>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 5. BERITA & AKTIVITAS SEKOLAH TERBARU -->
-<section class="landing-section" style="padding-top:14px;">
-  <div class="sec-head" style="margin-bottom:26px;">
-    <span class="sec-tag">Kabar Terkini</span>
-    <h2 class="sec-title">{{ site.sec_news_title }}</h2>
-    <p class="sec-sub">{{ site.sec_news_sub }}</p>
-  </div>
-
-  {% if latest_news.is_empty() %}
-    <div class="vx-card ks-empty-box">
-      <img src="/static/img/illus-empty-table.svg" alt="Belum ada berita" />
-      <h4>Belum Ada Berita Terbit</h4>
-      <p>Berita dan dokumentasi kegiatan sekolah akan tampil di sini.</p>
+<!-- 6. BERITA & AKTIVITAS SEKOLAH TERBARU -->
+<section class="ks-lp-band">
+  <div class="landing-section">
+    <div class="sec-head">
+      <span class="sec-tag">{{ site.sec_news_tag }}</span>
+      <h2 class="sec-title">{{ site.sec_news_title }}</h2>
+      <p class="sec-sub">{{ site.sec_news_sub }}</p>
     </div>
-  {% else %}
+
+    {% if latest_news.is_empty() %}
+      <div class="vx-card ks-empty-box">
+        <img src="/static/img/illus-empty-table.svg" alt="Belum ada berita" />
+        <h4>Belum Ada Berita Terbit</h4>
+        <p>Berita dan dokumentasi kegiatan sekolah akan tampil di sini.</p>
+      </div>
+    {% else %}
+      <div class="lp-grid-3">
+        {% for item in latest_news %}
+        <article class="ks-card">
+          <a href="/berita/{{ item.slug }}" class="ks-card-media {% if item.is_vector_cover() %}is-illus{% endif %}">
+            <img src="{{ item.cover() }}" alt="{{ item.title }}" loading="lazy" />
+          </a>
+          <div class="ks-card-body">
+            <div class="ks-card-meta">
+              {% if let Some(cat) = item.category_name %}<span class="badge b-indigo">{{ cat }}</span>{% endif %}
+              <span>{{ item.published_at|opt_wib_date }}</span>
+            </div>
+            <h3 class="ks-card-title"><a href="/berita/{{ item.slug }}">{{ item.title }}</a></h3>
+            <p class="ks-card-excerpt">{{ item.excerpt }}</p>
+            <div class="ks-card-foot">
+              <span class="text-muted">{{ item.author_name }}</span>
+              <a href="/berita/{{ item.slug }}" class="text-primary fw-600">Baca Selengkapnya</a>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      <div style="text-align:center;margin-top:22px;">
+        <a href="/berita" class="btn btn-label-primary btn-sm">Lihat Semua Berita</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 7. REKAM PRESTASI & DOKUMENTASI -->
+<section class="ks-lp-band ks-band-soft">
+  <div class="landing-section">
+    <div class="sec-head">
+      <span class="sec-tag">{{ site.sec_ach_tag }}</span>
+      <h2 class="sec-title">{{ site.sec_ach_title }}</h2>
+      <p class="sec-sub">{{ site.sec_ach_sub }}</p>
+    </div>
     <div class="lp-grid-3">
-      {% for item in latest_news %}
-      <article class="ks-card">
-        <a href="/berita/{{ item.slug }}" class="ks-card-media {% if item.is_vector_cover() %}is-illus{% endif %}">
-          <img src="{{ item.cover() }}" alt="{{ item.title }}" loading="lazy" />
-        </a>
+      {% for a in achievements %}
+      <div class="ks-card">
+        <div class="ks-card-media is-illus"><img src="{{ a.img() }}" alt="{{ a.title }}" loading="lazy" /></div>
         <div class="ks-card-body">
           <div class="ks-card-meta">
-            {% if let Some(cat) = item.category_name %}<span class="badge b-indigo">{{ cat }}</span>{% endif %}
-            <span>{{ item.published_at|opt_wib_date }}</span>
+            <span class="badge b-green">{{ a.result_rank }}</span>
+            <span class="badge b-teal">{{ a.level }}</span>
+            <span>{{ a.year }}</span>
           </div>
-          <h3 class="ks-card-title"><a href="/berita/{{ item.slug }}">{{ item.title }}</a></h3>
-          <p class="ks-card-excerpt">{{ item.excerpt }}</p>
+          <h3 class="ks-card-title">{{ a.title }}</h3>
+          <p class="ks-card-excerpt">{{ a.competition_name }}</p>
           <div class="ks-card-foot">
-            <span class="text-muted">{{ item.author_name }}</span>
-            <a href="/berita/{{ item.slug }}" class="text-primary fw-600">Baca Selengkapnya</a>
+            <span class="fw-600 text-heading">{{ a.recipient_label }}</span>
+            <span class="badge b-gray">{{ a.category }}</span>
           </div>
         </div>
-      </article>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="action-group ks-actions-2col mt-4" style="justify-content:center;gap:10px;">
+      <a href="/prestasi" class="btn btn-label-primary btn-sm">Semua Prestasi</a>
+      <a href="/galeri" class="btn btn-label-primary btn-sm">Album Galeri</a>
+      <a href="/karya-siswa" class="btn btn-label-primary btn-sm">Karya Siswa</a>
+    </div>
+  </div>
+</section>
+
+<!-- 8. PROGRAM UNGGULAN & PEMBIASAAN -->
+<section class="ks-lp-band">
+  <div class="landing-section">
+    <div class="sec-head">
+      <span class="sec-tag">{{ site.sec_prog_tag }}</span>
+      <h2 class="sec-title">{{ site.sec_prog_title }}</h2>
+      <p class="sec-sub">{{ site.sec_prog_sub }}</p>
+    </div>
+    <div class="feature-grid">
+      {% for p in programs %}
+      <div class="feature-card">
+        <div class="feature-ico">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <span class="badge b-green mb-2">{{ p.category }}</span>
+        <h4>{{ p.title }}</h4>
+        <p>{{ p.summary }}</p>
+        <div class="text-primary fw-600 mt-2" style="font-size:11.5px;">{{ p.schedule_info }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:22px;">
+      <a href="/akademik" class="btn btn-label-primary btn-sm">Program, Ekskul &amp; Kalender</a>
+    </div>
+  </div>
+</section>
+
+<!-- 9. DIREKTORI GURU & TENAGA KEPENDIDIKAN -->
+{% if !teachers.is_empty() %}
+<section class="ks-lp-band ks-band-soft">
+  <div class="landing-section">
+    <div class="sec-head">
+      <span class="sec-tag">{{ site.sec_gtk_tag }}</span>
+      <h2 class="sec-title">{{ site.sec_gtk_title }}</h2>
+      <p class="sec-sub">{{ site.sec_gtk_sub }}</p>
+    </div>
+    <div class="lp-grid-4">
+      {% for t in teachers %}
+      <div class="ks-team-card">
+        <div class="ks-team-arch {% if loop.index0 == 0 %}tone-p{% else if loop.index0 == 1 %}tone-i{% else if loop.index0 == 2 %}tone-s{% else %}tone-w{% endif %}">
+          <img src="{{ t.avatar() }}" alt="{{ t.full_name }}" loading="lazy" />
+        </div>
+        <div class="ks-team-info">
+          <h4>{{ t.full_name }}</h4>
+          <div class="ks-team-role">{{ t.position }}</div>
+          <p>{{ t.subject_or_duty }}</p>
+        </div>
+      </div>
       {% endfor %}
     </div>
     <div style="text-align:center;margin-top:20px;">
-      <a href="/berita" class="btn btn-label-primary btn-sm">Lihat Semua Berita</a>
+      <a href="/profil#gtk" class="btn btn-label-primary btn-sm">Lihat Direktori Lengkap</a>
     </div>
-  {% endif %}
-</section>
-
-<!-- 6. REKAM PRESTASI & DOKUMENTASI -->
-<section class="landing-section" style="padding-top:12px;">
-  <div class="sec-head" style="margin-bottom:24px;">
-    <span class="sec-tag">Rekam Prestasi &amp; Karya</span>
-    <h2 class="sec-title">{{ site.sec_ach_title }}</h2>
-    <p class="sec-sub">{{ site.sec_ach_sub }}</p>
-  </div>
-  <div class="lp-grid-3">
-    {% for a in achievements %}
-    <div class="ks-card">
-      <div class="ks-card-media is-illus"><img src="{{ a.img() }}" alt="{{ a.title }}" loading="lazy" /></div>
-      <div class="ks-card-body">
-        <div class="ks-card-meta">
-          <span class="badge b-green">{{ a.result_rank }}</span>
-          <span class="badge b-teal">{{ a.level }}</span>
-          <span>{{ a.year }}</span>
-        </div>
-        <h3 class="ks-card-title">{{ a.title }}</h3>
-        <p class="ks-card-excerpt">{{ a.competition_name }}</p>
-        <div class="ks-card-foot">
-          <span class="fw-600 text-heading">{{ a.recipient_label }}</span>
-          <span class="badge b-gray">{{ a.category }}</span>
-        </div>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-  <div class="action-group ks-actions-2col mt-4" style="justify-content:center;gap:10px;">
-    <a href="/prestasi" class="btn btn-label-primary btn-sm">Semua Prestasi</a>
-    <a href="/galeri" class="btn btn-label-primary btn-sm">Album Galeri</a>
-    <a href="/karya-siswa" class="btn btn-label-primary btn-sm">Karya Siswa</a>
-  </div>
-</section>
-
-<!-- 7. PROGRAM UNGGULAN & PEMBIASAAN -->
-<section class="landing-section" style="padding-top:14px;">
-  <div class="sec-head" style="margin-bottom:26px;">
-    <span class="sec-tag">Program &amp; Pembiasaan</span>
-    <h2 class="sec-title">{{ site.sec_prog_title }}</h2>
-    <p class="sec-sub">{{ site.sec_prog_sub }}</p>
-  </div>
-
-  <div class="feature-grid">
-    {% for p in programs %}
-    <div class="feature-card">
-      <div class="feature-ico">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-      </div>
-      <span class="badge b-green mb-2">{{ p.category }}</span>
-      <h4>{{ p.title }}</h4>
-      <p>{{ p.summary }}</p>
-      <div class="text-primary fw-600 mt-2" style="font-size:11.5px;">{{ p.schedule_info }}</div>
-    </div>
-    {% endfor %}
-  </div>
-  <div style="text-align:center;margin-top:20px;">
-    <a href="/akademik" class="btn btn-label-primary btn-sm">Program, Ekskul &amp; Kalender</a>
-  </div>
-</section>
-
-<!-- 8. DIREKTORI GURU & TENAGA KEPENDIDIKAN -->
-{% if !teachers.is_empty() %}
-<section class="landing-section" style="padding-top:12px;">
-  <div class="sec-head" style="margin-bottom:20px;">
-    <span class="sec-tag">Pendidik &amp; Tendik</span>
-    <h2 class="sec-title">{{ site.sec_gtk_title }}</h2>
-  </div>
-  <div class="lp-grid-4">
-    {% for t in teachers %}
-    <div class="ks-team-card">
-      <div class="ks-team-arch {% if loop.index0 == 0 %}tone-p{% else if loop.index0 == 1 %}tone-i{% else if loop.index0 == 2 %}tone-s{% else %}tone-w{% endif %}">
-        <img src="{{ t.avatar() }}" alt="{{ t.full_name }}" loading="lazy" />
-      </div>
-      <div class="ks-team-info">
-        <h4>{{ t.full_name }}</h4>
-        <div class="ks-team-role">{{ t.position }}</div>
-        <p>{{ t.subject_or_duty }}</p>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-  <div style="text-align:center;margin-top:18px;">
-    <a href="/profil#gtk" class="btn btn-label-primary btn-sm">Lihat Direktori Lengkap</a>
   </div>
 </section>
 {% endif %}
 
-<!-- 9. FAQ DINAMIS -->
+<!-- 10. FAQ DINAMIS -->
 {% if !site.faq1_q.is_empty() || !site.faq2_q.is_empty() || !site.faq3_q.is_empty() %}
-<section id="lpFaq" class="landing-section" style="padding-top:14px;">
-  <div class="sec-head" style="margin-bottom:26px;">
-    <span class="sec-tag">FAQ</span>
-    <h2 class="sec-title">{{ site.faq_title }}</h2>
-  </div>
-  <div class="ks-faq-grid">
-    <div><img class="ks-faq-art vx-illus-img" src="/static/img/illustrations/spmb-faq.webp" alt="FAQ" /></div>
-    <div class="faq-list" style="margin:0;max-width:none;">
-      {% if !site.faq1_q.is_empty() %}
-      <details class="faq-item" open>
-        <summary>{{ site.faq1_q }}</summary>
-        <p>{{ site.faq1_a }}</p>
-      </details>
-      {% endif %}
-      {% if !site.faq2_q.is_empty() %}
-      <details class="faq-item">
-        <summary>{{ site.faq2_q }}</summary>
-        <p>{{ site.faq2_a }}</p>
-      </details>
-      {% endif %}
-      {% if !site.faq3_q.is_empty() %}
-      <details class="faq-item">
-        <summary>{{ site.faq3_q }}</summary>
-        <p>{{ site.faq3_a }}</p>
-      </details>
-      {% endif %}
+<section id="lpFaq" class="ks-lp-band">
+  <div class="landing-section">
+    <div class="sec-head">
+      <span class="sec-tag">{{ site.faq_tag }}</span>
+      <h2 class="sec-title">{{ site.faq_title }}</h2>
+      <p class="sec-sub">{{ site.faq_sub }}</p>
+    </div>
+    <div class="ks-faq-grid">
+      <div><img class="ks-faq-art vx-illus-img" src="/static/img/illustrations/spmb-faq.webp" alt="FAQ" /></div>
+      <div class="faq-list" style="margin:0;max-width:none;">
+        {% if !site.faq1_q.is_empty() %}
+        <details class="faq-item" open>
+          <summary>{{ site.faq1_q }}</summary>
+          <p>{{ site.faq1_a }}</p>
+        </details>
+        {% endif %}
+        {% if !site.faq2_q.is_empty() %}
+        <details class="faq-item">
+          <summary>{{ site.faq2_q }}</summary>
+          <p>{{ site.faq2_a }}</p>
+        </details>
+        {% endif %}
+        {% if !site.faq3_q.is_empty() %}
+        <details class="faq-item">
+          <summary>{{ site.faq3_q }}</summary>
+          <p>{{ site.faq3_a }}</p>
+        </details>
+        {% endif %}
+      </div>
     </div>
   </div>
 </section>
 {% endif %}
 
-<!-- 10. CTA BANNER LAYANAN TERPADU (DINAMIS) -->
-<div class="landing-cta-wrap">
-  <div class="landing-cta-banner">
-    <div>
-      <span class="sec-tag">{{ site.cta_tag }}</span>
-      <h3 style="margin:0 0 8px;font-size:21px;color:var(--vx-primary);">{{ site.cta_title }}</h3>
-      <p class="text-muted" style="margin:0 0 18px;font-size:13.2px;line-height:1.6;">{{ site.cta_desc }}</p>
-      <div class="action-group" style="gap:10px;">
-        <a href="{{ site.cta_btn1_url }}" target="_blank" rel="noopener" class="btn btn-primary">{{ site.cta_btn1_label }}</a>
-        <a href="/layanan" class="btn btn-label-primary">Semua Layanan</a>
-        <a href="/kontak" class="btn btn-label-primary">Hubungi Kami</a>
+<!-- 11. CTA BANNER LAYANAN TERPADU -->
+<section class="ks-lp-band ks-band-soft" style="padding-bottom:36px;">
+  <div class="landing-cta-wrap" style="padding-bottom:0;">
+    <div class="landing-cta-banner">
+      <div>
+        <span class="sec-tag">{{ site.cta_tag }}</span>
+        <h2 style="margin:0 0 8px;font-size:21px;color:var(--vx-primary);">{{ site.cta_title }}</h2>
+        <p class="text-muted" style="margin:0 0 18px;font-size:13.2px;line-height:1.6;">{{ site.cta_desc }}</p>
+        <div class="action-group" style="gap:10px;">
+          <a href="{{ site.cta_btn1_url }}" target="_blank" rel="noopener" class="btn btn-primary">{{ site.cta_btn1_label }}</a>
+          <a href="/layanan" class="btn btn-label-primary">Semua Layanan</a>
+          <a href="/kontak" class="btn btn-label-primary">Hubungi Kami</a>
+        </div>
+      </div>
+      <div>
+        <img class="landing-cta-art vx-illus-img" src="/static/img/illustrations/contact-support.webp" alt="Layanan Digital" />
       </div>
     </div>
-    <div>
-      <img class="landing-cta-art vx-illus-img" src="/static/img/illustrations/contact-support.webp" alt="Layanan Digital" />
-    </div>
   </div>
-</div>
+</section>
 {% endblock %}

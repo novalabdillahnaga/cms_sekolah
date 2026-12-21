@@ -7,10 +7,13 @@
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kelola album foto dan dokumentasi kegiatan.</p>
     <div class="action-group mt-3" style="gap:8px;">
       <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddGal')">+ Buat Album Baru</button>
+      <a href="/galeri" target="_blank" class="btn btn-label-primary btn-sm">Lihat Galeri Publik</a>
     </div>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/gallery-camera.webp" alt="Galeri" />
 </div>
+
+{% include "admin/partials/stat_strip.html" %}
 
 <div class="ks-admin-split">
   <div class="vx-card" id="tblGalCard" data-simba-dt data-bulk-entity="galeri" data-per-page="25" style="margin-bottom:0;">
@@ -44,6 +47,7 @@
                   data-category="{{ g.category }}"
                   data-status="{{ g.status }}"
                   data-cover="{{ g.cover_url }}"
+                  data-og="{{ g.og_image_url }}"
                   data-video="{{ g.video_embed_url }}"
                   data-description="{{ g.description }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
                 <form method="post" action="/admin/galeri/{{ g.id }}/hapus" data-confirm="Hapus album beserta seluruh fotonya?">
@@ -72,8 +76,9 @@
       <div class="mb-3">
         <label>Sampul Album</label>
         <input id="galCoverInput" name="cover_url" placeholder="Kosong = ilustrasi kegiatan" class="mb-2" />
-        <input type="file" accept="image/*" data-webp-upload data-folder="galleries" data-target-input="galCoverInput" data-status-el="galCoverStatus" />
-        <div id="galCoverStatus" class="field-hint">Opsional. Foto otomatis diperkecil saat diunggah.</div>
+        <input type="hidden" id="galOgInput" name="og_image_url" />
+        <input type="file" accept="image/*" data-webp-upload data-folder="galleries" data-target-input="galCoverInput" data-og-target="galOgInput" data-status-el="galCoverStatus" />
+        <div id="galCoverStatus" class="field-hint">Otomatis diperkecil ke WebP + thumbnail OG 1200x630 berwatermark saat diunggah.</div>
       </div>
       <div class="mb-3"><label>Embed Video YouTube (Opsional)</label><input name="video_embed_url" placeholder="https://www.youtube.com/embed/..." /></div>
       <div class="mb-3"><label>Deskripsi Album</label><textarea name="description" rows="3"></textarea></div>

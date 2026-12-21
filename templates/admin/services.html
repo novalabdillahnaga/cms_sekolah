@@ -7,10 +7,13 @@
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Tambah, ubah, atau atur urutan layanan yang tampil pada halaman Layanan publik.</p>
     <div class="action-group mt-3" style="gap:8px;">
       <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddService')">+ Tambah Layanan</button>
+      <a href="/layanan" target="_blank" class="btn btn-label-primary btn-sm">Lihat Halaman Layanan</a>
     </div>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/digital-services.webp" alt="Layanan Digital" />
 </div>
+
+{% include "admin/partials/stat_strip.html" %}
 
 <div class="ks-admin-split">
   <div class="vx-card" id="tblSrvCard" data-simba-dt data-bulk-entity="layanan" data-per-page="25" style="margin-bottom:0;">

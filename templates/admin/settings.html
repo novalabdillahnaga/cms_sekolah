@@ -5,9 +5,33 @@
     <div class="vx-breadcrumb mb-1">Sistem / <b>Pengaturan &amp; Brand</b></div>
     <h2 class="vx-page-title">Pengaturan Brand, Teks Beranda, SEO &amp; Akun</h2>
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Ubah identitas lembaga, nama brand, logo, teks beranda, FAQ, tautan layanan, dan akun pengelola.</p>
+    <div class="action-group mt-3 ks-banner-tab-acts active" data-banner-tab="tabBrand" style="gap:8px;">
+      <button type="submit" form="formBrandMain" class="btn btn-primary btn-sm">Simpan Brand &amp; Logo</button>
+      <a href="/" target="_blank" class="btn btn-label-primary btn-sm">Lihat Web Publik</a>
+    </div>
+    <div class="action-group mt-3 ks-banner-tab-acts" data-banner-tab="tabLanding" style="gap:8px;">
+      <button type="submit" form="formLandingMain" class="btn btn-primary btn-sm">Simpan Teks Beranda</button>
+      <a href="/" target="_blank" class="btn btn-label-primary btn-sm">Lihat Beranda</a>
+    </div>
+    <div class="action-group mt-3 ks-banner-tab-acts" data-banner-tab="tabSeo" style="gap:8px;">
+      <button type="submit" form="formSeoMain" class="btn btn-primary btn-sm">Simpan SEO</button>
+    </div>
+    <div class="action-group mt-3 ks-banner-tab-acts" data-banner-tab="tabUsers" style="gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddUser')">+ Tambah Akun</button>
+      {% if user.is_super_admin() %}
+      <button type="button" class="btn btn-label-primary btn-sm" onclick="bukaModalImporMassal('pengguna')">Impor Excel / CSV</button>
+      {% endif %}
+      <a href="/api/v1/admin/export/pengguna?format=xls" class="btn btn-sm">Ekspor Excel</a>
+      <a href="/api/v1/admin/export/pengguna?format=csv" class="btn btn-sm">Ekspor CSV</a>
+    </div>
+    <div class="action-group mt-3 ks-banner-tab-acts" data-banner-tab="tabPass" style="gap:8px;">
+      <button type="submit" form="formPassMain" class="btn btn-primary btn-sm">Perbarui Kata Sandi</button>
+    </div>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/simba-admin-classic.webp" alt="Pengaturan" />
 </div>
+
+{% include "admin/partials/stat_strip.html" %}
 
 <div>
   <div class="ks-tab-bar" data-ks-tabs>
@@ -28,7 +52,7 @@
         </div>
         <a href="/admin/profil" class="btn btn-label-primary btn-xs">Edit Profil Lengkap</a>
       </div>
-      <form method="post" action="/admin/pengaturan/branding">
+      <form id="formBrandMain" method="post" action="/admin/pengaturan/branding">
         <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
 
         <div class="ks-form-grid-2 mb-3">
@@ -97,7 +121,7 @@
           <p class="vx-card-sub">Sesuaikan seluruh label tombol, judul bagian, pertanyaan FAQ, dan ajakan layanan sesuai karakter lembaga Anda.</p>
         </div>
       </div>
-      <form method="post" action="/admin/pengaturan/beranda">
+      <form id="formLandingMain" method="post" action="/admin/pengaturan/beranda">
         <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
 
         <div class="fw-600 text-heading mb-2" style="font-size:13px;">1. Tombol Aksi &amp; Lencana Hero</div>
@@ -111,19 +135,47 @@
         </div>
         <div class="mb-4"><label>Keterangan Lencana Kanan Hero</label><input name="hero_badge_right_sub" value="{{ site.hero_badge_right_sub }}" placeholder="Mis. SPMB Tanpa Tes Calistung / Sekolah Ramah Anak" /></div>
 
-        <div class="fw-600 text-heading mb-2" style="font-size:13px;">2. Judul &amp; Subjudul Bagian Beranda</div>
-        <div class="ks-form-grid-2 mb-3">
-          <div><label>Judul Bagian Berita</label><input name="sec_news_title" value="{{ site.sec_news_title }}" /></div>
-          <div><label>Subjudul Bagian Berita</label><input name="sec_news_sub" value="{{ site.sec_news_sub }}" /></div>
-          <div><label>Judul Bagian Prestasi</label><input name="sec_ach_title" value="{{ site.sec_ach_title }}" /></div>
-          <div><label>Subjudul Bagian Prestasi</label><input name="sec_ach_sub" value="{{ site.sec_ach_sub }}" /></div>
-          <div><label>Judul Bagian Program</label><input name="sec_prog_title" value="{{ site.sec_prog_title }}" /></div>
-          <div><label>Subjudul Bagian Program</label><input name="sec_prog_sub" value="{{ site.sec_prog_sub }}" /></div>
-        </div>
-        <div class="mb-4"><label>Judul Bagian Direktori GTK</label><input name="sec_gtk_title" value="{{ site.sec_gtk_title }}" /></div>
+        <div class="fw-600 text-heading mb-2" style="font-size:13px;">2. Penanda, Sub Judul &amp; Keterangan Setiap Bagian Beranda</div>
+        <div class="ks-form-grid-3 mb-3">
+          <div><label>Penanda Pencarian</label><input name="sec_search_tag" value="{{ site.sec_search_tag }}" /></div>
+          <div><label>Sub Judul Pencarian</label><input name="sec_search_title" value="{{ site.sec_search_title }}" /></div>
+          <div><label>Keterangan Pencarian</label><input name="sec_search_sub" value="{{ site.sec_search_sub }}" /></div>
 
-        <div class="fw-600 text-heading mb-2" style="font-size:13px;">3. Pertanyaan yang Sering Diajukan (FAQ)</div>
-        <div class="mb-3"><label>Judul Seksi FAQ</label><input name="faq_title" value="{{ site.faq_title }}" /></div>
+          <div><label>Penanda Statistik</label><input name="sec_stats_tag" value="{{ site.sec_stats_tag }}" /></div>
+          <div><label>Sub Judul Statistik</label><input name="sec_stats_title" value="{{ site.sec_stats_title }}" /></div>
+          <div><label>Keterangan Statistik</label><input name="sec_stats_sub" value="{{ site.sec_stats_sub }}" /></div>
+
+          <div><label>Penanda Papan Info</label><input name="sec_info_tag" value="{{ site.sec_info_tag }}" /></div>
+          <div><label>Sub Judul Papan Info</label><input name="sec_info_title" value="{{ site.sec_info_title }}" /></div>
+          <div><label>Keterangan Papan Info</label><input name="sec_info_sub" value="{{ site.sec_info_sub }}" /></div>
+
+          <div><label>Penanda Sambutan</label><input name="sec_principal_tag" value="{{ site.sec_principal_tag }}" /></div>
+          <div><label>Sub Judul Sambutan</label><input name="sec_principal_title" value="{{ site.sec_principal_title }}" /></div>
+          <div><label>Keterangan Sambutan</label><input name="sec_principal_sub" value="{{ site.sec_principal_sub }}" /></div>
+
+          <div><label>Penanda Berita</label><input name="sec_news_tag" value="{{ site.sec_news_tag }}" /></div>
+          <div><label>Sub Judul Berita</label><input name="sec_news_title" value="{{ site.sec_news_title }}" /></div>
+          <div><label>Keterangan Berita</label><input name="sec_news_sub" value="{{ site.sec_news_sub }}" /></div>
+
+          <div><label>Penanda Prestasi</label><input name="sec_ach_tag" value="{{ site.sec_ach_tag }}" /></div>
+          <div><label>Sub Judul Prestasi</label><input name="sec_ach_title" value="{{ site.sec_ach_title }}" /></div>
+          <div><label>Keterangan Prestasi</label><input name="sec_ach_sub" value="{{ site.sec_ach_sub }}" /></div>
+
+          <div><label>Penanda Program</label><input name="sec_prog_tag" value="{{ site.sec_prog_tag }}" /></div>
+          <div><label>Sub Judul Program</label><input name="sec_prog_title" value="{{ site.sec_prog_title }}" /></div>
+          <div><label>Keterangan Program</label><input name="sec_prog_sub" value="{{ site.sec_prog_sub }}" /></div>
+
+          <div><label>Penanda GTK</label><input name="sec_gtk_tag" value="{{ site.sec_gtk_tag }}" /></div>
+          <div><label>Sub Judul GTK</label><input name="sec_gtk_title" value="{{ site.sec_gtk_title }}" /></div>
+          <div><label>Keterangan GTK</label><input name="sec_gtk_sub" value="{{ site.sec_gtk_sub }}" /></div>
+        </div>
+
+        <div class="fw-600 text-heading mb-2 mt-3" style="font-size:13px;">3. Pertanyaan yang Sering Diajukan (FAQ)</div>
+        <div class="ks-form-grid-3 mb-3">
+          <div><label>Penanda FAQ</label><input name="faq_tag" value="{{ site.faq_tag }}" /></div>
+          <div><label>Sub Judul FAQ</label><input name="faq_title" value="{{ site.faq_title }}" /></div>
+          <div><label>Keterangan FAQ</label><input name="faq_sub" value="{{ site.faq_sub }}" /></div>
+        </div>
         <div class="ks-form-grid-2 mb-3">
           <div><label>Pertanyaan FAQ 1</label><input name="faq1_q" value="{{ site.faq1_q }}" /></div>
           <div><label>Jawaban FAQ 1</label><textarea name="faq1_a" rows="2">{{ site.faq1_a }}</textarea></div>
@@ -153,7 +205,7 @@
   <div id="tabSeo" class="ks-tab-pane">
     <div class="vx-card">
       <div class="vx-card-head"><h3 class="vx-card-title">Pengaturan SEO &amp; Tautan Layanan Footer</h3></div>
-      <form method="post" action="/admin/pengaturan">
+      <form id="formSeoMain" method="post" action="/admin/pengaturan">
         <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
         <div class="mb-3"><label>Meta Title Beranda *</label><input name="site_meta_title" value="{{ site.site_meta_title }}" required /></div>
         <div class="mb-3"><label>Meta Description Global</label><textarea name="site_meta_description" rows="2">{{ site.site_meta_description }}</textarea></div>
@@ -180,12 +232,8 @@
       <div class="vx-card" id="tblUsersCard" data-simba-dt data-per-page="25" style="margin-bottom:0;">
         <div class="filter-bar">
           <div class="filter-group filter-grid-2">
-            <input data-dt-search placeholder="Cari nama atau email akun..." style="max-width:220px;" />
-            {% if user.is_super_admin() %}
-            <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('pengguna')">Impor Excel/CSV</button>
-            {% endif %}
-            <a href="/api/v1/admin/export/pengguna?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
-            <a href="/api/v1/admin/export/pengguna?format=csv" class="btn btn-sm">Ekspor CSV</a>
+            <input data-dt-search placeholder="Cari nama atau email akun..." style="max-width:240px;" />
+            <select data-dt-limit style="max-width:120px;"><option value="25" selected>25 baris</option><option value="50">50 baris</option></select>
           </div>
         </div>
         <div class="table-wrap"><table class="data-table">
@@ -220,7 +268,7 @@
         <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
       </div>
 
-      <div class="vx-card" style="margin-bottom:0;">
+      <div class="vx-card" id="formAddUser" style="margin-bottom:0;">
         <div class="vx-card-head"><h3 class="vx-card-title">Tambah Akun Operator / Guru</h3></div>
         <form method="post" action="/admin/pengguna">
           <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
@@ -246,7 +294,7 @@
   <div id="tabPass" class="ks-tab-pane">
     <div class="vx-card" style="max-width:460px;">
       <div class="vx-card-head"><h3 class="vx-card-title">Ganti Kata Sandi Akun Saya</h3></div>
-      <form method="post" action="/admin/akun/password">
+      <form id="formPassMain" method="post" action="/admin/akun/password">
         <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
         <div class="mb-3"><label>Kata Sandi Saat Ini *</label><input name="current_password" type="password" required /></div>
         <div class="mb-3"><label>Kata Sandi Baru (Min 10 Karakter) *</label><input name="new_password" type="password" minlength="10" required /></div>

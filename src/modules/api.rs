@@ -22,7 +22,7 @@ pub async fn public_news_json(State(state): State<AppState>) -> Response {
     let res: Result<Vec<NewsItem>, sqlx::Error> = sqlx::query_as(
         r#"
         SELECT n.id, n.title, n.slug, n.excerpt, n.content_html, n.category_id,
-               c.name AS category_name, n.cover_url, n.seo_title, n.seo_description,
+               c.name AS category_name, n.cover_url, n.og_image_url, n.seo_title, n.seo_description,
                n.status, n.is_featured, n.published_at, n.author_name, n.created_at
         FROM news n LEFT JOIN news_categories c ON c.id = n.category_id
         WHERE n.status = 'published'
@@ -72,7 +72,7 @@ pub async fn admin_media_upload(
         if name == "folder" {
             let val = field.text().await.unwrap_or_default();
             folder = match val.as_str() {
-                "news" | "galleries" | "profile" | "achievements" | "student-works" | "branding" => val,
+                "news" | "galleries" | "profile" | "achievements" | "student-works" | "branding" | "og" => val,
                 _ => "general".into(),
             };
         } else if name == "file" {

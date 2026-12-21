@@ -7,10 +7,13 @@
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kelola berita, artikel, dan kategori.</p>
     <div class="action-group mt-3" style="gap:8px;">
       <a href="/admin/berita/baru" class="btn btn-primary btn-sm">+ Tulis Berita Baru</a>
+      <a href="/berita" target="_blank" class="btn btn-label-primary btn-sm">Lihat Halaman Berita</a>
     </div>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/news-reporter.webp" alt="Berita Sekolah" />
 </div>
+
+{% include "admin/partials/stat_strip.html" %}
 
 <div class="ks-admin-split">
   <div class="vx-card" id="tblNewsCard" data-simba-dt data-bulk-entity="berita" data-per-page="25" style="margin-bottom:0;">

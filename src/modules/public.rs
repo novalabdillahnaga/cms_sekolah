@@ -57,7 +57,7 @@ pub async fn home(State(state): State<AppState>) -> Result<impl IntoResponse, Ap
     let latest_news: Vec<NewsItem> = sqlx::query_as(
         r#"
         SELECT n.id, n.title, n.slug, n.excerpt, n.content_html, n.category_id,
-               c.name AS category_name, n.cover_url, n.seo_title, n.seo_description,
+               c.name AS category_name, n.cover_url, n.og_image_url, n.seo_title, n.seo_description,
                n.status, n.is_featured, n.published_at, n.author_name, n.created_at
         FROM news n
         LEFT JOIN news_categories c ON c.id = n.category_id
@@ -114,13 +114,13 @@ pub async fn home(State(state): State<AppState>) -> Result<impl IntoResponse, Ap
     .await?;
 
     let galleries: Vec<Gallery> = sqlx::query_as(
-        "SELECT id, title, slug, category, description, cover_url, video_embed_url, status, published_at FROM galleries WHERE status = 'published' ORDER BY published_at DESC LIMIT 3"
+        "SELECT id, title, slug, category, description, cover_url, og_image_url, video_embed_url, status, published_at FROM galleries WHERE status = 'published' ORDER BY published_at DESC LIMIT 3"
     )
     .fetch_all(&state.db)
     .await?;
 
     let student_works: Vec<StudentWork> = sqlx::query_as(
-        "SELECT id, title, category, student_attribution, class_label, description, media_url, consent_status, consent_reference, status FROM student_works WHERE status = 'published' AND consent_status = 'verified' ORDER BY created_at DESC LIMIT 3"
+        "SELECT id, title, category, student_attribution, class_label, description, media_url, og_image_url, consent_status, consent_reference, status FROM student_works WHERE status = 'published' AND consent_status = 'verified' ORDER BY created_at DESC LIMIT 3"
     )
     .fetch_all(&state.db)
     .await?;
@@ -251,7 +251,7 @@ pub async fn news_list(
         let rows: Vec<NewsItem> = sqlx::query_as(
             r#"
             SELECT n.id, n.title, n.slug, n.excerpt, n.content_html, n.category_id,
-                   c.name AS category_name, n.cover_url, n.seo_title, n.seo_description,
+                   c.name AS category_name, n.cover_url, n.og_image_url, n.seo_title, n.seo_description,
                    n.status, n.is_featured, n.published_at, n.author_name, n.created_at
             FROM news n
             LEFT JOIN news_categories c ON c.id = n.category_id
@@ -275,7 +275,7 @@ pub async fn news_list(
         let rows: Vec<NewsItem> = sqlx::query_as(
             r#"
             SELECT n.id, n.title, n.slug, n.excerpt, n.content_html, n.category_id,
-                   c.name AS category_name, n.cover_url, n.seo_title, n.seo_description,
+                   c.name AS category_name, n.cover_url, n.og_image_url, n.seo_title, n.seo_description,
                    n.status, n.is_featured, n.published_at, n.author_name, n.created_at
             FROM news n
             JOIN news_categories c ON c.id = n.category_id
@@ -316,7 +316,7 @@ pub async fn news_detail(
     let found: Option<NewsItem> = sqlx::query_as(
         r#"
         SELECT n.id, n.title, n.slug, n.excerpt, n.content_html, n.category_id,
-               c.name AS category_name, n.cover_url, n.seo_title, n.seo_description,
+               c.name AS category_name, n.cover_url, n.og_image_url, n.seo_title, n.seo_description,
                n.status, n.is_featured, n.published_at, n.author_name, n.created_at
         FROM news n
         LEFT JOIN news_categories c ON c.id = n.category_id
@@ -348,7 +348,7 @@ pub async fn news_detail(
     let recent: Vec<NewsItem> = sqlx::query_as(
         r#"
         SELECT n.id, n.title, n.slug, n.excerpt, n.content_html, n.category_id,
-               c.name AS category_name, n.cover_url, n.seo_title, n.seo_description,
+               c.name AS category_name, n.cover_url, n.og_image_url, n.seo_title, n.seo_description,
                n.status, n.is_featured, n.published_at, n.author_name, n.created_at
         FROM news n
         LEFT JOIN news_categories c ON c.id = n.category_id
@@ -511,13 +511,13 @@ pub async fn achievements_page(
     let selected = filter.kategori.unwrap_or_default();
     let items: Vec<Achievement> = if selected.is_empty() {
         sqlx::query_as(
-            "SELECT id, title, recipient_label, category, competition_name, level, year, result_rank, photo_url, consent_status, consent_reference, status FROM achievements WHERE status = 'published' ORDER BY year DESC, created_at DESC"
+            "SELECT id, title, recipient_label, category, competition_name, level, year, result_rank, photo_url, og_image_url, consent_status, consent_reference, status FROM achievements WHERE status = 'published' ORDER BY year DESC, created_at DESC"
         )
         .fetch_all(&state.db)
         .await?
     } else {
         sqlx::query_as(
-            "SELECT id, title, recipient_label, category, competition_name, level, year, result_rank, photo_url, consent_status, consent_reference, status FROM achievements WHERE status = 'published' AND category = $1 ORDER BY year DESC, created_at DESC"
+            "SELECT id, title, recipient_label, category, competition_name, level, year, result_rank, photo_url, og_image_url, consent_status, consent_reference, status FROM achievements WHERE status = 'published' AND category = $1 ORDER BY year DESC, created_at DESC"
         )
         .bind(&selected)
         .fetch_all(&state.db)
@@ -539,7 +539,7 @@ pub async fn galleries_page(State(state): State<AppState>) -> Result<impl IntoRe
     let profile = load_profile(&state.db).await?;
     let site = load_site_meta(&state).await;
     let items: Vec<Gallery> = sqlx::query_as(
-        "SELECT id, title, slug, category, description, cover_url, video_embed_url, status, published_at FROM galleries WHERE status = 'published' ORDER BY published_at DESC"
+        "SELECT id, title, slug, category, description, cover_url, og_image_url, video_embed_url, status, published_at FROM galleries WHERE status = 'published' ORDER BY published_at DESC"
     )
     .fetch_all(&state.db)
     .await?;
@@ -561,7 +561,7 @@ pub async fn gallery_detail(
     let profile = load_profile(&state.db).await?;
     let site = load_site_meta(&state).await;
     let gallery: Gallery = sqlx::query_as(
-        "SELECT id, title, slug, category, description, cover_url, video_embed_url, status, published_at FROM galleries WHERE slug = $1 AND status = 'published'"
+        "SELECT id, title, slug, category, description, cover_url, og_image_url, video_embed_url, status, published_at FROM galleries WHERE slug = $1 AND status = 'published'"
     )
     .bind(&slug)
     .fetch_optional(&state.db)
@@ -590,7 +590,7 @@ pub async fn student_works_page(State(state): State<AppState>) -> Result<impl In
     let profile = load_profile(&state.db).await?;
     let site = load_site_meta(&state).await;
     let items: Vec<StudentWork> = sqlx::query_as(
-        "SELECT id, title, category, student_attribution, class_label, description, media_url, consent_status, consent_reference, status FROM student_works WHERE status = 'published' AND consent_status = 'verified' ORDER BY created_at DESC"
+        "SELECT id, title, category, student_attribution, class_label, description, media_url, og_image_url, consent_status, consent_reference, status FROM student_works WHERE status = 'published' AND consent_status = 'verified' ORDER BY created_at DESC"
     )
     .fetch_all(&state.db)
     .await?;

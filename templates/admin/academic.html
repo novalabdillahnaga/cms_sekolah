@@ -5,9 +5,27 @@
     <div class="vx-breadcrumb mb-1">Akademik / <b>Program, Ekskul &amp; Kalender</b></div>
     <h2 class="vx-page-title">Kelola Akademik &amp; Ekstrakurikuler</h2>
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Atur program sekolah, ekstrakurikuler, dan kalender pendidikan.</p>
+    <div class="action-group mt-3 ks-banner-tab-acts active" data-banner-tab="tabProgram" style="gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddProg')">+ Tambah Program</button>
+      <a href="/akademik" target="_blank" class="btn btn-label-primary btn-sm">Lihat Publik</a>
+    </div>
+    <div class="action-group mt-3 ks-banner-tab-acts" data-banner-tab="tabEkskul" style="gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddEkskul')">+ Tambah Ekskul</button>
+      <button type="button" class="btn btn-label-primary btn-sm" onclick="bukaModalImporMassal('ekskul')">Impor Excel / CSV</button>
+      <a href="/api/v1/admin/export/ekskul?format=xls" class="btn btn-sm">Ekspor Excel</a>
+      <a href="/api/v1/admin/export/ekskul?format=csv" class="btn btn-sm">Ekspor CSV</a>
+    </div>
+    <div class="action-group mt-3 ks-banner-tab-acts" data-banner-tab="tabKalender" style="gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddCal')">+ Tambah Jadwal</button>
+      <button type="button" class="btn btn-label-primary btn-sm" onclick="bukaModalImporMassal('kalender')">Impor Excel / CSV</button>
+      <a href="/api/v1/admin/export/kalender?format=xls" class="btn btn-sm">Ekspor Excel</a>
+      <a href="/api/v1/admin/export/kalender?format=csv" class="btn btn-sm">Ekspor CSV</a>
+    </div>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/classroom-activity.webp" alt="Akademik" />
 </div>
+
+{% include "admin/partials/stat_strip.html" %}
 
 <div>
   <div class="ks-tab-bar" data-ks-tabs>
@@ -56,7 +74,7 @@
         <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
       </div>
 
-      <div class="vx-card" style="margin-bottom:0;">
+      <div class="vx-card" id="formAddProg" style="margin-bottom:0;">
         <div class="vx-card-head"><h3 class="vx-card-title">Tambah Program Sekolah</h3></div>
         <form method="post" action="/admin/akademik/program">
           <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
@@ -78,10 +96,8 @@
       <div class="vx-card" id="tblEkskulCard" data-simba-dt data-bulk-entity="ekskul" data-per-page="25" style="margin-bottom:0;">
         <div class="filter-bar">
           <div class="filter-group filter-grid-2">
-            <input data-dt-search placeholder="Cari ekstrakurikuler..." style="max-width:220px;" />
-            <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('ekskul')">Impor Excel/CSV</button>
-            <a href="/api/v1/admin/export/ekskul?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
-            <a href="/api/v1/admin/export/ekskul?format=csv" class="btn btn-sm">Ekspor CSV</a>
+            <input data-dt-search placeholder="Cari ekstrakurikuler..." style="max-width:240px;" />
+            <select data-dt-limit style="max-width:120px;"><option value="25" selected>25 baris</option><option value="50">50 baris</option></select>
           </div>
         </div>
         <div class="bulk-bar hidden"></div>
@@ -116,7 +132,7 @@
         <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
       </div>
 
-      <div class="vx-card" style="margin-bottom:0;">
+      <div class="vx-card" id="formAddEkskul" style="margin-bottom:0;">
         <div class="vx-card-head"><h3 class="vx-card-title">Tambah Ekstrakurikuler</h3></div>
         <form method="post" action="/admin/akademik/ekskul">
           <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />
@@ -138,10 +154,8 @@
       <div class="vx-card" id="tblCalCard" data-simba-dt data-bulk-entity="kalender" data-per-page="25" style="margin-bottom:0;">
         <div class="filter-bar">
           <div class="filter-group filter-grid-2">
-            <input data-dt-search placeholder="Cari kegiatan kalender..." style="max-width:220px;" />
-            <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalImporMassal('kalender')">Impor Excel/CSV</button>
-            <a href="/api/v1/admin/export/kalender?format=xls" class="btn btn-label-primary btn-sm">Ekspor Excel</a>
-            <a href="/api/v1/admin/export/kalender?format=csv" class="btn btn-sm">Ekspor CSV</a>
+            <input data-dt-search placeholder="Cari kegiatan kalender..." style="max-width:240px;" />
+            <select data-dt-limit style="max-width:120px;"><option value="25" selected>25 baris</option><option value="50">50 baris</option></select>
           </div>
         </div>
         <div class="bulk-bar hidden"></div>
@@ -178,7 +192,7 @@
         <div class="pagination"><div class="pag-left" data-dt-info></div><div class="pag-right" data-dt-pages></div></div>
       </div>
 
-      <div class="vx-card" style="margin-bottom:0;">
+      <div class="vx-card" id="formAddCal" style="margin-bottom:0;">
         <div class="vx-card-head"><h3 class="vx-card-title">Tambah Jadwal Kalender</h3></div>
         <form method="post" action="/admin/akademik/kalender">
           <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}" />

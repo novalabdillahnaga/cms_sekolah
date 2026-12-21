@@ -7,10 +7,13 @@
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kelola pengumuman aktif dan masa berlakunya.</p>
     <div class="action-group mt-3" style="gap:8px;">
       <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddAnn')">+ Tambah Pengumuman</button>
+      <a href="/pengumuman" target="_blank" class="btn btn-label-primary btn-sm">Lihat Publik</a>
     </div>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/announcement-megaphone.webp" alt="Pengumuman" />
 </div>
+
+{% include "admin/partials/stat_strip.html" %}
 
 <div class="ks-admin-split">
   <div class="vx-card" id="tblAnnCard" data-simba-dt data-bulk-entity="pengumuman" data-per-page="25" style="margin-bottom:0;">

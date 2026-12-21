@@ -7,10 +7,13 @@
     <p class="text-muted mt-1 mb-0" style="font-size:12.5px;">Kelola berkas PDF untuk halaman unduhan publik.</p>
     <div class="action-group mt-3" style="gap:8px;">
       <button type="button" class="btn btn-primary btn-sm" onclick="fokusFormTambah('formAddDoc')">+ Unggah Dokumen PDF</button>
+      <a href="/unduhan" target="_blank" class="btn btn-label-primary btn-sm">Lihat Pusat Unduhan</a>
     </div>
   </div>
   <img class="vx-page-banner-art" src="/static/img/illustrations/downloads-archive.webp" alt="Unduhan" />
 </div>
+
+{% include "admin/partials/stat_strip.html" %}
 
 <div class="ks-admin-split">
   <div class="vx-card" id="tblDocsCard" data-simba-dt data-bulk-entity="unduhan" data-per-page="25" style="margin-bottom:0;">
