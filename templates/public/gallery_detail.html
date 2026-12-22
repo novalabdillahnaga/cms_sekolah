@@ -44,13 +44,13 @@
   {% endif %}
 
   {% if images.is_empty() %}
-    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Foto di Album Ini</h4></div>
+    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" loading="lazy" decoding="async" /><h4>Belum Ada Foto di Album Ini</h4></div>
   {% else %}
     <div class="lp-grid-3">
       {% for img in images %}
       <figure class="ks-card" style="margin:0;">
         <div class="ks-card-media">
-          <img src="{{ img.image_url }}" alt="{{ img.alt_text }}" data-lightbox="{{ img.image_url }}" data-caption="{{ img.caption }}" loading="lazy" />
+          <img src="{{ img.image_url }}" alt="{{ img.alt_text }}" data-lightbox="{{ img.image_url }}" data-caption="{{ img.caption }}" loading="lazy" decoding="async" />
         </div>
         {% if !img.caption.is_empty() %}
         <figcaption style="padding:10px 14px;font-size:12.2px;color:var(--vx-muted);">{{ img.caption }}</figcaption>

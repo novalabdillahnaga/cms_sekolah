@@ -10,7 +10,10 @@ pub mod tabular;
 pub mod templates;
 
 use axum::{
-    extract::DefaultBodyLimit,
+    extract::{DefaultBodyLimit, Request},
+    http::{header, HeaderValue, Method, StatusCode},
+    middleware::{self as axum_mw, Next},
+    response::Response,
     routing::{get, post},
     Router,
 };
@@ -131,8 +134,63 @@ pub fn build_router(state: AppState) -> Router {
         // === Local Fallback Static/Media ===
         .nest_service("/static", static_service)
         .nest_service("/media", media_service)
+        .layer(axum_mw::from_fn(cache_headers_middleware))
         .layer(DefaultBodyLimit::max(16 * 1024 * 1024))
         .layer(CompressionLayer::new())
         .layer(TraceLayer::new_for_http())
         .with_state(state)
+}
+
+async fn cache_headers_middleware(req: Request, next: Next) -> Response {
+    let method = req.method().clone();
+    let path = req.uri().path().to_string();
+    let query = req.uri().query().unwrap_or("").to_string();
+    let has_session_cookie = req
+        .headers()
+        .get(header::COOKIE)
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.contains("sdn2_sid="))
+        .unwrap_or(false);
+
+    let mut resp = next.run(req).await;
+
+    if resp.headers().contains_key(header::CACHE_CONTROL) {
+        return resp;
+    }
+
+    let cc_val: Option<&'static str> = if path.starts_with("/static/") {
+        if resp.status() == StatusCode::OK {
+            Some("public, max-age=2592000, immutable")
+        } else {
+            None
+        }
+    } else if path.starts_with("/media/") {
+        if resp.status() == StatusCode::OK {
+            Some("public, max-age=2592000")
+        } else {
+            None
+        }
+    } else if path.starts_with("/admin")
+        || path.starts_with("/api/")
+        || path.starts_with("/health/")
+        || path == "/kontak"
+        || path == "/cari"
+        || (path.starts_with("/unduhan/") && path.ends_with("/file"))
+    {
+        Some("no-store, private")
+    } else if method == Method::GET
+        && resp.status() == StatusCode::OK
+        && !has_session_cookie
+        && !query.contains("komentar=")
+    {
+        Some("public, max-age=30, s-maxage=120, stale-while-revalidate=300")
+    } else {
+        None
+    };
+
+    if let Some(val) = cc_val {
+        resp.headers_mut()
+            .insert(header::CACHE_CONTROL, HeaderValue::from_static(val));
+    }
+    resp
 }

@@ -1336,6 +1336,7 @@ pub async fn profile_update(
     .execute(&state.db)
     .await?;
 
+    state.invalidate_profile_cache();
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "school_profile", "1", "Memperbarui profil sekolah").await;
     Ok(Redirect::to("/admin/profil?ok=updated").into_response())
 }
@@ -1681,6 +1682,7 @@ pub async fn settings_update(
             .execute(&state.db)
             .await?;
     }
+    state.invalidate_settings_cache();
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "site_settings", "global", "Memperbarui pengaturan SEO & ekosistem").await;
     Ok(Redirect::to("/admin/pengaturan?ok=updated").into_response())
 }
@@ -2410,6 +2412,8 @@ pub async fn settings_branding_update(
             .await?;
     }
 
+    state.invalidate_profile_cache();
+    state.invalidate_settings_cache();
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "site_settings", "branding", "Memperbarui identitas brand, logo & footer").await;
     Ok(Redirect::to("/admin/pengaturan?ok=updated").into_response())
 }
@@ -2530,6 +2534,7 @@ pub async fn settings_landing_update(
             .await?;
     }
 
+    state.invalidate_settings_cache();
     write_audit(&state.db, Some(user.id), &user.full_name, "UPDATE", "site_settings", "landing", "Memperbarui teks beranda, FAQ & CTA").await;
     Ok(Redirect::to("/admin/pengaturan?ok=updated").into_response())
 }

@@ -8,8 +8,8 @@ use std::collections::HashMap;
 use axum::http::HeaderMap;
 use sqlx::PgPool;
 use crate::{
-    middleware::resolve_public_base_url,
     errors::AppError,
+    middleware::resolve_public_base_url,
     models::{SchoolProfile, SiteMeta},
     state::AppState,
 };
@@ -21,23 +21,35 @@ pub async fn load_profile(db: &PgPool) -> Result<SchoolProfile, AppError> {
         .map_err(AppError::Database)
 }
 
-pub async fn load_site_meta(state: &AppState) -> SiteMeta {
-    let rows: Vec<(String, String)> = sqlx::query_as("SELECT key, value FROM site_settings")
-        .fetch_all(&state.db)
-        .await
-        .unwrap_or_default();
-    let map: HashMap<String, String> = rows.into_iter().collect();
+pub async fn load_profile_cached(state: &AppState) -> Result<SchoolProfile, AppError> {
+    if let Some(cached) = state.get_cached_profile() {
+        return Ok(cached);
+    }
+    let profile = load_profile(&state.db).await?;
+    state.set_cached_profile(profile.clone());
+    Ok(profile)
+}
 
-    let (school_name, school_address): (String, String) =
-        sqlx::query_as("SELECT school_name, address FROM school_profile WHERE id = 1")
-            .fetch_optional(&state.db)
+pub async fn load_site_meta(state: &AppState) -> SiteMeta {
+    let map: HashMap<String, String> = if let Some(cached) = state.get_cached_settings() {
+        cached
+    } else {
+        let rows: Vec<(String, String)> = sqlx::query_as("SELECT key, value FROM site_settings")
+            .fetch_all(&state.db)
             .await
-            .ok()
-            .flatten()
-            .unwrap_or_else(|| (
-                "SD Negeri 2 Baderan".into(),
-                "Jl. Argopuro No. 50 Tlogosari, Sumbermalang".into(),
-            ));
+            .unwrap_or_default();
+        let fresh: HashMap<String, String> = rows.into_iter().collect();
+        state.set_cached_settings(fresh.clone());
+        fresh
+    };
+
+    let (school_name, school_address): (String, String) = match load_profile_cached(state).await {
+        Ok(p) => (p.school_name, p.address),
+        Err(_) => (
+            "SD Negeri 2 Baderan".into(),
+            "Jl. Argopuro No. 50 Tlogosari, Sumbermalang".into(),
+        ),
+    };
 
     let g = |k: &str, def: &str| -> String {
         map.get(k)
@@ -119,7 +131,6 @@ pub async fn load_site_meta(state: &AppState) -> SiteMeta {
         base_url: state.config.base_url.clone(),
     }
 }
-
 
 pub async fn load_site_meta_req(state: &AppState, headers: &HeaderMap) -> SiteMeta {
     let mut meta = load_site_meta(state).await;

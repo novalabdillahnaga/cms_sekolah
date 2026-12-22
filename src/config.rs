@@ -7,6 +7,7 @@ pub struct AppConfig {
     pub port: u16,
     pub base_url: String,
     pub cookie_secure: bool,
+    pub download_use_x_accel: bool,
     pub database_url: String,
     pub db_min_connections: u32,
     pub db_max_connections: u32,
@@ -43,15 +44,18 @@ impl AppConfig {
             cookie_secure: env::var("COOKIE_SECURE")
                 .map(|v| v == "true" || v == "1")
                 .unwrap_or(false),
+            download_use_x_accel: env::var("DOWNLOAD_USE_X_ACCEL")
+                .map(|v| v == "true" || v == "1")
+                .unwrap_or(false),
             database_url,
             db_min_connections: env::var("DB_MIN_CONNECTIONS")
                 .ok()
                 .and_then(|v| v.parse().ok())
-                .unwrap_or(1),
+                .unwrap_or(2),
             db_max_connections: env::var("DB_MAX_CONNECTIONS")
                 .ok()
                 .and_then(|v| v.parse().ok())
-                .unwrap_or(4),
+                .unwrap_or(8),
             session_ttl_hours: env::var("SESSION_TTL_HOURS")
                 .ok()
                 .and_then(|v| v.parse().ok())

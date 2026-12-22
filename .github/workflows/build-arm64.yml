@@ -1,12 +1,24 @@
-name: Build ARM64 Rust Binary (STB HG680P)
+name: Build Rust Binaries (ARM64 STB & x86_64 VPS/cPanel)
 
 on:
   push:
   workflow_dispatch:
 
 jobs:
-  build-arm64:
+  build:
+    name: Build (${{ matrix.label }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: ARM64 STB HG680P
+            target: aarch64-unknown-linux-musl
+            artifact: sdn2baderan-portal-arm64
+          - label: x86_64 VPS / cPanel
+            target: x86_64-unknown-linux-musl
+            artifact: sdn2baderan-portal-x86_64
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -14,17 +26,17 @@ jobs:
       - name: Install Rust stable
         run: rustup update stable
 
-      - name: Setup ARM64 musl cross-toolchain
+      - name: Setup musl cross-toolchain (${{ matrix.target }})
         uses: taiki-e/setup-cross-toolchain-action@v1
         with:
-          target: aarch64-unknown-linux-musl
+          target: ${{ matrix.target }}
 
-      - name: Build release binary (ARM64 static musl)
-        run: cargo build --release --target aarch64-unknown-linux-musl
+      - name: Build release binary (${{ matrix.target }})
+        run: cargo build --release --target ${{ matrix.target }}
 
-      - name: Upload ARM64 binary artifact
+      - name: Upload binary artifact (${{ matrix.artifact }})
         uses: actions/upload-artifact@v4
         with:
-          name: sdn2baderan-portal-arm64
-          path: target/aarch64-unknown-linux-musl/release/sdn2baderan-portal
+          name: ${{ matrix.artifact }}
+          path: target/${{ matrix.target }}/release/sdn2baderan-portal
           if-no-files-found: error

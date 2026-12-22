@@ -34,7 +34,7 @@
 <div class="lp-container">
   <h2 class="vx-page-title mb-3">Agenda Mendatang</h2>
   {% if upcoming.is_empty() %}
-    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Agenda Mendatang</h4></div>
+    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" loading="lazy" decoding="async" /><h4>Belum Ada Agenda Mendatang</h4></div>
   {% else %}
     <div class="lp-grid-2 mb-4">
       {% for ev in upcoming %}

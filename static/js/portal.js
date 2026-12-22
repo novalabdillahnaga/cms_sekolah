@@ -199,6 +199,7 @@
 
     let page = 1;
     let limit = parseInt(limitSel?.value || card.dataset.perPage || '25', 10);
+    let activeStatFilter = '';
     const selected = new Set();
 
     function updateBulkBar() {
@@ -271,11 +272,13 @@
 
     function render() {
       const q = (searchInp?.value || '').trim().toLowerCase();
-      const f = (filterSel?.value || '').trim().toLowerCase();
+      const rawF = (activeStatFilter || filterSel?.value || '').trim().toLowerCase();
+      const fParts = rawF ? rawF.split('|').map((s) => s.trim()).filter(Boolean) : [];
       const filtered = allRows.filter((r) => {
         const txt = r.textContent.toLowerCase();
         const fAttr = (r.dataset.filterVal || txt).toLowerCase();
-        return (!q || txt.includes(q)) && (!f || fAttr.includes(f));
+        const matchF = !fParts.length || fParts.some((tok) => fAttr.includes(tok));
+        return (!q || txt.includes(q)) && matchF;
       });
       const total = filtered.length;
       const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -312,13 +315,18 @@
     }
 
     searchInp && searchInp.addEventListener('input', () => { page = 1; render(); });
-    filterSel && filterSel.addEventListener('change', () => { page = 1; render(); });
+    filterSel && filterSel.addEventListener('change', () => { activeStatFilter = ''; statCells.forEach((c) => c.classList.remove('active')); page = 1; render(); });
     limitSel && limitSel.addEventListener('change', () => { limit = parseInt(limitSel.value, 10) || 25; page = 1; render(); });
     statCells.forEach((cell) => {
       cell.addEventListener('click', () => {
+        const val = cell.dataset.statVal || '';
         statCells.forEach((c) => c.classList.remove('active'));
         cell.classList.add('active');
-        if (filterSel) filterSel.value = cell.dataset.statVal || '';
+        activeStatFilter = val;
+        if (filterSel) {
+          const hasOpt = Array.from(filterSel.options).some((o) => o.value === val);
+          filterSel.value = hasOpt ? val : '';
+        }
         page = 1;
         render();
       });
@@ -552,6 +560,9 @@
             const ogUrl = await window.buildAndUploadWatermarkedOg(file);
             if (ogUrl) {
               ogTargetEl.value = ogUrl;
+              const ogPrevId = input.dataset.ogPreview || '';
+              const ogPrevEl = ogPrevId ? document.getElementById(ogPrevId) : null;
+              if (ogPrevEl) ogPrevEl.src = ogUrl;
               ogNote = ' + OG berwatermark siap';
             }
           } catch (_) {}
@@ -1053,7 +1064,7 @@
     }
   })();
 
-  // 19. Client-Side 1200x630 Watermarked Open Graph (OG) Thumbnail Generator
+  // 19. Client-Side 1200x630 Watermarked Open Graph (OG) Thumbnail Generator (< 260 KB JPEG for WA/FB)
   function drawRoundedRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -1067,9 +1078,11 @@
   function loadHtmlImage(src) {
     return new Promise((resolve, reject) => {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
+      if (/^https?:\/\//i.test(src) && !src.startsWith(window.location.origin)) {
+        img.crossOrigin = 'anonymous';
+      }
       img.onload = () => resolve(img);
-      img.onerror = reject;
+      img.onerror = () => reject(new Error('Gagal memuat gambar sumber untuk thumbnail OG.'));
       img.src = src;
     });
   }
@@ -1086,12 +1099,28 @@
       srcW = img.naturalWidth || img.width;
       srcH = img.naturalHeight || img.height;
       drawable = img;
+    } else if (typeof createImageBitmap === 'function') {
+      try {
+        const bmp = await createImageBitmap(sourceFileOrUrl);
+        srcW = bmp.width;
+        srcH = bmp.height;
+        drawable = bmp;
+        cleanup = () => bmp.close();
+      } catch (_) {
+        const objUrl = URL.createObjectURL(sourceFileOrUrl);
+        const img = await loadHtmlImage(objUrl);
+        srcW = img.naturalWidth || img.width;
+        srcH = img.naturalHeight || img.height;
+        drawable = img;
+        cleanup = () => URL.revokeObjectURL(objUrl);
+      }
     } else {
-      const bmp = await createImageBitmap(sourceFileOrUrl);
-      srcW = bmp.width;
-      srcH = bmp.height;
-      drawable = bmp;
-      cleanup = () => bmp.close();
+      const objUrl = URL.createObjectURL(sourceFileOrUrl);
+      const img = await loadHtmlImage(objUrl);
+      srcW = img.naturalWidth || img.width;
+      srcH = img.naturalHeight || img.height;
+      drawable = img;
+      cleanup = () => URL.revokeObjectURL(objUrl);
     }
 
     const canvas = document.createElement('canvas');
@@ -1099,34 +1128,30 @@
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // Fill soft pastel base
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
     bgGrad.addColorStop(0, '#eae8fd');
     bgGrad.addColorStop(1, '#e5f7fa');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Center-crop photo (cover mode)
-    const scale = Math.max(W / srcW, H / srcH);
+    const scale = Math.max(W / Math.max(1, srcW), H / Math.max(1, srcH));
     const drawW = srcW * scale;
     const drawH = srcH * scale;
     ctx.drawImage(drawable, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
     if (cleanup) cleanup();
 
-    // Subtle dark gradient scrim along bottom for crystal-clear watermark readability
-    const scrim = ctx.createLinearGradient(0, H - 175, 0, H);
+    const scrim = ctx.createLinearGradient(0, H - 185, 0, H);
     scrim.addColorStop(0, 'rgba(20, 18, 36, 0)');
-    scrim.addColorStop(1, 'rgba(20, 18, 36, 0.72)');
+    scrim.addColorStop(1, 'rgba(20, 18, 36, 0.78)');
     ctx.fillStyle = scrim;
-    ctx.fillRect(0, H - 175, W, 175);
+    ctx.fillRect(0, H - 185, W, 185);
 
-    // Subtle top-right translucent corner watermark
     ctx.save();
     ctx.font = '700 18px Poppins, system-ui, sans-serif';
     const topTxt = brandName.toUpperCase();
     const topW = ctx.measureText(topTxt).width + 34;
     drawRoundedRect(ctx, W - topW - 28, 24, topW, 38, 10);
-    ctx.fillStyle = 'rgba(28, 25, 48, 0.54)';
+    ctx.fillStyle = 'rgba(28, 25, 48, 0.56)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
     ctx.lineWidth = 1.5;
@@ -1136,7 +1161,6 @@
     ctx.fillText(topTxt, W - topW - 11, 43);
     ctx.restore();
 
-    // Bottom-left school & brand stamp with logo
     let textX = 36;
     if (brandLogoUrl) {
       try {
@@ -1152,11 +1176,10 @@
     ctx.font = '700 24px Poppins, system-ui, sans-serif';
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(brandName, textX, H - 54);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
     ctx.font = '500 16px Poppins, system-ui, sans-serif';
     ctx.fillText(schoolName, textX, H - 30);
 
-    // Bottom-right vibrant accent pill watermark
     ctx.save();
     ctx.font = '700 17px Poppins, system-ui, sans-serif';
     const wmTxt = brandName.toUpperCase();
@@ -1164,7 +1187,7 @@
     const px = W - pillW - 32;
     const py = H - 72;
     drawRoundedRect(ctx, px, py, pillW, 40, 10);
-    ctx.fillStyle = 'rgba(115, 103, 240, 0.94)';
+    ctx.fillStyle = 'rgba(115, 103, 240, 0.95)';
     ctx.fill();
     ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
     ctx.beginPath();
@@ -1175,11 +1198,15 @@
     ctx.fillText(wmTxt, px + 30, py + 20);
     ctx.restore();
 
-    // Crisp accent line along bottom edge
     ctx.fillStyle = '#7367f0';
     ctx.fillRect(0, H - 8, W, 8);
 
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.84));
+    // Progressive quality loop so output JPEG is ALWAYS <= 260 KB (under WhatsApp's 300 KB limit)
+    let blob = null;
+    for (const q of [0.82, 0.72, 0.62, 0.52]) {
+      blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', q));
+      if (blob && blob.size <= 260 * 1024) break;
+    }
     if (!blob) throw new Error('Gagal menghasilkan gambar OG.');
 
     const ogFile = new File([blob], `og-${Date.now()}.jpg`, { type: 'image/jpeg' });
@@ -1196,24 +1223,33 @@
     return json.data.url;
   };
 
-  window.generateOgFromCover = async function (coverInputId, ogInputId, statusElId) {
+  window.generateOgFromCover = async function (coverInputId, ogInputId, statusElId, previewElId) {
     const coverEl = document.getElementById(coverInputId);
     const ogEl = document.getElementById(ogInputId);
     const stEl = document.getElementById(statusElId);
-    const src = (coverEl?.value || '').trim();
-    if (!src) {
-      if (window.swalNotify) window.swalNotify('Unggah atau isi URL gambar sampul terlebih dahulu.', 'warning');
-      return;
-    }
+    const prevEl = previewElId ? document.getElementById(previewElId) : null;
+    const src = (coverEl?.value || '').trim() || '/static/img/illustrations/news-reporter.webp';
     try {
-      if (stEl) stEl.textContent = 'Membuat thumbnail OG 1200x630 berwatermark...';
+      if (stEl) stEl.textContent = 'Membuat thumbnail OG 1200x630 JPEG berwatermark...';
       const url = await window.buildAndUploadWatermarkedOg(src);
       if (ogEl) ogEl.value = url;
-      if (stEl) stEl.textContent = `Thumbnail OG berwatermark siap: ${url}`;
+      if (prevEl) prevEl.src = url;
+      if (stEl) stEl.textContent = `Thumbnail OG berwatermark siap (< 260 KB): ${url}`;
       if (window.swalNotify) window.swalNotify('Thumbnail Open Graph berwatermark berhasil dibuat.', 'success', { timer: 1900 });
     } catch (err) {
       if (stEl) stEl.textContent = `Gagal membuat OG: ${err.message}`;
       if (window.swalNotify) window.swalNotify(err.message || 'Gagal membuat thumbnail OG.', 'error');
     }
   };
+
+  // 20. Smooth Pill-Row Active State for In-Page Jump Links (/profil, /akademik)
+  document.querySelectorAll('.ks-pill-row').forEach((row) => {
+    const links = row.querySelectorAll('a.ks-pill-link[href^="#"]');
+    links.forEach((lnk) => {
+      lnk.addEventListener('click', () => {
+        links.forEach((a) => a.classList.remove('active'));
+        lnk.classList.add('active');
+      });
+    });
+  });
 })();

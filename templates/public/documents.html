@@ -47,7 +47,7 @@
       <thead><tr><th>Dokumen</th><th>Kategori</th><th>Tahun</th><th>Ukuran</th><th>Unduhan</th><th>Aksi</th></tr></thead>
       <tbody>
         {% if items.is_empty() %}
-          <tr class="vx-empty-row"><td colspan="6" class="ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Dokumen Publik</h4><p>Dokumen resmi PDF yang diunggah operator akan tampil di sini.</p></td></tr>
+          <tr class="vx-empty-row"><td colspan="6" class="ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" loading="lazy" decoding="async" /><h4>Belum Ada Dokumen Publik</h4><p>Dokumen resmi PDF yang diunggah operator akan tampil di sini.</p></td></tr>
         {% else %}
           {% for d in items %}
           <tr>

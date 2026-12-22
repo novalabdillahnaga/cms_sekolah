@@ -58,7 +58,7 @@
     <div class="lp-grid-3">
       {% for ex in extracurriculars %}
       <div class="ks-card">
-        <div class="ks-card-media is-illus"><img src="{{ ex.img() }}" alt="{{ ex.name }}" loading="lazy" /></div>
+        <div class="ks-card-media is-illus"><img src="{{ ex.img() }}" alt="{{ ex.name }}" loading="lazy" decoding="async" /></div>
         <div class="ks-card-body">
           <div class="ks-card-meta"><span class="badge b-green">{{ ex.schedule_text }}</span></div>
           <h3 class="ks-card-title">{{ ex.name }}</h3>
@@ -78,7 +78,7 @@
       <thead><tr><th>Tahun / Semester</th><th>Kegiatan</th><th>Tanggal</th><th>Keterangan</th></tr></thead>
       <tbody>
         {% if calendars.is_empty() %}
-          <tr class="vx-empty-row"><td colspan="4" class="ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><p>Belum ada jadwal kalender pendidikan.</p></td></tr>
+          <tr class="vx-empty-row"><td colspan="4" class="ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" loading="lazy" decoding="async" /><p>Belum ada jadwal kalender pendidikan.</p></td></tr>
         {% else %}
           {% for c in calendars %}
           <tr>

@@ -87,13 +87,13 @@
       <div><h2 class="vx-page-title">Direktori Guru &amp; Tenaga Kependidikan</h2><p class="vx-card-sub">Pendidik dan tenaga kependidikan {{ profile.school_name }}</p></div>
     </div>
     {% if teachers.is_empty() %}
-      <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Data GTK Sedang Diperbarui</h4></div>
+      <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" loading="lazy" decoding="async" /><h4>Data GTK Sedang Diperbarui</h4></div>
     {% else %}
       <div class="lp-grid-4">
         {% for t in teachers %}
         <div class="ks-team-card">
           <div class="ks-team-arch {% if loop.index0 % 4 == 0 %}tone-p{% else if loop.index0 % 4 == 1 %}tone-i{% else if loop.index0 % 4 == 2 %}tone-s{% else %}tone-w{% endif %}">
-            <img src="{{ t.avatar() }}" alt="{{ t.full_name }}" loading="lazy" />
+            <img src="{{ t.avatar() }}" alt="{{ t.full_name }}" loading="lazy" decoding="async" />
           </div>
           <div class="ks-team-info">
             <h4>{{ t.full_name }}</h4>
@@ -114,7 +114,7 @@
     <div class="lp-grid-4">
       {% for f in facilities %}
       <div class="ks-card">
-        <div class="ks-card-media is-illus"><img src="{{ f.img() }}" alt="{{ f.name }}" loading="lazy" /></div>
+        <div class="ks-card-media is-illus"><img src="{{ f.img() }}" alt="{{ f.name }}" loading="lazy" decoding="async" /></div>
         <div class="ks-card-body">
           <div class="ks-card-meta"><span class="badge b-teal">{{ f.category }}</span><span class="badge b-green">{{ f.condition_label }}</span></div>
           <h4 class="ks-card-title">{{ f.name }}</h4>

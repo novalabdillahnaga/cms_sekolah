@@ -33,7 +33,7 @@
 
 <div class="lp-container">
   {% if active_items.is_empty() %}
-    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Tidak Ada Pengumuman Aktif</h4></div>
+    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" loading="lazy" decoding="async" /><h4>Tidak Ada Pengumuman Aktif</h4></div>
   {% else %}
     {% for a in active_items %}
     <article class="vx-card">

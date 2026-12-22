@@ -33,12 +33,12 @@
 
 <div class="lp-container">
   {% if items.is_empty() %}
-    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Karya Siswa</h4></div>
+    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" loading="lazy" decoding="async" /><h4>Belum Ada Karya Siswa</h4></div>
   {% else %}
     <div class="lp-grid-3">
       {% for w in items %}
       <div class="ks-card">
-        <div class="ks-card-media is-illus"><img src="{{ w.img() }}" alt="{{ w.title }}" loading="lazy" /></div>
+        <div class="ks-card-media is-illus"><img src="{{ w.img() }}" alt="{{ w.title }}" loading="lazy" decoding="async" /></div>
         <div class="ks-card-body">
           <div class="ks-card-meta"><span class="badge b-teal">{{ w.category }}</span></div>
           <h2 class="ks-card-title">{{ w.title }}</h2>

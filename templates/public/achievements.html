@@ -45,7 +45,7 @@
     <div class="lp-grid-3">
       {% for a in items %}
       <div class="ks-card">
-        <div class="ks-card-media is-illus"><img src="{{ a.img() }}" alt="{{ a.title }}" loading="lazy" /></div>
+        <div class="ks-card-media is-illus"><img src="{{ a.img() }}" alt="{{ a.title }}" loading="lazy" decoding="async" /></div>
         <div class="ks-card-body">
           <div class="ks-card-meta"><span class="badge b-green">{{ a.result_rank }}</span><span class="badge b-teal">{{ a.level }}</span><span>{{ a.year }}</span></div>
           <h2 class="ks-card-title">{{ a.title }}</h2>

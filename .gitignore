@@ -1,0 +1,6 @@
+/target
+.env
+*.log
+uploads/
+sdn2baderan-portal
+.DS_Store

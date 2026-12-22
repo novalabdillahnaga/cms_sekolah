@@ -40,13 +40,13 @@
   </div>
 
   {% if items.is_empty() %}
-    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Belum Ada Berita</h4><p>Belum ada artikel yang diterbitkan pada kategori ini.</p></div>
+    <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" loading="lazy" decoding="async" /><h4>Belum Ada Berita</h4><p>Belum ada artikel yang diterbitkan pada kategori ini.</p></div>
   {% else %}
     <div class="lp-grid-3">
       {% for item in items %}
       <article class="ks-card">
         <a href="/berita/{{ item.slug }}" class="ks-card-media {% if item.is_vector_cover() %}is-illus{% endif %}">
-          <img src="{{ item.cover() }}" alt="{{ item.title }}" loading="lazy" />
+          <img src="{{ item.cover() }}" alt="{{ item.title }}" loading="lazy" decoding="async" />
         </a>
         <div class="ks-card-body">
           <div class="ks-card-meta">

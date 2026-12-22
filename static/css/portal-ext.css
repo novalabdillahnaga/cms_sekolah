@@ -1791,3 +1791,209 @@ input[type="file"] {
     height: 32px !important;
   }
 }
+
+
+/* ============================================================================
+   KABAR SDUBA v2.7 PRECISION POLISH
+   1. 100% Responsive Login Page on Smartphone & Tablet (Keeps Full-Bleed Desktop!)
+   2. Contextual Tabbed Banner Actions Strictly Match Active Tab on Smartphone
+   3. Live Open Graph (OG) Thumbnail Preview Card
+   4. Ultra-Thin Smooth Modern Scrollbars (Horizontal & Vertical — Chrome 121+ Fix!)
+   5. Smooth Anchor Scroll Offset Below Floating Glass Navbar
+   ============================================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+#sambutan, #visi-misi, #gtk, #fasilitas, #program, #ekskul, #kalender, #komentar, #lpFaq {
+  scroll-margin-top: 90px;
+}
+
+/* POINT 1: Responsive Login Page (Desktop Full-Bleed, Tablet/Smartphone Clean Centered Card) */
+.ks-auth-mobile-school {
+  display: none;
+}
+.ks-auth-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+@media (max-width: 991.98px) {
+  .auth-cover-shell.ks-auth-full {
+    grid-template-columns: minmax(0, 1fr) !important;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .auth-cover-left.ks-auth-left-full {
+    display: none !important;
+  }
+  .auth-cover-shell.ks-auth-full .auth-cover-right {
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100% !important;
+    padding: 24px 16px !important;
+    background: var(--vx-hero-grad) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .auth-cover-shell.ks-auth-full .auth-form-box {
+    width: 100% !important;
+    max-width: 400px !important;
+    background: var(--vx-paper) !important;
+    border: 1px solid var(--vx-border) !important;
+    border-radius: 14px !important;
+    box-shadow: var(--vx-pop-shadow) !important;
+    padding: 24px 20px 22px !important;
+  }
+  .ks-auth-mobile-school {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    margin-bottom: 16px;
+    border-radius: var(--r-sm);
+    background: var(--vx-paper-alt);
+    border: 1px solid var(--vx-border);
+  }
+  .ks-auth-mobile-school img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .ks-auth-form-head {
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-cover-shell.ks-auth-full .auth-cover-right {
+    padding: 16px 12px !important;
+  }
+  .auth-cover-shell.ks-auth-full .auth-form-box {
+    padding: 20px 16px 18px !important;
+    border-radius: 12px !important;
+  }
+  .auth-cover-shell.ks-auth-full .auth-form-box h2 {
+    font-size: 17.5px !important;
+  }
+  .auth-cover-shell.ks-auth-full .auth-form-box p {
+    font-size: 11.8px !important;
+    margin-bottom: 16px !important;
+  }
+}
+
+/* POINT 2: High-Specificity Contextual Banner Tab Actions (Never Leak Inactive Buttons on Smartphone!) */
+.vx-page-banner .action-group.ks-banner-tab-acts:not(.active) {
+  display: none !important;
+}
+.vx-page-banner .action-group.ks-banner-tab-acts.active {
+  display: flex !important;
+}
+@media (max-width: 767.98px) {
+  .vx-page-banner .action-group.ks-banner-tab-acts:not(.active) {
+    display: none !important;
+  }
+  .vx-page-banner .action-group.ks-banner-tab-acts.active {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    width: 100% !important;
+  }
+}
+
+/* POINT 3: Live Open Graph Thumbnail Preview Card */
+.ks-og-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--vx-border);
+  background: var(--vx-paper-alt);
+}
+.ks-og-preview-card img {
+  width: 152px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--vx-border);
+  flex-shrink: 0;
+  background: var(--vx-paper);
+}
+.ks-og-preview-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+@media (max-width: 767.98px) {
+  .ks-og-preview-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ks-og-preview-card img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1200 / 630;
+  }
+}
+
+/* POINT 4: Ultra-Thin Smooth Modern Scrollbars (Horizontal & Vertical — Fixes Chrome 121+ Override!) */
+@supports not selector(::-webkit-scrollbar) {
+  *, *::before, *::after {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(115, 103, 240, 0.30) transparent;
+  }
+}
+@supports selector(::-webkit-scrollbar) {
+  *, *::before, *::after {
+    scrollbar-width: auto !important;
+    scrollbar-color: auto !important;
+  }
+  ::-webkit-scrollbar {
+    width: 4px !important;
+    height: 4px !important;
+  }
+  ::-webkit-scrollbar-button {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-track-piece {
+    background: transparent !important;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(115, 103, 240, 0.24) !important;
+    border-radius: 999px !important;
+    border: 0 !important;
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background: rgba(115, 103, 240, 0.54) !important;
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent !important;
+  }
+  .table-wrap::-webkit-scrollbar,
+  .vx-menu::-webkit-scrollbar,
+  .lp-drawer-body::-webkit-scrollbar,
+  .modal-box::-webkit-scrollbar,
+  textarea::-webkit-scrollbar {
+    width: 3px !important;
+    height: 3px !important;
+  }
+  [data-theme="dark"] ::-webkit-scrollbar-thumb {
+    background: rgba(168, 160, 255, 0.24) !important;
+  }
+  [data-theme="dark"] ::-webkit-scrollbar-thumb:hover,
+  [data-theme="dark"] ::-webkit-scrollbar-thumb:active {
+    background: rgba(168, 160, 255, 0.54) !important;
+  }
+}

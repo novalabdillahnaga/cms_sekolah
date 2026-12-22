@@ -124,6 +124,9 @@ pub async fn login_submit(
     .execute(&state.db)
     .await?;
 
+    let _ = sqlx::query("DELETE FROM sessions WHERE expires_at <= NOW()")
+        .execute(&state.db)
+        .await;
     let _ = sqlx::query("UPDATE users SET last_login_at = NOW() WHERE id = $1")
         .bind(user_id)
         .execute(&state.db)

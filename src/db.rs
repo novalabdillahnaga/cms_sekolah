@@ -1,3 +1,4 @@
+use std::time::Duration;
 use sqlx::{postgres::PgPoolOptions, PgPool};
 use uuid::Uuid;
 
@@ -7,6 +8,9 @@ pub async fn init_pool(cfg: &AppConfig) -> Result<PgPool, sqlx::Error> {
     let pool = PgPoolOptions::new()
         .min_connections(cfg.db_min_connections)
         .max_connections(cfg.db_max_connections)
+        .acquire_timeout(Duration::from_secs(5))
+        .idle_timeout(Duration::from_secs(300))
+        .max_lifetime(Duration::from_secs(1800))
         .connect(&cfg.database_url)
         .await?;
 

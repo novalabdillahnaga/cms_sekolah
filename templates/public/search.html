@@ -38,7 +38,7 @@
   {% if !query.is_empty() %}
     <p class="text-muted mb-3">Menampilkan <b>{{ results.len() }}</b> hasil untuk <b>"{{ query }}"</b></p>
     {% if results.is_empty() %}
-      <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" /><h4>Tidak Ada Hasil Ditemukan</h4><p>Coba gunakan kata kunci yang lebih singkat atau umum.</p></div>
+      <div class="vx-card ks-empty-box"><img src="/static/img/illus-empty-table.svg" alt="Kosong" loading="lazy" decoding="async" /><h4>Tidak Ada Hasil Ditemukan</h4><p>Coba gunakan kata kunci yang lebih singkat atau umum.</p></div>
     {% else %}
       <div style="display:flex;flex-direction:column;gap:12px;">
         {% for r in results %}
